@@ -504,16 +504,41 @@ Low stock is not its own page: it is the products list filtered by `low_stock`, 
 
 ### Layouts and guards
 
-- `AuthLayout`: just the login card.
-- `AppLayout`: sidebar grouped as overview, inventory, purchasing, reports, admin, plus a top bar with the user menu. The sidebar collapses to a drawer on small screens (storekeepers may use a tablet).
+- `AuthLayout`: split login view retaining `/san.gif` alongside the sign-in card in v3 cool-slate/cobalt tokens.
+- `AppLayout`: dark slate left sidebar (`#0F172A`, grouped as Overview, Inventory, Operations, Insights, Admin) with bottom-anchored user identity and a `#60A5FA` active/focus indicator; collapses to an icon rail on desktop (keeping all permitted routes 1-click reachable with tooltips) and to a drawer on tablet/mobile (`< 1024px`); paired with a crisp `#FFFFFF` top utility bar holding clickable breadcrumbs, SKU search, and role badge.
 - Two route guards: logged in, and admin only. Hiding menu items is cosmetic; the backend is the enforcement.
 
 ### Reusable components
 
-`DataTable` (server-side paging and sorting; loading, empty, error states), `FilterBar`, `FormField` wrappers, `StatusBadge`, `ConfirmDialog`, toasts, `KpiCard`, `ChartCard`. The two that matter most:
+`DataTable` (server-side paging; natural page scroll without nested height traps; loading, empty, error states), `FilterBar`, `FormField` wrappers, `StatusBadge`, `ConfirmDialog`, toasts, `PageHeader`, `StatCard`, `DashboardWidget`, `SharkLogoMark`. The two that matter most:
 
 - **`ProductPicker`:** searchable dropdown used anywhere a product is chosen.
-- **`LineItemsEditor`:** rows of product and quantity (serials later). The PO, receive, issue, and adjust forms all use it.
+- **`LineItemsEditor`:** rows of product and quantity (with `SerialInput` for serialized products). The PO, receive, issue, and adjust forms all use it.
+
+### Visual design system (v3 — Hybrid Slate & Cobalt)
+
+Readability-first Operate system with zero runtime external font requests, zero frosted-glass blur haze, and WCAG 2.1 AA/AAA verified contrast.
+
+- **Typography:** Self-hosted `IBM Plex Sans` (`@fontsource/ibm-plex-sans`, weights 400/500/600/700) for UI and `IBM Plex Mono` (`@fontsource/ibm-plex-mono`, weights 400/500/600) for SKUs, PO/document numbers, quantities, and currency (`tabular-nums`). Root `:root { font-size: 100%; }` (`16px` base; `14px` / `0.875rem` body; minimum label size `11px` / `0.6875rem`).
+- **Palette & verified WCAG 2.1 contrast:**
+
+| Token / role | Foreground | Background | Contrast | Grade |
+|---|---|---|---|---|
+| Primary text on page canvas (`--color-background`) | `#0F172A` | `#F8FAFC` | 17.06:1 | AAA |
+| Primary text on card surface (`--color-surface`) | `#0F172A` | `#FFFFFF` | 17.85:1 | AAA |
+| Secondary text (`--color-secondary`) | `#334155` | `#FFFFFF` | 10.35:1 | AAA |
+| Muted text (`--color-muted`) on white / subtle (`#F1F5F9`) | `#526071` | `#FFFFFF` / `#F1F5F9` | 6.42:1 / 5.86:1 | AA |
+| Dark sidebar rail (`--color-sidebar`) text / links / muted | `#F8FAFC` / `#CBD5E1` / `#94A3B8` | `#0F172A` | 17.06:1 / 12.02:1 / 6.96:1 | AAA / AAA / AA |
+| Dark sidebar active & focus (`--color-sidebar-accent`) on rail / active pill (`#1E293B`) | `#60A5FA` | `#0F172A` / `#1E293B` | 7.02:1 / 5.75:1 | AAA / AA |
+| Primary CTA (`--color-primary` / hover `--color-primary-hover`) | `#FFFFFF` | `#1D4ED8` / `#1E40AF` | 6.70:1 / 8.72:1 | AA / AAA |
+| Interactive input/control border (`--color-border-strong`) | `#8594A7` | `#FFFFFF` | 3.09:1 | AA UI |
+| In Stock / Received (`--color-in-stock`) badge / inline (`#15803D`) | `#166534` / `#15803D` | `#ECFDF3` / `#FFFFFF` | 6.76:1 / 5.02:1 | AA |
+| Low Stock / Partial (`--color-low-stock`) badge / inline (`#B45309`) | `#92400E` / `#B45309` | `#FEF3C7` / `#FFFFFF` | 6.37:1 / 5.02:1 | AA |
+| Out of Stock / Cancelled (`--color-out-of-stock`) badge / inline (`#B91C1C`) | `#991B1B` / `#B91C1C` | `#FEE2E2` / `#FFFFFF` | 6.80:1 / 6.47:1 | AA |
+| Ordered / Info (`--color-po-ordered`) | `#1E40AF` | `#EFF6FF` | 8.01:1 | AAA |
+| Draft / Neutral (`--color-po-draft`) | `#334155` | `#F1F5F9` | 9.45:1 | AAA |
+
+- **Motion:** Crisp 120–180ms state transitions only; `prefers-reduced-motion: reduce` disables all animations.
 
 ### Forms and validation
 
@@ -894,3 +919,6 @@ The following implementation choices are different from or additional to the ori
 | Top movers and slow stock | Both dashboard widgets were deferred. | They are not exposed and their endpoints are not generated. | Matches the approved scope cut. | Intentionally deferred |
 | Additional stock reports | Stock valuation, movement, and purchase-order reports were deferred. | Only stock-on-hand and low-stock reports are implemented. | Matches the approved report scope. | Intentionally deferred |
 | Zero-to-running setup | The design required README portability but did not specify a seed command or export script location. | README includes Oracle SQL, environment setup, migration, admin creation, seed, server, test, and troubleshooting commands. | Makes the repository reproducible on a clean Windows machine with Oracle installed. | Approved implementation choice |
+| Dashboard KPI strip | Section 7 listed 4 KPI cards including `losses (period)` with combined `low / out of stock`. | `DashboardKpiRow` renders a unified 4-cell strip: `Out of stock`, `Low stock`, `Open purchase orders`, and `Inventory value` (at cost with retail sub-line). | Gives immediate separation between critical zero-stock items and low-stock watch items without adding extra endpoints. | Approved implementation choice |
+| Report CSV export | Section 1 marked CSV export as deferred. | Streamed UTF-8 BOM CSV exports are implemented for Stock on Hand and Low Stock reports (`reports/stock-on-hand/?export=csv`, `reports/low-stock/?export=csv`). | Added in Phases 2c/8 for practical warehouse handoff with formula-injection escaping (`_safe_csv_cell`). | Implemented in Phases 2c and 8 |
+| Visual design system (v3) | Original spec defined architecture and rules only, with no color/typography tokens. | Section 6 now locks the Hybrid Slate & Cobalt v3 design system (`#0F172A` dark sidebar with `#60A5FA` active/focus, `#F8FAFC` canvas, `#1D4ED8` primary accent, red/amber/green statuses, self-hosted `IBM Plex Sans` + `IBM Plex Mono`, 100% root font size). | Eliminates `/san.gif`-coupled styling, frosted glass blur, and undersized `87.5%` root typography. | Approved in Phase 10 |
