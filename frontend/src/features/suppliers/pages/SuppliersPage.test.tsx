@@ -116,7 +116,7 @@ describe('SuppliersPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders icon-only sticky actions with tooltips, responsive address, and compact thumbnail', () => {
+  it('renders icon-only sticky edit action with tooltip, responsive address, and compact thumbnail', () => {
     render(
       <MemoryRouter>
         <SuppliersPage />
@@ -124,15 +124,12 @@ describe('SuppliersPage', () => {
     )
 
     const editButton = screen.getByRole('button', { name: 'Edit SHARK Vendor' })
-    const deactivateButton = screen.getByRole('button', {
-      name: 'Deactivate SHARK Vendor',
-    })
     expect(editButton).toHaveAttribute('title', 'Edit SHARK Vendor')
     expect(editButton).toHaveTextContent('')
     expect(editButton).toHaveClass('size-8', 'rounded-md', 'border')
-    expect(deactivateButton).toHaveAttribute('title', 'Deactivate SHARK Vendor')
-    expect(deactivateButton).toHaveTextContent('')
-    expect(deactivateButton).toHaveClass('size-8', 'rounded-md', 'text-out-of-stock')
+    expect(
+      screen.queryByRole('button', { name: /Deactivate|Reactivate/ }),
+    ).not.toBeInTheDocument()
     expect(editButton.closest('td')).toHaveClass('sticky', 'right-0', 'bg-surface', 'py-2')
     expect(
       screen.getByRole('columnheader', { name: 'Actions' }),
@@ -144,61 +141,6 @@ describe('SuppliersPage', () => {
     expect(
       screen.getByRole('img', { name: 'SHARK Vendor image placeholder' }),
     ).toHaveClass('h-8', 'w-8')
-  })
-
-  it('deactivates an active supplier only after confirmation', async () => {
-    const user = userEvent.setup()
-    render(
-      <MemoryRouter>
-        <SuppliersPage />
-      </MemoryRouter>,
-    )
-
-    await user.click(
-      screen.getByRole('button', { name: 'Deactivate SHARK Vendor' }),
-    )
-    expect(
-      screen.getByRole('heading', { name: 'Deactivate SHARK Vendor?' }),
-    ).toBeInTheDocument()
-    expect(mocks.updateMutate).not.toHaveBeenCalled()
-
-    await user.click(screen.getByRole('button', { name: 'Deactivate' }))
-    await waitFor(() => {
-      expect(mocks.updateMutate).toHaveBeenCalledWith({ is_active: false })
-    })
-  })
-
-  it('reactivates an inactive supplier after confirmation', async () => {
-    mocks.suppliers.data.results[0].is_active = false
-    const user = userEvent.setup()
-    render(
-      <MemoryRouter>
-        <SuppliersPage />
-      </MemoryRouter>,
-    )
-
-    await user.click(
-      screen.getByRole('button', { name: 'Reactivate SHARK Vendor' }),
-    )
-    await user.click(screen.getByRole('button', { name: 'Reactivate' }))
-    await waitFor(() => {
-      expect(mocks.updateMutate).toHaveBeenCalledWith({ is_active: true })
-    })
-  })
-
-  it('does not update supplier status when confirmation is cancelled', async () => {
-    const user = userEvent.setup()
-    render(
-      <MemoryRouter>
-        <SuppliersPage />
-      </MemoryRouter>,
-    )
-
-    await user.click(
-      screen.getByRole('button', { name: 'Deactivate SHARK Vendor' }),
-    )
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(mocks.updateMutate).not.toHaveBeenCalled()
   })
 
   it('hides create and row actions from storekeepers', () => {

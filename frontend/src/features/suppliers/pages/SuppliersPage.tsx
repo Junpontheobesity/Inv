@@ -1,90 +1,16 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Pencil, Plus, PowerOff, RotateCcw } from 'lucide-react'
-import { toast } from 'sonner'
+import { Pencil, Plus } from 'lucide-react'
 import { CatalogImage } from '@/components/shared/CatalogImage'
-import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { FilterBar } from '@/components/shared/FilterBar'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
-import { cn } from '@/lib/utils'
 import type { Supplier } from '../types'
-import { useSuppliers, useUpdateSupplier } from '../hooks'
+import { useSuppliers } from '../hooks'
 import { SupplierDialog } from '../components/SupplierDialog'
-
-function SupplierRowActions({
-  supplier,
-  onEdit,
-}: {
-  supplier: Supplier
-  onEdit: (supplier: Supplier) => void
-}) {
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const updateSupplier = useUpdateSupplier(supplier.id)
-  const nextActiveState = !supplier.is_active
-  const action = nextActiveState ? 'Reactivate' : 'Deactivate'
-
-  async function confirmStatusChange() {
-    try {
-      await updateSupplier.mutateAsync({ is_active: nextActiveState })
-      setDialogOpen(false)
-      toast.success(
-        `${supplier.name} ${nextActiveState ? 'reactivated' : 'deactivated'}.`,
-      )
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : `Could not ${action.toLowerCase()} ${supplier.name}.`,
-      )
-    }
-  }
-
-  return (
-    <div className="flex items-center justify-end gap-1">
-      <button
-        type="button"
-        aria-label={`Edit ${supplier.name}`}
-        title={`Edit ${supplier.name}`}
-        onClick={() => onEdit(supplier)}
-        className="inline-flex size-8 items-center justify-center rounded-md border border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        <Pencil aria-hidden="true" className="size-3.5" />
-      </button>
-      <button
-        type="button"
-        aria-label={`${action} ${supplier.name}`}
-        title={`${action} ${supplier.name}`}
-        onClick={() => setDialogOpen(true)}
-        className={cn(
-          'inline-flex size-8 items-center justify-center rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          nextActiveState
-            ? 'border-in-stock-border bg-in-stock-bg text-in-stock hover:bg-in-stock-hover'
-            : 'border-out-of-stock-border bg-out-of-stock-bg text-out-of-stock hover:bg-out-of-stock-hover',
-        )}
-      >
-        {nextActiveState ? (
-          <RotateCcw aria-hidden="true" className="size-3.5" />
-        ) : (
-          <PowerOff aria-hidden="true" className="size-3.5" />
-        )}
-      </button>
-      <ConfirmDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        onConfirm={() => void confirmStatusChange()}
-        title={`${action} ${supplier.name}?`}
-        description={`This will ${action.toLowerCase()} this supplier in the catalog.`}
-        confirmLabel={action}
-        destructive={!nextActiveState}
-        confirmDisabled={updateSupplier.isPending}
-      />
-    </div>
-  )
-}
 
 function parsePositivePage(value: string | null): number {
   const page = Number(value ?? '1')
@@ -210,7 +136,17 @@ export function SuppliersPage() {
             stickyRight: true,
             cellClassName: 'whitespace-nowrap',
             cell: (supplier: Supplier) => (
-              <SupplierRowActions supplier={supplier} onEdit={openEdit} />
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  aria-label={`Edit ${supplier.name}`}
+                  title={`Edit ${supplier.name}`}
+                  onClick={() => openEdit(supplier)}
+                  className="inline-flex size-8 items-center justify-center rounded-md border border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <Pencil aria-hidden="true" className="size-3.5" />
+                </button>
+              </div>
             ),
           },
         ]
