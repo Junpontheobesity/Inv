@@ -1,42 +1,204 @@
-# SHARK Inventory Management
+# SHARK Inventory Management System
 
-SHARK is a Django REST Framework and React inventory system for one warehouse or store. It uses Oracle Database as the application data source. No Docker or SQLite setup is required.
+SHARK is a full-stack inventory management application for one electronics or gadgets warehouse or store. It tracks catalog items, suppliers, purchase orders, stock movements, serial numbers, low-stock conditions, reports, and basic inventory analytics.
+
+The backend is Django REST Framework with Oracle Database. The frontend is React and TypeScript with Vite. The application does not record sales, customers, invoices, payments, revenue, or profit.
+
+## Table of Contents
+
+- [Project Purpose and Objectives](#project-purpose-and-objectives)
+- [Key Features](#key-features)
+- [User Roles and Permissions](#user-roles-and-permissions)
+- [Technology Stack](#technology-stack)
+- [System Architecture](#system-architecture)
+- [Project Directory Structure](#project-directory-structure)
+- [Prerequisites](#prerequisites)
+- [Installation and Setup](#installation-and-setup)
+- [Environment Configuration](#environment-configuration)
+- [Database Configuration](#database-configuration)
+- [Running the Application](#running-the-application)
+- [API Documentation](#api-documentation)
+- [Testing](#testing)
+- [Authentication and Authorization](#authentication-and-authorization)
+- [Backup and Data Management](#backup-and-data-management)
+- [Implementation Status](#implementation-status)
+- [Known Limitations](#known-limitations)
+- [Future Improvements](#future-improvements)
+
+## Project Purpose and Objectives
+
+SHARK provides a controlled workflow for managing stock in a single location:
+
+- maintain categories, suppliers, and products;
+- purchase stock through purchase orders and receive it in partial shipments;
+- issue stock with a required reason;
+- correct counts through stock adjustments;
+- preserve an append-only stock ledger;
+- monitor low and out-of-stock products;
+- provide inventory reports and dashboard summaries.
+
+Oracle Database is the source of truth. Django performs service-layer validation and database transactions for stock changes; React renders API data and does not calculate stock quantities.
+
+## Key Features
+
+- JWT login, logout, token refresh, profile access, and password changes
+- Admin-managed users and Storekeeper accounts
+- category, supplier, and product management
+- product search, filtering, active/deactivated state, and catalog images
+- low-stock and out-of-stock filtering
+- purchase order creation, editing while in DRAFT, ordered and cancelled states
+- partial receiving against purchase orders
+- admin-only stock adjustments
+- stock issues for damaged/lost stock, returns to suppliers, internal use, and other non-sales reasons
+- immutable stock documents and ledger transactions
+- serial-number tracking for products flagged as serialized
+- dashboard summaries, stock movement, category value, low stock, open POs, and recent activity
+- stock-on-hand and low-stock reports
+- Swagger UI, exported OpenAPI YAML, and a Postman collection
+- Oracle Data Pump backup and restore scripts
+
+## User Roles and Permissions
+
+| Capability | ADMIN | STOREKEEPER |
+|---|---:|---:|
+| Log in and view profile | Yes | Yes |
+| Change own password | Yes | Yes |
+| View dashboard and reports | Yes | Yes |
+| View categories, products, and suppliers | Yes | Yes |
+| Create or update categories, products, and suppliers | Yes | No |
+| Manage users and roles | Yes | No |
+| Create, edit, mark ordered, or cancel purchase orders | Yes | No |
+| View purchase orders | Yes | Yes |
+| Receive stock against open purchase orders | Yes | Yes |
+| Issue stock | Yes | Yes |
+| Post stock adjustments | Yes | No |
+| View stock documents, ledger entries, and history | Yes | Yes |
+
+Frontend route guards provide navigation behavior, but authorization is enforced by Django permissions on every protected endpoint.
+
+## Technology Stack
+
+### Backend
+
+- Python
+- Django
+- Django REST Framework
+- Simple JWT
+- django-filter
+- drf-spectacular
+- django-cors-headers
+- python-oracledb / Django Oracle backend
+
+### Frontend
+
+- React 19
+- TypeScript
+- Vite
+- React Router
+- TanStack Query
+- Axios
+- React Hook Form
+- Zod
+- Tailwind CSS
+- shadcn-style shared components
+- Recharts
+- Vitest and React Testing Library
+
+### Database and Operations
+
+- Oracle Database
+- SQL Developer
+- Oracle Data Pump
+- Windows PowerShell and Command Prompt
+
+Docker is not part of this project.
+
+## System Architecture
+
+```text
+React / TypeScript client
+        |
+        | HTTP /api/v1
+        v
+Django REST Framework
+        |
+        | Django ORM
+        v
+Oracle Database
+```
+
+The backend separates responsibilities by app:
+
+- `core/` contains permissions, pagination, exceptions, image mixins, health checks, and shared API behavior.
+- `apps/accounts/` contains the custom user model and JWT authentication.
+- `apps/catalog/` contains categories and products.
+- `apps/purchasing/` contains suppliers and purchase orders.
+- `apps/inventory/` contains stock documents, ledger transactions, serial numbers, and stock workflows.
+- `apps/reports/` contains dashboard and report queries.
+
+The request path is view, serializer, service, then ORM/model. Views authenticate and validate requests, services enforce stock and purchase-order rules in database transactions, and models define persistence and constraints.
+
+The frontend:
+
+- route and page composition lives in `frontend/src/app/`;
+- authenticated navigation shells live in `frontend/src/layouts/`;
+- feature code lives in `frontend/src/features/<feature>/`;
+- reusable UI lives in `frontend/src/components/shared/` and `frontend/src/components/ui/`;
+- the shared Axios client and JWT refresh logic live in `frontend/src/lib/`;
+- TanStack Query owns server state and cache invalidation.
+
+## Project Directory Structure
+
+```text
+SHARK/
+├── backend/
+│   ├── apps/
+│   │   ├── accounts/
+│   │   ├── catalog/
+│   │   ├── inventory/
+│   │   ├── purchasing/
+│   │   └── reports/
+│   ├── config/
+│   ├── core/
+│   ├── requirements/
+│   └── manage.py
+├── frontend/
+│   ├── src/
+│   │   ├── app/
+│   │   ├── components/
+│   │   ├── features/
+│   │   ├── layouts/
+│   │   └── lib/
+│   └── package.json
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── DESIGN.md
+│   ├── RUNBOOK.md
+│   └── api/
+├── scripts/
+│   ├── oracle/
+│   └── backup_shark.cmd / restore_shark.cmd
+├── .env.example
+└── README.md
+```
 
 ## Prerequisites
 
-Install the following on the Windows machine:
+Install or prepare:
 
-- Windows 10 or 11 with PowerShell
+- Windows 10 or 11
 - Python 3.12 or a compatible Python 3 release
-- Node.js with npm
+- Node.js and npm
 - Oracle Database and Oracle Listener
 - SQL Developer
-- An Oracle PDB/service name and a dedicated SHARK application schema
-- Oracle privileges for Django migrations and, for the test suite, temporary test objects
+- Oracle Data Pump utilities (`expdp` and `impdp`) for backup and restore
+- Git
 
-Do not connect Django to `SYS`, `SYSTEM`, or `CDB$ROOT`. Use a dedicated least-privilege SHARK schema in the intended PDB.
+Use a dedicated SHARK schema in the intended Oracle PDB. Do not connect as `SYS`, `SYSTEM`, or an account in `CDB$ROOT`.
 
-## 1. Get the repository
+## Installation and Setup
 
-```powershell
-git clone <repository-url>
-cd Shark
-```
-
-## 2. Create the Oracle SHARK schema
-
-In SQL Developer:
-
-1. Connect as an appropriately privileged PDB administrator or account that can create application users.
-2. Open `scripts/oracle/01_create_shark_user.sql`.
-3. Review it and confirm it targets the intended PDB.
-4. Run it in SQL Developer.
-
-Do not run the script in `CDB$ROOT` and do not use it with `SYS` or `SYSTEM`.
-
-To configure Oracle Data Pump later, open `scripts/oracle/02_backup_directory.sql` as a DBA/PDB administrator and follow the script prompts. Data Pump setup is optional for running the application.
-
-## 3. Create the Python environment
+### 1. Create the local Python environment
 
 From the repository root:
 
@@ -48,130 +210,241 @@ python -m pip install --upgrade pip
 python -m pip install -r backend\requirements\dev.txt
 ```
 
-The virtual environment is optional for the SQL setup but required for the Django commands below.
+You can omit activation and run `.venv\Scripts\python.exe` directly if PowerShell policy blocks the virtual environment.
 
-## 4. Configure environment variables
+### 2. Prepare the Oracle user
 
-Create the local environment file:
+In SQL Developer:
+
+1. connect to the intended PDB with a DBA or appropriately privileged account;
+2. open `scripts/oracle/01_create_shark_user.sql`;
+3. review the target PDB and SHARK schema settings;
+4. run the script only after confirming the target.
+
+The script provisions or grants the application account. Do not run it in `CDB$ROOT`. Oracle test runs require additional privileges for temporary test users and tablespaces.
+
+### 3. Configure environment variables
 
 ```powershell
 Copy-Item .env.example .env
 notepad .env
 ```
 
-Set at least:
+See [Environment Configuration](#environment-configuration) before starting either server.
 
-- `DJANGO_SECRET_KEY`: a strong random local/deployment secret
-- `DJANGO_ALLOWED_HOSTS`: explicit hosts, for example `127.0.0.1,localhost`
-- `DJANGO_DEBUG`: `true` for local development
-- `CORS_ALLOWED_ORIGINS`: `http://127.0.0.1:5173,http://localhost:5173`
-- `BUSINESS_TIME_ZONE`: for example `UTC` or `Asia/Manila`
-- `VITE_API_BASE_URL`: for example `http://localhost:8000/api/v1`
-- `ORACLE_HOST`
-- `ORACLE_PORT`
-- `ORACLE_SERVICE_NAME`
-- `ORACLE_USERNAME`
-- `ORACLE_PASSWORD`
-
-Never commit `.env` or send an Oracle password or Django secret in chat, logs, or source control.
-
-## 5. Verify Oracle connectivity
-
-From the repository root:
+### 4. Verify Oracle connectivity
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py check_oracle_connection
 ```
 
-This is a read-only `SELECT 1 FROM DUAL` check. It does not create tables or application data.
+This is a read-only `SELECT 1 FROM DUAL` check.
 
-## 6. Apply migrations
-
-From the repository root:
+### 5. Apply migrations
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py migrate
 ```
 
-To inspect migration state or validate that models and migrations agree:
+For migration and model consistency:
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py showmigrations
 .\.venv\Scripts\python.exe backend\manage.py makemigrations --check --dry-run
 ```
 
-## 7. Create the first admin
+Do not run migrations against an unknown or production database.
+
+### 6. Create the first admin
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py create_admin
 ```
 
-Enter the username, full name, password, and password confirmation interactively. The command never creates the first admin through the API.
+Enter the username, full name, password, and password confirmation interactively.
 
-## 8. Seed demo data
+### 7. Install frontend dependencies
 
-This step is optional:
+```powershell
+cd frontend
+npm install
+cd ..
+```
+
+Use `npm install` from `frontend/` to install or restore the package dependencies declared in `package.json`.
+
+## Environment Configuration
+
+The root `.env` is local and ignored by Git. `.env.example` is the variable list:
+
+| Variable | Purpose |
+|---|---|
+| `DJANGO_SECRET_KEY` | Django signing secret |
+| `DJANGO_ALLOWED_HOSTS` | comma-separated allowed Django hosts |
+| `DJANGO_DEBUG` | set to `true` or `false` |
+| `CORS_ALLOWED_ORIGINS` | exact comma-separated frontend origins |
+| `BUSINESS_TIME_ZONE` | application timezone, for example `UTC` or `Asia/Manila` |
+| `VITE_API_BASE_URL` | frontend API base URL |
+| `ORACLE_HOST` | Oracle host |
+| `ORACLE_PORT` | Oracle listener port |
+| `ORACLE_SERVICE_NAME` | Oracle PDB/service name |
+| `ORACLE_USERNAME` | dedicated SHARK schema user |
+| `ORACLE_PASSWORD` | SHARK schema password |
+
+Example local values:
+
+```dotenv
+DJANGO_DEBUG=true
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+CORS_ALLOWED_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
+BUSINESS_TIME_ZONE=UTC
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+
+ORACLE_HOST=localhost
+ORACLE_PORT=1521
+ORACLE_SERVICE_NAME=FREE
+ORACLE_USERNAME=SHARK
+```
+
+Set `DJANGO_SECRET_KEY` and `ORACLE_PASSWORD` locally. Do not commit `.env`, credentials, JWT values, or real passwords.
+
+## Database Configuration
+
+The Django settings build the Oracle connection from:
+
+```text
+ORACLE_HOST:ORACLE_PORT/ORACLE_SERVICE_NAME
+```
+
+For example:
+
+```text
+localhost:1521/FREE
+```
+
+The schema name comes from `ORACLE_USERNAME`. The application connects only with that dedicated account and does not use SQLite or a second database.
+
+The approved schema and business rules are in [docs/DESIGN.md](docs/DESIGN.md). Important tables include:
+
+- `accounts_user`
+- `categories`
+- `suppliers`
+- `products`
+- `purchase_orders`
+- `purchase_order_items`
+- `stock_documents`
+- `stock_transactions`
+- `product_serials`
+
+Schema changes require Django migrations and corresponding design/documentation updates. Verify stored results in SQL Developer rather than assuming an API response proves database state.
+
+To seed development data after creating an admin:
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py seed_demo
 ```
 
-The command requires an active admin. It creates demo categories, suppliers, products, purchase orders in useful statuses, and initial stock movements. It is repeat-safe: if demo purchase orders are already present, it makes no changes.
+The seed command creates repeatable demo catalog and stock records. It is repeat-safe and should only be run in a development database.
 
-Use it only in a development database. Do not seed a database that contains real warehouse records.
+## Running the Application
 
-## 9. Run the backend
-
-Open a PowerShell terminal:
+Start the Django server in one terminal:
 
 ```powershell
 cd backend
 ..\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Django starts at `http://127.0.0.1:8000`.
+The backend normally runs at `http://127.0.0.1:8000`.
 
-Useful URLs:
-
-- API health: `http://127.0.0.1:8000/api/v1/health/`
-- Swagger UI: `http://127.0.0.1:8000/api/docs/`
-- Generated schema: `http://127.0.0.1:8000/api/schema/`
-
-The health endpoint requires a valid active-user JWT.
-
-## 10. Run the frontend
-
-Open a second PowerShell terminal:
+Start the Vite frontend in a second terminal:
 
 ```powershell
 cd frontend
-npm install
 npm run dev
 ```
 
-Vite normally starts at `http://127.0.0.1:5173`.
+The frontend normally runs at `http://127.0.0.1:5173`. If a port is changed, update `CORS_ALLOWED_ORIGINS` and `VITE_API_BASE_URL` consistently.
 
-Log in with the admin created in step 7, or create/use a Storekeeper account as an Admin.
+Useful running URLs:
 
-## 11. Postman
+- frontend: `http://127.0.0.1:5173`
+- Swagger UI: `http://127.0.0.1:8000/api/docs/`
+- OpenAPI schema: `http://127.0.0.1:8000/api/schema/`
+- protected health check: `http://127.0.0.1:8000/api/v1/health/`
 
-Import `docs/api/postman_collection.json` in Postman.
+The health endpoint requires a valid JWT.
 
-Set collection variables in a local Postman environment:
+## API Documentation
 
-- `baseUrl`: `http://127.0.0.1:8000`
-- `accessToken`: leave empty until Login succeeds
-- `refreshToken`: leave empty until Login succeeds
-- `username` and `password`: use only local credentials
-- Resource IDs: optional values discovered from API responses
+The live Swagger UI and generated OpenAPI schema are available while Django is running:
 
-The Login request stores `accessToken` and `refreshToken` in collection variables. Protected requests use `Authorization: Bearer {{accessToken}}`.
+- Swagger UI: `http://127.0.0.1:8000/api/docs/`
+- OpenAPI JSON/YAML source: `http://127.0.0.1:8000/api/schema/`
+- exported YAML: [docs/api/openapi.yml](docs/api/openapi.yml)
+- Postman collection: [docs/api/postman_collection.json](docs/api/postman_collection.json)
 
-The machine-readable OpenAPI export is `docs/api/openapi.yml`.
+Import the collection into Postman and set `baseUrl` to `http://127.0.0.1:8000`. Login first; the collection stores access and refresh tokens in local collection variables.
 
-## 12. Run backend checks
+Main route groups:
 
-From the repository root:
+| Route | Purpose |
+|---|---|
+| `/api/v1/auth/*` | login, refresh, logout, current user, password |
+| `/api/v1/users/*` | admin user management |
+| `/api/v1/categories/*` | category CRUD with admin writes |
+| `/api/v1/products/*` | product CRUD with admin writes |
+| `/api/v1/suppliers/*` | supplier CRUD with admin writes |
+| `/api/v1/purchase-orders/*` | purchase orders and lifecycle actions |
+| `/api/v1/stock/*` | receipts, issues, adjustments, documents, and ledger |
+| `/api/v1/products/{id}/history/` | product stock history |
+| `/api/v1/products/{id}/serials/` | serial numbers for a product |
+| `/api/v1/dashboard/*` | dashboard widgets |
+| `/api/v1/reports/*` | stock and low-stock reports |
+
+Example login request:
+
+```http
+POST /api/v1/auth/login/
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "<local-password>"
+}
+```
+
+Example protected request:
+
+```http
+GET /api/v1/dashboard/summary/
+Authorization: Bearer <access-token>
+```
+
+Protected API responses use:
+
+```json
+{
+  "code": "permission_denied",
+  "message": "You do not have permission to perform this action.",
+  "details": {}
+}
+```
+
+Missing or invalid credentials return `401`; authenticated users without the required role normally return `403`; validation and business-rule failures use `400` or `409` according to the endpoint contract.
+
+To regenerate API artifacts from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe backend\manage.py spectacular --file docs\api\openapi.yml
+.\.venv\Scripts\python.exe scripts\export_postman.py
+```
+
+## Testing
+
+### Backend
+
+Run Django checks and the Oracle-backed test suite from the repository root:
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py check
@@ -179,18 +452,31 @@ From the repository root:
 .\.venv\Scripts\python.exe backend\manage.py test
 ```
 
-Or run focused tests from `backend/`:
+Run a focused test area from `backend/`:
 
 ```powershell
 cd backend
-..\.venv\Scripts\python.exe manage.py test core.tests.test_api_contract apps.accounts.tests.test_permission_matrix
+..\.venv\Scripts\python.exe manage.py test apps.accounts.tests.test_permission_matrix apps.inventory.tests.test_services
 ```
 
-Django tests use Oracle test objects. Django creates and removes a separate test user and tablespaces for a full Oracle test run. It does not use SQLite. The configured SHARK application account needs the Oracle privileges documented in `scripts/oracle/01_create_shark_user.sql`.
+Django tests use Oracle test objects and require the application schema to have test-run privileges. They do not use SQLite.
 
-Do not run tests against application data unless you intentionally configure Django to do so. Repeated full test runs may require cleanup of stale test objects; a DBA should review database objects before cleanup.
+Stock cache verification:
 
-## 13. Run frontend checks
+```powershell
+cd backend
+..\.venv\Scripts\python.exe manage.py verify_stock
+```
+
+Use `--repair` only after verifying that mismatches should be rebuilt from the ledger:
+
+```powershell
+..\.venv\Scripts\python.exe manage.py verify_stock --repair
+```
+
+Do not run tests or verification against an unknown or production database.
+
+### Frontend
 
 From `frontend/`:
 
@@ -201,67 +487,88 @@ npm test -- --run
 npm run build
 ```
 
-Run both Django and Vite terminals while testing. Check both terminals for request, CORS, migration, and frontend build errors.
+The frontend test suite uses Vitest and React Testing Library.
 
-## Troubleshooting
+## Authentication and Authorization
 
-### Oracle service name or listener
+Django uses JWT access and refresh tokens through Simple JWT:
 
-Confirm the PDB/service name in SQL Developer. Set `ORACLE_HOST`, `ORACLE_PORT`, and `ORACLE_SERVICE_NAME` in `.env`. Do not put the password in a command line or source file.
+- access token lifetime: 15 minutes;
+- refresh token lifetime: 1 day;
+- refresh rotation is enabled;
+- rotated refresh tokens are blacklisted;
+- protected requests use `Authorization: Bearer <access-token>`.
 
-### Virtualenv activation is blocked
+The login and refresh endpoints are public. Other API routes require an authenticated active user unless an endpoint has an explicit admin-only permission class.
 
-Run PowerShell with the current-process execution-policy bypass shown above, or activate by calling `.venv\Scripts\python.exe` directly without activation.
+The React access token is held in memory. The refresh token is stored by browser storage policy: the login page can choose local or session storage, and logout removes it. Login and refresh responses update the token pair, while an expired access token triggers one refresh attempt and retry.
 
-### Migration or test privilege errors
+The user roles are `ADMIN` and `STOREKEEPER`, stored on the custom user model. Frontend guards improve navigation but do not replace backend role checks.
 
-Confirm the SHARK schema is in the intended PDB and has the grants in `01_create_shark_user.sql`. Django test runners require extra privileges for creating test objects and tablespaces.
+## Backup and Data Management
 
-### CORS errors
+SHARK is local-development software backed by Oracle. Oracle Data Pump schema backup and restore procedures are documented in [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
-Set `CORS_ALLOWED_ORIGINS` to the exact Vite origin(s), including scheme and port. Do not use a wildcard.
+Create the database-server directory object through `scripts/oracle/02_backup_directory.sql` with a DBA or appropriately privileged account.
 
-### Missing Python packages
+Create a schema backup from the repository root:
 
-Activate the virtualenv and reinstall the development requirements:
-
-```powershell
-python -m pip install -r backend\requirements\dev.txt
+```cmd
+scripts\backup_shark.cmd SCHEMA=SHARK USER=SHARK CONNECT=localhost:1521/FREEPDB1 DIRECTORY=SHARK_BACKUPS DUMP_PATH=C:\Oracle\backups\SHARK
 ```
 
-### Missing Node dependencies
+The backup script prompts securely for the database password and keeps the newest seven dump sets.
 
-Run `npm install` from `frontend/` and confirm Node.js is on `PATH`.
+Restore is destructive. Stop application writes, create a fresh backup, and confirm the target PDB and schema before running:
 
-### Port already in use
-
-Stop the existing process or choose another development port:
-
-```powershell
-cd backend
-..\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8001
+```cmd
+scripts\restore_shark.cmd DUMPFILE=SHARK_20261217_120000.dmp SCHEMA=SHARK SOURCE_SCHEMA=SHARK USER=SHARK CONNECT=localhost:1521/FREEPDB1 DIRECTORY=SHARK_BACKUPS DUMP_PATH=C:\Oracle\backups\SHARK --confirm
 ```
 
-For Vite:
+After restore, verify table objects and row counts in SQL Developer, run `verify_stock`, and restart Django and Vite only after the expected state is confirmed.
 
-```powershell
-cd frontend
-npm run dev -- --port 5174
-```
+## Implementation Status
 
-When changing backend or frontend ports, update `CORS_ALLOWED_ORIGINS` and `VITE_API_BASE_URL` or the frontend API configuration consistently.
+The repository contains implemented frontend and backend modules for:
 
-## Integrity verification
+- authentication and user management;
+- categories, suppliers, and products;
+- purchase orders and receiving;
+- stock issue, adjustment, documents, and ledger history;
+- serialized product records and serial-number workflows;
+- low-stock and out-of-stock indicators;
+- dashboard widgets;
+- stock-on-hand and low-stock reports;
+- CSV exports for report views;
+- Oracle test and integrity commands;
+- OpenAPI and Postman exports;
+- Oracle Data Pump backup and restore tooling.
 
-After seeding or stock operations:
+The implementation may be incomplete relative to broad future ideas, but this README documents behavior present in the current source tree rather than planned-only work.
 
-```powershell
-cd backend
-..\.venv\Scripts\python.exe manage.py verify_stock
-```
+## Known Limitations
 
-Use `--repair` only when an intentional cache mismatch must be rebuilt from the immutable ledger:
+- the project serves one warehouse or store only;
+- no customer, sales, invoice, payment, revenue, or profit module exists;
+- product variants are not modeled; use one product record per model or configuration;
+- categories are flat;
+- stock changes are append-only and cannot be reversed or edited;
+- there is no Docker deployment workflow;
+- Oracle must be installed and reachable locally or through the configured host;
+- report export behavior should be verified against the live API and exported OpenAPI/Postman definitions;
+- backup and restore require Oracle Data Pump utilities, database-server directory configuration, and a controlled maintenance window;
+- the refresh-token browser-storage behavior should not be changed casually from its local/session storage policy;
+- the requested separate implementation-progress and frontend-plan filenames were not present as of this review, so status was derived from source code and the available architecture/design documents.
 
-```powershell
-..\.venv\Scripts\python.exe manage.py verify_stock --repair
-```
+## Future Improvements
+
+The following are not currently documented as implemented features and should not be assumed available:
+
+- stocktake workflow;
+- barcode scanning;
+- supplier portal;
+- batch and expiry tracking;
+- additional movement analytics or valuation reporting;
+- change history for products and users;
+- POS, customer, invoice, and payment workflows;
+- multi-currency, multiple warehouses, and transfers.
