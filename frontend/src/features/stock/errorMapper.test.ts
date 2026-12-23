@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/lib/apiClient'
-import { mapStockApiError } from './errorMapper'
+import {
+  formatIdempotencyConflictMessage,
+  IDEMPOTENCY_CONFLICT_GUIDANCE,
+  mapStockApiError,
+} from './errorMapper'
 
 describe('mapStockApiError', () => {
   it('maps field details to caller field names', () => {
@@ -91,5 +95,34 @@ describe('mapStockApiError', () => {
       fieldErrors: {},
       unmappedMessage: 'An unexpected error occurred.',
     })
+  })
+
+  it('appends stock-history check guidance on 409 idempotency_conflict', () => {
+    const error = new ApiError({
+      code: 'idempotency_conflict',
+      status: 409,
+      message:
+        'The request key was already used with a different stock operation or payload.',
+      details: {},
+    })
+
+    expect(mapStockApiError(error)).toEqual({
+      fieldErrors: {},
+      unmappedMessage:
+        `The request key was already used with a different stock operation or payload. ${IDEMPOTENCY_CONFLICT_GUIDANCE}`,
+    })
+  })
+
+  it('does not duplicate guidance if backend message already mentions stock history', () => {
+    const error = new ApiError({
+      code: 'idempotency_conflict',
+      status: 409,
+      message: 'Already processed. Please check stock history before retrying.',
+      details: {},
+    })
+
+    expect(formatIdempotencyConflictMessage(error)).toBe(
+      'Already processed. Please check stock history before retrying.',
+    )
   })
 })

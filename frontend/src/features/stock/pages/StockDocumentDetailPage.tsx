@@ -1,12 +1,12 @@
 import { Lock } from 'lucide-react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { useStockDocument } from '../hooks'
 import type { StockTransaction } from '../types'
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/QueryState'
-import { formatDateTime, formatDelta } from '@/lib/formatters'
+import { formatCurrency, formatDateTime, formatDelta } from '@/lib/formatters'
 
 export function StockDocumentDetailPage() {
   const { id } = useParams()
@@ -50,7 +50,9 @@ export function StockDocumentDetailPage() {
       cell: (row) => (
         <div className="min-w-0">
           <p className="font-medium text-foreground">{row.product_name}</p>
-          <p className="font-mono text-xs text-muted">{row.product_sku}</p>
+          <span className="mt-0.5 inline-block rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-xs text-secondary">
+            {row.product_sku}
+          </span>
         </div>
       ),
     },
@@ -62,9 +64,9 @@ export function StockDocumentDetailPage() {
         <span
           className={`font-mono font-semibold tabular-nums ${
             row.quantity_change > 0
-              ? 'text-in-stock'
+              ? 'text-in-stock-inline'
               : row.quantity_change < 0
-                ? 'text-out-of-stock'
+                ? 'text-out-of-stock-inline'
                 : 'text-foreground'
           }`}
         >
@@ -76,20 +78,28 @@ export function StockDocumentDetailPage() {
       id: 'balance',
       header: 'Balance after',
       align: 'right',
-      cell: (row) => <span className="tabular-nums">{row.balance_after}</span>,
+      cell: (row) => (
+        <span className="font-mono tabular-nums text-foreground">
+          {row.balance_after}
+        </span>
+      ),
     },
     {
       id: 'cost',
       header: 'Unit cost',
       align: 'right',
-      cell: (row) => <span className="tabular-nums text-secondary">{row.unit_cost}</span>,
+      cell: (row) => (
+        <span className="font-mono tabular-nums text-secondary">
+          {formatCurrency(row.unit_cost)}
+        </span>
+      ),
     },
     {
       id: 'po_item',
       header: 'PO item',
       cell: (row) => (
         <span className="font-mono text-xs text-secondary">
-          {row.po_item ? `#${row.po_item}` : '-'}
+          {row.po_item ? `#${row.po_item}` : '—'}
         </span>
       ),
     },
@@ -112,34 +122,81 @@ export function StockDocumentDetailPage() {
         }
       />
 
-      <dl className="grid gap-x-6 gap-y-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
-        {[
-          { label: 'Type', value: document.data.doc_type },
-          { label: 'PO', value: document.data.po ? `#${document.data.po}` : '-', mono: true },
-          { label: 'Reason', value: document.data.reason_code || '-' },
-          { label: 'Note', value: document.data.note || '-' },
-          { label: 'Created by', value: document.data.created_by_name },
-          { label: 'Created', value: formatDateTime(document.data.created_at), tabular: true },
-        ].map(({ label, value, mono, tabular }) => (
-          <div key={label}>
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-muted">
-              {label}
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <dl className="grid grid-cols-2 divide-y divide-border bg-background sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="px-4 py-3">
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Type
             </dt>
-            <dd
-              className={`mt-1 break-words text-sm text-foreground ${
-                mono ? 'font-mono' : tabular ? 'tabular-nums' : ''
-              }`}
-            >
-              {value}
+            <dd className="mt-1 font-mono text-sm font-semibold text-foreground">
+              {document.data.doc_type}
             </dd>
           </div>
-        ))}
-      </dl>
+          <div className="px-4 py-3">
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              PO
+            </dt>
+            <dd className="mt-1 font-mono text-sm font-medium text-foreground">
+              {document.data.po ? (
+                <Link
+                  to={`/purchase-orders/${document.data.po}`}
+                  className="underline-offset-4 transition-colors hover:text-primary hover:underline"
+                >
+                  #{document.data.po}
+                </Link>
+              ) : (
+                '—'
+              )}
+            </dd>
+          </div>
+          <div className="px-4 py-3">
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Created by
+            </dt>
+            <dd className="mt-1 text-sm font-medium text-foreground">
+              {document.data.created_by_name}
+            </dd>
+          </div>
+          <div className="px-4 py-3">
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Created
+            </dt>
+            <dd className="mt-1 font-mono text-xs font-medium tabular-nums text-secondary">
+              {formatDateTime(document.data.created_at)}
+            </dd>
+          </div>
+        </dl>
+
+        <dl className="grid gap-4 border-t border-border p-4 sm:grid-cols-2">
+          <div>
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Reason
+            </dt>
+            <dd className="mt-1 break-words text-sm text-foreground">
+              {document.data.reason_code || '—'}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Note
+            </dt>
+            <dd className="mt-1 break-words whitespace-pre-wrap text-sm text-secondary">
+              {document.data.note || '—'}
+            </dd>
+          </div>
+        </dl>
+      </div>
 
       <div className="space-y-2.5">
-        <h2 className="text-sm font-semibold tracking-tight text-foreground">
-          Ledger lines
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold tracking-tight text-foreground">
+            Ledger lines
+          </h2>
+          <span className="font-mono text-xs tabular-nums text-muted">
+            {document.data.transactions.length}{' '}
+            {document.data.transactions.length === 1 ? 'line' : 'lines'}
+          </span>
+        </div>
         <DataTable
           columns={columns}
           rows={document.data.transactions}

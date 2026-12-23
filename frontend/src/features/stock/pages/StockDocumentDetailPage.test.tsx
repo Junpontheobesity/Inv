@@ -66,6 +66,7 @@ describe('StockDocumentDetailPage', () => {
     expect(screen.getByText('Bluetooth Speaker')).toBeInTheDocument()
     expect(screen.getByText('AUD-SPK-012')).toBeInTheDocument()
     expect(screen.getByText('-2')).toBeInTheDocument()
+    expect(screen.getByText('$25.00')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to stock history' })).toHaveAttribute(
       'href',
       '/stock/history',

@@ -312,7 +312,9 @@ describe('AdjustStockPage', () => {
     )
 
     await waitFor(() => {
-      expect(mocks.toastError).toHaveBeenCalledWith(conflictMessage)
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        `${conflictMessage} Check stock history to verify whether this operation was already recorded before retrying.`,
+      )
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
     expect(mocks.regenerateRequestKey).not.toHaveBeenCalled()

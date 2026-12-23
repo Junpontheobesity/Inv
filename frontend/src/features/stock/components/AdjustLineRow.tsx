@@ -60,7 +60,7 @@ export function AdjustLineRow({
     <div
       role="group"
       aria-label={`Adjustment line ${index + 1}`}
-      className="grid gap-3 rounded-lg border border-border bg-surface-subtle/40 p-3 sm:grid-cols-[minmax(0,2fr)_7rem_9rem_7rem_auto] sm:items-end"
+      className="grid gap-3 rounded-lg border border-border bg-background p-3 sm:grid-cols-[minmax(0,2fr)_7rem_9rem_7rem_auto] sm:items-end"
     >
       <div className="space-y-1.5">
         <label

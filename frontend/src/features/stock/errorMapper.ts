@@ -1,5 +1,20 @@
 import type { ApiError } from '@/lib/apiClient'
 
+export const IDEMPOTENCY_CONFLICT_GUIDANCE =
+  'Check stock history to verify whether this operation was already recorded before retrying.'
+
+export function isIdempotencyConflict(error: ApiError): boolean {
+  return error.code === 'idempotency_conflict' || error.status === 409
+}
+
+export function formatIdempotencyConflictMessage(error: ApiError): string {
+  const base = error.message.trim()
+  if (!base) return IDEMPOTENCY_CONFLICT_GUIDANCE
+  if (base.toLowerCase().includes('stock history')) return base
+  const punctuated = base.endsWith('.') ? base : `${base}.`
+  return `${punctuated} ${IDEMPOTENCY_CONFLICT_GUIDANCE}`
+}
+
 export interface StockErrorMapping {
   fieldErrors: Record<string, string>
   unmappedMessage: string | null
@@ -33,6 +48,13 @@ export function mapStockApiError(
   error: ApiError,
   context: StockErrorMappingContext = {},
 ): StockErrorMapping {
+  if (isIdempotencyConflict(error)) {
+    return {
+      fieldErrors: {},
+      unmappedMessage: formatIdempotencyConflictMessage(error),
+    }
+  }
+
   if (error.code === 'insufficient_stock') {
     const productId = detailNumber(error.details.product_id)
     const available = detailNumber(error.details.available)

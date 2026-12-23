@@ -27,7 +27,7 @@ import type {
   StockDocumentType,
   StockTransaction,
 } from '../types'
-import { formatDateTime, formatDelta } from '@/lib/formatters'
+import { formatCurrency, formatDateTime, formatDelta } from '@/lib/formatters'
 
 function positivePage(value: string | null): number {
   const page = Number(value ?? '1')
@@ -126,7 +126,7 @@ export function StockHistoryPage() {
       header: 'Document',
       cell: (row) => (
         <Link
-          className="font-mono text-xs font-medium text-foreground underline-offset-4 hover:underline"
+          className="font-mono text-xs font-semibold text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
           to={`/stock/documents/${row.doc}`}
         >
           #{row.doc}
@@ -144,7 +144,9 @@ export function StockHistoryPage() {
       cell: (row) => (
         <div className="min-w-0">
           <p className="font-medium text-foreground">{row.product_name}</p>
-          <p className="font-mono text-xs text-muted">{row.product_sku}</p>
+          <span className="mt-0.5 inline-block rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-xs text-secondary">
+            {row.product_sku}
+          </span>
         </div>
       ),
     },
@@ -156,9 +158,9 @@ export function StockHistoryPage() {
         <span
           className={`font-mono font-semibold tabular-nums ${
             row.quantity_change > 0
-              ? 'text-in-stock'
+              ? 'text-in-stock-inline'
               : row.quantity_change < 0
-                ? 'text-out-of-stock'
+                ? 'text-out-of-stock-inline'
                 : 'text-foreground'
           }`}
         >
@@ -170,14 +172,20 @@ export function StockHistoryPage() {
       id: 'balance',
       header: 'Balance after',
       align: 'right',
-      cell: (row) => <span className="tabular-nums">{row.balance_after}</span>,
+      cell: (row) => (
+        <span className="font-mono tabular-nums text-foreground">
+          {row.balance_after}
+        </span>
+      ),
     },
     {
       id: 'cost',
       header: 'Unit cost',
       align: 'right',
       cell: (row) => (
-        <span className="tabular-nums text-secondary">{row.unit_cost}</span>
+        <span className="font-mono tabular-nums text-secondary">
+          {formatCurrency(row.unit_cost)}
+        </span>
       ),
     },
   ]
@@ -188,7 +196,7 @@ export function StockHistoryPage() {
       header: 'Document',
       cell: (row) => (
         <Link
-          className="font-mono text-xs font-semibold text-foreground underline-offset-4 hover:underline"
+          className="font-mono text-xs font-semibold text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
           to={`/stock/documents/${row.id}`}
         >
           {row.doc_number}
@@ -212,17 +220,23 @@ export function StockHistoryPage() {
     {
       id: 'po',
       header: 'PO',
-      cell: (row) => (
-        <span className="font-mono text-xs text-secondary">
-          {row.po ? `#${row.po}` : '-'}
-        </span>
-      ),
+      cell: (row) =>
+        row.po ? (
+          <Link
+            to={`/purchase-orders/${row.po}`}
+            className="font-mono text-xs font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+          >
+            #{row.po}
+          </Link>
+        ) : (
+          <span className="font-mono text-xs text-muted">—</span>
+        ),
     },
     {
       id: 'reason',
       header: 'Reason / note',
       cell: (row) => (
-        <span className="text-secondary">{row.reason_code || row.note || '-'}</span>
+        <span className="text-secondary">{row.reason_code || row.note || '—'}</span>
       ),
     },
     {
@@ -357,8 +371,8 @@ export function StockHistoryPage() {
           type="button"
           className={
             tab === 'ledger'
-              ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-foreground'
-              : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted hover:text-foreground'
+              ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+              : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
           }
           onClick={() => setTab('ledger')}
         >
@@ -368,8 +382,8 @@ export function StockHistoryPage() {
           type="button"
           className={
             tab === 'documents'
-              ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-foreground'
-              : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted hover:text-foreground'
+              ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+              : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
           }
           onClick={() => setTab('documents')}
         >
