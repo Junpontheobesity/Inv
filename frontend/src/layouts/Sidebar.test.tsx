@@ -70,7 +70,7 @@ describe('Sidebar', () => {
 
     const aside = screen.getByRole('complementary', { name: 'Desktop navigation' })
     expect(aside).toHaveStyle({ width: '244px' })
-    expect(aside).toHaveClass('hidden', 'lg:flex', 'overflow-visible', 'bg-sidebar')
+    expect(aside).toHaveClass('hidden', 'lg:flex', 'overflow-hidden', 'bg-sidebar')
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveClass(
       'focus-visible:outline-sidebar-ring',
     )
@@ -85,19 +85,32 @@ describe('Sidebar', () => {
     expect(purchaseOrders.querySelector('span.truncate')).toBeInTheDocument()
   })
 
-  it('renders the collapsed rail at 4rem with icon links, tooltips, and dark focus rings', () => {
+  it('renders a scrollable collapsed rail at 4rem with portaled tooltips and dark focus rings', () => {
     renderSidebar({ pathname: '/dashboard', collapsed: true })
 
     const sidebar = screen.getByRole('complementary', { name: 'Desktop navigation' })
     expect(sidebar).toHaveStyle({ width: '64px' })
-    expect(sidebar).toHaveClass('fixed', 'inset-y-0', 'overflow-visible', 'bg-sidebar')
+    expect(sidebar).toHaveClass('fixed', 'inset-y-0', 'overflow-hidden', 'bg-sidebar')
     expect(screen.queryByText('SHARK', { exact: true })).not.toBeInTheDocument()
+
+    const nav = screen.getByRole('navigation', { name: 'Primary' })
+    expect(nav).toHaveClass('overflow-y-auto')
 
     const categories = screen.getByRole('link', { name: 'Categories' })
     expect(categories).toHaveAttribute('href', '/categories')
     expect(categories).toHaveClass('focus-visible:outline-sidebar-ring')
+
     fireEvent.mouseEnter(categories)
-    expect(within(categories).getByRole('tooltip')).toHaveTextContent('Categories')
+    const tooltip = screen.getByRole('tooltip')
+    expect(tooltip).toHaveTextContent('Categories')
+    expect(tooltip).toHaveClass('fixed')
+    expect(sidebar.contains(tooltip)).toBe(false)
+
+    fireEvent.mouseLeave(categories)
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+
+    fireEvent.focus(categories)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Categories')
   })
 
   it.each(['admin', 'storekeeper'] as const)(

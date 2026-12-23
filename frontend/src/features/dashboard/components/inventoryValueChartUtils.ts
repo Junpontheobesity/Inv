@@ -2,18 +2,18 @@ import type { ChartConfig } from '@/components/ui/chart'
 import type { DashboardCategoryValue } from '../types'
 
 const categoryPalette = [
-  '#276964',
-  '#b96c53',
-  '#1b343d',
-  '#2e7b52',
-  '#a37b3b',
-  '#37676c',
-  '#a84231',
-  '#4e7c63',
-  '#516672',
-  '#285764',
-  '#78623c',
-  '#323e54',
+  '#1d4ed8',
+  '#15803d',
+  '#b45309',
+  '#475569',
+  '#4338ca',
+  '#0369a1',
+  '#b91c1c',
+  '#334155',
+  '#2563eb',
+  '#166534',
+  '#92400e',
+  '#64748b',
 ]
 
 export const categoryChartConfig = {

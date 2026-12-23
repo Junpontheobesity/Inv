@@ -14,6 +14,7 @@ interface DashboardWidgetProps {
   emptyIcon?: ReactNode
   footer?: ReactNode
   action?: ReactNode
+  noPadding?: boolean
   className?: string
   children: ReactNode
 }
@@ -30,52 +31,61 @@ export function DashboardWidget({
   emptyIcon,
   footer,
   action,
+  noPadding = false,
   className,
   children,
 }: DashboardWidgetProps) {
   const headingId = `dashboard-widget-${useId().replaceAll(':', '')}`
+  const showStateShell = isLoading || isError || isEmpty
 
   return (
     <section
       aria-labelledby={headingId}
       className={cn(
-        'min-w-0 rounded-lg border border-border bg-surface p-4',
+        'flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface',
         className,
       )}
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2
-          id={headingId}
-          className="text-sm font-semibold tracking-tight text-foreground"
-        >
-          {title}
-        </h2>
-        {action}
-      </div>
-      {description && (
-        <p className="-mt-1.5 mb-3 text-xs leading-5 text-muted">
-          {description}
-        </p>
-      )}
-      {isLoading ? (
-        <LoadingState label={`Loading ${title.toLowerCase()}`} />
-      ) : isError ? (
-        <ErrorState
-          message={errorMessage}
-          onRetry={onRetry}
-          retryLabel="Retry"
-        />
-      ) : isEmpty ? (
-        <EmptyState message={emptyMessage} icon={emptyIcon} />
-      ) : (
-        <>
-          {children}
-          {footer && (
-            <div className="mt-3 border-t border-border pt-3">
-              {footer}
-            </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+        <div className="min-w-0">
+          <h2
+            id={headingId}
+            className="text-[0.9375rem] font-semibold tracking-tight text-foreground"
+          >
+            {title}
+          </h2>
+          {description && (
+            <p className="mt-0.5 text-xs text-muted">{description}</p>
           )}
-        </>
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
+      </div>
+
+      <div
+        className={cn(
+          'min-w-0 flex-1',
+          showStateShell || !noPadding ? 'p-4' : '',
+        )}
+      >
+        {isLoading ? (
+          <LoadingState label={`Loading ${title.toLowerCase()}`} />
+        ) : isError ? (
+          <ErrorState
+            message={errorMessage}
+            onRetry={onRetry}
+            retryLabel="Retry"
+          />
+        ) : isEmpty ? (
+          <EmptyState message={emptyMessage} icon={emptyIcon} />
+        ) : (
+          children
+        )}
+      </div>
+
+      {!showStateShell && footer && (
+        <div className="border-t border-border bg-surface-subtle px-4 py-2.5">
+          {footer}
+        </div>
       )}
     </section>
   )

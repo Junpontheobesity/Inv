@@ -51,19 +51,19 @@ export function StockMovementChart({ movement }: StockMovementChartProps) {
         >
           <div>
             <dt>Received</dt>
-            <dd className="mt-0.5 font-semibold tabular-nums text-in-stock">
+            <dd className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-in-stock-inline">
               {totals.received}
             </dd>
           </div>
           <div>
             <dt>Issued</dt>
-            <dd className="mt-0.5 font-semibold tabular-nums text-foreground">
+            <dd className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-foreground">
               {totals.issued}
             </dd>
           </div>
           <div>
             <dt>Net</dt>
-            <dd className="mt-0.5 font-semibold tabular-nums text-foreground">
+            <dd className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-primary">
               {totals.net > 0 ? `+${totals.net}` : totals.net}
             </dd>
           </div>
@@ -129,7 +129,7 @@ export function StockMovementChart({ movement }: StockMovementChartProps) {
               strokeDasharray: '3 3',
             }}
             content={
-              <ChartTooltipContent className="glass-popover border border-glass-border shadow-sm" />
+              <ChartTooltipContent className="border border-border bg-surface shadow-md" />
             }
           />
           <Line

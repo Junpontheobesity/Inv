@@ -372,7 +372,7 @@ describe('DashboardPage', () => {
     expect(within(reorderRows[1]).getByText('Low')).toHaveClass(
       'text-low-stock',
     )
-    expect(within(reorderRows[0]).getAllByRole('cell')[4]).toHaveTextContent(
+    expect(within(reorderRows[0]).getAllByRole('cell')[3]).toHaveTextContent(
       'not ordered',
     )
     expect(within(reorderRows[0]).getByRole('link', { name: 'View' }))
@@ -400,7 +400,7 @@ describe('DashboardPage', () => {
       name: 'Inventory key performance indicators',
     })
     const chartLayout = screen.getByTestId('dashboard-chart-layout')
-    const tableLayout = screen.getByTestId('needs-reorder-layout')
+    const bottomLayout = screen.getByTestId('dashboard-bottom-layout')
     const movementSection = screen
       .getByRole('heading', { name: 'Stock movement' })
       .closest('section')
@@ -417,17 +417,18 @@ describe('DashboardPage', () => {
       .getByRole('heading', { name: 'Recent inventory activity' })
       .closest('section')
     expect(kpiGroup.nextElementSibling).toBe(chartLayout)
-    expect(chartLayout?.nextElementSibling).toBe(tableLayout)
-    expect(tableLayout).toHaveClass('grid-cols-1', 'xl:grid-cols-2')
-    expect(tableLayout?.children[0]).toBe(reorderSection)
-    expect(tableLayout?.children[1]).toBe(openPurchaseOrdersSection)
     expect(chartLayout).toHaveClass('grid-cols-1', 'xl:grid-cols-12')
     expect(chartLayout.children[0]).toBe(movementSection)
     expect(chartLayout.children[1]).toBe(categorySection)
     expect(movementSection).toHaveClass('xl:col-span-8')
     expect(categorySection).toHaveClass('xl:col-span-4')
-    expect(chartLayout?.nextElementSibling).toBe(tableLayout)
-    expect(tableLayout?.nextElementSibling).toBe(recentActivitySection)
+    expect(chartLayout?.nextElementSibling).toBe(reorderSection)
+    expect(reorderSection?.nextElementSibling).toBe(bottomLayout)
+    expect(bottomLayout).toHaveClass('grid-cols-1', 'xl:grid-cols-12')
+    expect(bottomLayout.children[0]).toBe(openPurchaseOrdersSection)
+    expect(bottomLayout.children[1]).toBe(recentActivitySection)
+    expect(openPurchaseOrdersSection).toHaveClass('xl:col-span-7')
+    expect(recentActivitySection).toHaveClass('xl:col-span-5')
 
     const purchaseOrderTable = screen.getByRole('table', {
       name: 'Open purchase orders',
@@ -436,7 +437,7 @@ describe('DashboardPage', () => {
       within(purchaseOrderTable).getByText('PO-000008'),
     ).toHaveAttribute('href', '/purchase-orders/8')
     expect(
-      within(purchaseOrderTable).getByText('Example Supplier'),
+      within(purchaseOrderTable).getByText(/Example Supplier/),
     ).toBeInTheDocument()
     expect(
       within(purchaseOrderTable).getByText('Partially Received'),
@@ -573,7 +574,7 @@ describe('DashboardPage', () => {
     ).toHaveAttribute('aria-valuenow', '0')
   })
 
-  it('updates the selected period and exposes aria-pressed', async () => {
+  it('switches cleanly across 7, 30, and 90 day periods and exposes aria-pressed', async () => {
     const user = userEvent.setup()
     renderPage('admin')
     mocks.useDashboardMovement.mockImplementation((selectedPeriod: number) =>
@@ -582,17 +583,44 @@ describe('DashboardPage', () => {
           ? {
               ...movement,
               period_days: 90,
+              bucket: 'week',
               buckets: [
                 { week_start: '2026-01-05', units_in: 12, units_out: 5 },
               ],
             }
-          : movement,
+          : {
+              ...movement,
+              period_days: selectedPeriod,
+            },
       ),
     )
-    await user.click(screen.getByRole('button', { name: '90 days' }))
 
+    // Default 30 days
+    expect(screen.getByRole('button', { name: '30 days' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByText('30D WINDOW')).toBeInTheDocument()
+
+    // Switch to 7 days
+    await user.click(screen.getByRole('button', { name: '7 days' }))
+    expect(mocks.useDashboardSummary).toHaveBeenLastCalledWith(7)
+    expect(mocks.useDashboardMovement).toHaveBeenLastCalledWith(7)
+    expect(screen.getByRole('button', { name: '7 days' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: '30 days' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.getByText('7D WINDOW')).toBeInTheDocument()
+
+    // Switch to 90 days
+    await user.click(screen.getByRole('button', { name: '90 days' }))
     expect(mocks.useDashboardSummary).toHaveBeenLastCalledWith(90)
     expect(mocks.useDashboardMovement).toHaveBeenLastCalledWith(90)
+    expect(screen.getByText('90D WINDOW')).toBeInTheDocument()
     expect(
       screen.getByRole('img', {
         name: /stock movement trend for the last 90 days/i,
@@ -602,6 +630,13 @@ describe('DashboardPage', () => {
       'aria-pressed',
       'true',
     )
+
+    // Switch back to 30 days
+    await user.click(screen.getByRole('button', { name: '30 days' }))
+    expect(mocks.useDashboardSummary).toHaveBeenLastCalledWith(30)
+    expect(mocks.useDashboardMovement).toHaveBeenLastCalledWith(30)
+    expect(screen.getByText('30D WINDOW')).toBeInTheDocument()
+
     expect(
       mocks.useDashboardValueByCategory.mock.calls.every(
         (call) => call.length === 0,
@@ -849,5 +884,47 @@ describe('DashboardPage', () => {
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     expect(lowStockRetry).toHaveBeenCalledOnce()
+  })
+
+  it('renders loading, empty, and error states for open POs and recent activity widgets', async () => {
+    const user = userEvent.setup()
+    const poRetry = vi.fn()
+    const activityRetry = vi.fn()
+    const { unmount } = renderPage('admin', {
+      openPurchaseOrders: queryResult(undefined, { isLoading: true }),
+      recentActivity: queryResult(undefined, { isLoading: true }),
+    })
+
+    expect(
+      screen.getByRole('status', { name: 'Loading open purchase orders' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('status', { name: 'Loading recent inventory activity' }),
+    ).toBeInTheDocument()
+    unmount()
+
+    renderPage('admin', {
+      openPurchaseOrders: queryResult(undefined, {
+        isError: true,
+        refetch: poRetry,
+      }),
+      recentActivity: queryResult(undefined, {
+        isError: true,
+        refetch: activityRetry,
+      }),
+    })
+
+    expect(
+      screen.getByText('Open purchase orders could not be loaded.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Recent inventory activity could not be loaded.'),
+    ).toBeInTheDocument()
+
+    const retries = screen.getAllByRole('button', { name: 'Retry' })
+    await user.click(retries[0])
+    await user.click(retries[1])
+    expect(poRetry).toHaveBeenCalledOnce()
+    expect(activityRetry).toHaveBeenCalledOnce()
   })
 })

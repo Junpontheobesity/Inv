@@ -53,15 +53,17 @@ export function DashboardPage() {
       getInventoryValueTotal(valueByCategory.data) <= 0)
 
   return (
-    <section className="min-w-0 space-y-4">
-      <div className="space-y-3">
-        <PageHeader
-          title="Dashboard"
-          description="Inventory health and warehouse activity at a glance."
-          actions={<DashboardQuickActions role={role} />}
-        />
-        <DashboardPeriodSwitcher period={period} onChange={setPeriod} />
-      </div>
+    <section className="min-w-0 space-y-5">
+      <PageHeader
+        title="Dashboard"
+        description="Inventory health and warehouse activity at a glance."
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <DashboardPeriodSwitcher period={period} onChange={setPeriod} />
+            <DashboardQuickActions role={role} />
+          </div>
+        }
+      />
 
       {summary.isError && (
         <ErrorState
@@ -86,10 +88,16 @@ export function DashboardPage() {
 
       <div
         data-testid="dashboard-chart-layout"
-        className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-12"
+        className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12"
       >
         <DashboardWidget
           title="Stock movement"
+          description="Units received vs. issued (adjustments excluded)"
+          action={
+            <span className="font-mono text-xs font-medium text-muted">
+              {period}D WINDOW
+            </span>
+          }
           isLoading={movement.isLoading}
           isError={movement.isError}
           isEmpty={movementIsEmpty}
@@ -103,6 +111,7 @@ export function DashboardPage() {
 
         <DashboardWidget
           title="Inventory value by category"
+          description="Active stock valued at unit cost"
           isLoading={valueByCategory.isLoading}
           isError={valueByCategory.isError}
           onRetry={() => void valueByCategory.refetch()}
@@ -117,79 +126,101 @@ export function DashboardPage() {
         </DashboardWidget>
       </div>
 
+      <DashboardWidget
+        title="Needs reorder"
+        description="Out-of-stock items first, with inline coverage relative to reorder level"
+        noPadding
+        isLoading={lowStock.isLoading}
+        isError={lowStock.isError}
+        onRetry={() => void lowStock.refetch()}
+        errorMessage="Products needing reorder could not be loaded."
+        isEmpty={lowStock.data?.length === 0}
+        emptyMessage="Nothing needs reordering"
+        emptyIcon={
+          <CheckCircle2 className="size-6 text-in-stock" aria-hidden="true" />
+        }
+        action={
+          <Link
+            to="/products"
+            className="text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            View all products
+          </Link>
+        }
+        footer={
+          <div className="flex flex-wrap gap-4 text-xs font-semibold">
+            <Link
+              to="/products?out_of_stock=true"
+              className="text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              View all out of stock
+            </Link>
+            <Link
+              to="/products?low_stock=true"
+              className="text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              View all low stock
+            </Link>
+          </div>
+        }
+      >
+        {lowStock.data && (
+          <NeedsReorderTable rows={lowStock.data} role={role} />
+        )}
+      </DashboardWidget>
+
       <div
-        data-testid="needs-reorder-layout"
-        className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2"
+        data-testid="dashboard-bottom-layout"
+        className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12"
       >
         <DashboardWidget
-          title="Needs reorder"
-          isLoading={lowStock.isLoading}
-          isError={lowStock.isError}
-          onRetry={() => void lowStock.refetch()}
-          errorMessage="Products needing reorder could not be loaded."
-          isEmpty={lowStock.data?.length === 0}
-          emptyMessage="Nothing needs reordering"
-          emptyIcon={
-            <CheckCircle2 className="size-6 text-in-stock" aria-hidden="true" />
-          }
-          footer={
-            <div className="flex flex-wrap gap-4 text-xs font-medium">
-              <Link
-                to="/products?out_of_stock=true"
-                className="text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                View all out of stock
-              </Link>
-              <Link
-                to="/products?low_stock=true"
-                className="text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                View all low stock
-              </Link>
-            </div>
-          }
-        >
-          {lowStock.data && (
-            <NeedsReorderTable rows={lowStock.data} role={role} />
-          )}
-        </DashboardWidget>
-
-        <DashboardWidget
           title="Open purchase orders"
+          noPadding
           isLoading={openPurchaseOrders.isLoading}
           isError={openPurchaseOrders.isError}
           onRetry={() => void openPurchaseOrders.refetch()}
           errorMessage="Open purchase orders could not be loaded."
           isEmpty={openPurchaseOrders.data?.length === 0}
           emptyMessage="There are no open purchase orders."
+          action={
+            <Link
+              to="/purchase-orders"
+              className="text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              All POs
+            </Link>
+          }
+          className="min-w-0 xl:col-span-7"
         >
           {openPurchaseOrders.data && (
             <OpenPurchaseOrdersTable rows={openPurchaseOrders.data} />
           )}
         </DashboardWidget>
-      </div>
 
-      <DashboardWidget
-        title="Recent inventory activity"
-        isLoading={recentActivity.isLoading}
-        isError={recentActivity.isError}
-        onRetry={() => void recentActivity.refetch()}
-        errorMessage="Recent inventory activity could not be loaded."
-        isEmpty={recentActivity.data?.length === 0}
-        emptyMessage="No inventory activity has been recorded."
-        action={
-          <Link
-            to="/stock/history"
-            className="text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            View all
-          </Link>
-        }
-      >
-        {recentActivity.data && (
-          <RecentActivityTimeline rows={recentActivity.data} />
-        )}
-      </DashboardWidget>
+        <DashboardWidget
+          title="Recent inventory activity"
+          noPadding
+          isLoading={recentActivity.isLoading}
+          isError={recentActivity.isError}
+          onRetry={() => void recentActivity.refetch()}
+          errorMessage="Recent inventory activity could not be loaded."
+          isEmpty={recentActivity.data?.length === 0}
+          emptyMessage="No inventory activity has been recorded."
+          action={
+            <Link
+              to="/stock/history"
+              className="text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              View all
+            </Link>
+          }
+          className="min-w-0 xl:col-span-5"
+        >
+          {recentActivity.data && (
+            <RecentActivityTimeline rows={recentActivity.data} />
+          )}
+        </DashboardWidget>
+      </div>
     </section>
   )
 }

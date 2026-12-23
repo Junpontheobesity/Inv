@@ -121,7 +121,7 @@ describe('NeedsReorderTable', () => {
       .find((row) => row.textContent?.includes('PHONE-001'))
 
     expect(within(outOfStockRow!).getByText('not ordered')).toBeInTheDocument()
-    expect(within(lowStockRow!).getAllByRole('cell')[4]).toHaveTextContent(
+    expect(within(lowStockRow!).getAllByRole('cell')[3]).toHaveTextContent(
       '2',
     )
     expect(within(lowStockRow!).queryByText('not ordered')).not.toBeInTheDocument()

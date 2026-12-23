@@ -1,4 +1,5 @@
-import { type RefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronRight, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { RoleBadge } from '@/components/shared/RoleBadge'
@@ -19,6 +20,12 @@ interface SidebarProps {
   drawerOpen: boolean
   onCloseDrawer: () => void
   menuButtonRef: RefObject<HTMLButtonElement | null>
+}
+
+interface FloatingTooltipState {
+  label: string
+  top: number
+  left: number
 }
 
 function getUserInitials(
@@ -83,7 +90,9 @@ function DrawerNavigationLinks({
                     <Icon
                       aria-hidden="true"
                       className={`size-4 shrink-0 ${
-                        active ? 'text-sidebar-accent' : 'text-sidebar-muted group-hover:text-sidebar-foreground'
+                        active
+                          ? 'text-sidebar-accent'
+                          : 'text-sidebar-muted group-hover:text-sidebar-foreground'
                       }`}
                       strokeWidth={active ? 2.25 : 2}
                     />
@@ -115,8 +124,23 @@ export function Sidebar({
 }: SidebarProps) {
   const { pathname } = useLocation()
   const drawerRef = useRef<HTMLDivElement>(null)
+  const [floatingTooltip, setFloatingTooltip] =
+    useState<FloatingTooltipState | null>(null)
   const groups = getNavigationGroups(role)
   const items = getNavigationItems(role)
+
+  function showTooltip(label: string, target: HTMLElement) {
+    const rect = target.getBoundingClientRect()
+    setFloatingTooltip({
+      label,
+      top: rect.top + rect.height / 2,
+      left: rect.right + 10,
+    })
+  }
+
+  function clearTooltip() {
+    setFloatingTooltip(null)
+  }
 
   useEffect(() => {
     if (!drawerOpen) return
@@ -163,7 +187,8 @@ export function Sidebar({
   }, [drawerOpen, menuButtonRef, onCloseDrawer])
 
   const displayName = user?.full_name || user?.username || 'Account'
-  const roleLabel = role === 'admin' ? 'Admin' : role === 'storekeeper' ? 'Storekeeper' : ''
+  const roleLabel =
+    role === 'admin' ? 'Admin' : role === 'storekeeper' ? 'Storekeeper' : ''
 
   return (
     <>
@@ -174,7 +199,7 @@ export function Sidebar({
             ? DESKTOP_SIDEBAR_WIDTHS.collapsed
             : DESKTOP_SIDEBAR_WIDTHS.expanded,
         }}
-        className="fixed inset-y-0 left-0 z-30 hidden flex-col overflow-visible border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-in-out motion-reduce:transition-none lg:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-in-out motion-reduce:transition-none lg:flex"
       >
         <div
           className={`flex h-[3.25rem] shrink-0 items-center border-b border-sidebar-border ${
@@ -201,7 +226,8 @@ export function Sidebar({
         {collapsed ? (
           <nav
             aria-label="Primary"
-            className="flex min-h-0 flex-1 flex-col gap-2 overflow-visible px-2.5 py-3"
+            onScroll={clearTooltip}
+            className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {groups.map((group, groupIndex) => {
               const groupItems = items.filter((item) => item.group === group.id)
@@ -224,7 +250,15 @@ export function Sidebar({
                         to={item.to}
                         aria-label={item.label}
                         aria-current={active ? 'page' : undefined}
-                        className={`group relative flex h-9 w-full items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
+                        onMouseEnter={(event) =>
+                          showTooltip(item.label, event.currentTarget)
+                        }
+                        onMouseLeave={clearTooltip}
+                        onFocus={(event) =>
+                          showTooltip(item.label, event.currentTarget)
+                        }
+                        onBlur={clearTooltip}
+                        className={`group relative flex h-9 w-full shrink-0 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
                           active
                             ? 'bg-sidebar-active text-sidebar-accent'
                             : 'text-sidebar-secondary hover:bg-sidebar-active hover:text-sidebar-foreground'
@@ -239,16 +273,12 @@ export function Sidebar({
                         <Icon
                           aria-hidden="true"
                           className={`size-4 shrink-0 ${
-                            active ? 'text-sidebar-accent' : 'text-sidebar-muted group-hover:text-sidebar-foreground'
+                            active
+                              ? 'text-sidebar-accent'
+                              : 'text-sidebar-muted group-hover:text-sidebar-foreground'
                           }`}
                           strokeWidth={active ? 2.25 : 2}
                         />
-                        <span
-                          role="tooltip"
-                          className="pointer-events-none absolute left-[calc(100%+0.625rem)] top-1/2 z-50 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-md border border-sidebar-control-border bg-sidebar px-2.5 py-1 text-xs font-medium text-sidebar-foreground opacity-0 shadow-md transition-[opacity,transform] duration-150 ease-in group-hover:translate-x-0 group-hover:opacity-100 group-hover:ease-out group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:ease-out motion-reduce:transition-none"
-                        >
-                          {item.label}
-                        </span>
                       </Link>
                     )
                   })}
@@ -267,9 +297,7 @@ export function Sidebar({
               return (
                 <div
                   key={group.id}
-                  className={
-                    groupIndex < groups.length - 1 ? 'mb-3.5' : ''
-                  }
+                  className={groupIndex < groups.length - 1 ? 'mb-3.5' : ''}
                 >
                   <p className="mb-1.5 px-2.5 text-[0.6875rem] font-semibold uppercase leading-4 tracking-[0.08em] text-sidebar-muted">
                     {group.label}
@@ -298,7 +326,9 @@ export function Sidebar({
                           <Icon
                             aria-hidden="true"
                             className={`size-4 shrink-0 ${
-                              active ? 'text-sidebar-accent' : 'text-sidebar-muted group-hover:text-sidebar-foreground'
+                              active
+                                ? 'text-sidebar-accent'
+                                : 'text-sidebar-muted group-hover:text-sidebar-foreground'
                             }`}
                             strokeWidth={active ? 2.25 : 2}
                           />
@@ -320,6 +350,18 @@ export function Sidebar({
             <Link
               to="/profile"
               aria-label={collapsed ? `${displayName} profile` : undefined}
+              onMouseEnter={
+                collapsed
+                  ? (event) => showTooltip(displayName, event.currentTarget)
+                  : undefined
+              }
+              onMouseLeave={collapsed ? clearTooltip : undefined}
+              onFocus={
+                collapsed
+                  ? (event) => showTooltip(displayName, event.currentTarget)
+                  : undefined
+              }
+              onBlur={collapsed ? clearTooltip : undefined}
               className={`group relative flex items-center gap-2.5 rounded-md p-1.5 outline-none transition-colors hover:bg-sidebar-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
                 collapsed ? 'justify-center' : ''
               }`}
@@ -341,18 +383,27 @@ export function Sidebar({
                   </p>
                 </div>
               )}
-              {collapsed && (
-                <span
-                  role="tooltip"
-                  className="pointer-events-none absolute left-[calc(100%+0.625rem)] top-1/2 z-50 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-md border border-sidebar-control-border bg-sidebar px-2.5 py-1 text-xs font-medium text-sidebar-foreground opacity-0 shadow-md transition-[opacity,transform] duration-150 ease-in group-hover:translate-x-0 group-hover:opacity-100 group-hover:ease-out group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:ease-out motion-reduce:transition-none"
-                >
-                  {displayName}
-                </span>
-              )}
             </Link>
           </div>
         )}
       </aside>
+
+      {collapsed &&
+        floatingTooltip &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <span
+            role="tooltip"
+            style={{
+              top: floatingTooltip.top,
+              left: floatingTooltip.left,
+            }}
+            className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-sidebar-control-border bg-sidebar px-2.5 py-1 text-xs font-medium text-sidebar-foreground shadow-md"
+          >
+            {floatingTooltip.label}
+          </span>,
+          document.body,
+        )}
 
       {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
