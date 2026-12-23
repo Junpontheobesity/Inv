@@ -227,7 +227,7 @@ export function Sidebar({
           <nav
             aria-label="Primary"
             onScroll={clearTooltip}
-            className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-2.5 py-2 [scrollbar-width:thin] [scrollbar-color:var(--color-sidebar-control-border)_transparent]"
           >
             {groups.map((group, groupIndex) => {
               const groupItems = items.filter((item) => item.group === group.id)
@@ -237,8 +237,8 @@ export function Sidebar({
                   key={group.id}
                   className={
                     groupIndex < groups.length - 1
-                      ? 'space-y-1 border-b border-sidebar-border pb-2'
-                      : 'space-y-1'
+                      ? 'space-y-0.5 border-b border-sidebar-border pb-1.5'
+                      : 'space-y-0.5'
                   }
                 >
                   {groupItems.map((item) => {
@@ -258,7 +258,7 @@ export function Sidebar({
                           showTooltip(item.label, event.currentTarget)
                         }
                         onBlur={clearTooltip}
-                        className={`group relative flex h-9 w-full shrink-0 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
+                        className={`group relative flex h-8 w-full shrink-0 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
                           active
                             ? 'bg-sidebar-active text-sidebar-accent'
                             : 'text-sidebar-secondary hover:bg-sidebar-active hover:text-sidebar-foreground'
@@ -267,7 +267,7 @@ export function Sidebar({
                         {active && (
                           <span
                             aria-hidden="true"
-                            className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-sidebar-accent"
+                            className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-sidebar-accent"
                           />
                         )}
                         <Icon

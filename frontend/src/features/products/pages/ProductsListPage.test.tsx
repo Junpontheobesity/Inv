@@ -283,12 +283,13 @@ describe('ProductsListPage', () => {
     }
 
     expect(productCell).toHaveTextContent('SPK-001')
+    expect(productCell).toHaveTextContent('Audio')
     expect(productCell).not.toHaveTextContent('3 on hand')
     expect(productCell).toContainElement(
       screen.getByRole('img', { name: `${longName} image placeholder` }),
     )
     expect(screen.getByText('Low Stock')).toBeInTheDocument()
-    expect(screen.getByText('Audio')).toBeInTheDocument()
+    expect(screen.getAllByText('Audio')).toHaveLength(2)
     expect(screen.getByText('$39.99')).toBeInTheDocument()
     expect(screen.getByText('$25.00')).toBeInTheDocument()
     expect(screen.getByText('Active')).toBeInTheDocument()
@@ -297,7 +298,7 @@ describe('ProductsListPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows compact inventory data, inline stock gauge, and v3 columns', () => {
+  it('shows compact inventory data, single-line stock gauge, stacked price column, and sticky actions', () => {
     render(
       <MemoryRouter initialEntries={['/products']}>
         <ProductsListPage />
@@ -310,18 +311,34 @@ describe('ProductsListPage', () => {
       'Product / SKU',
       'Category',
       'Stock / Reorder',
-      'Unit cost',
-      'Selling price',
+      'Price',
       'Catalog',
       'Actions',
     ])
-    expect(screen.getByText('Audio')).toBeInTheDocument()
-    expect(screen.getByText('$39.99')).toBeInTheDocument()
-    expect(screen.getByText('$25.00')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Category' })).toHaveClass(
+      'hidden',
+      'xl:table-cell',
+    )
+    expect(screen.getByRole('columnheader', { name: 'Actions' })).toHaveClass(
+      'sticky',
+      'right-0',
+      'bg-surface-subtle',
+    )
+
+    const priceCell = screen.getByText('$39.99').closest('td')
+    expect(priceCell).not.toBeNull()
+    if (priceCell) {
+      expect(within(priceCell).getByText('Sell')).toBeInTheDocument()
+      expect(within(priceCell).getByText('$39.99')).toBeInTheDocument()
+      expect(within(priceCell).getByText('Cost')).toBeInTheDocument()
+      expect(within(priceCell).getByText('$25.00')).toBeInTheDocument()
+    }
+
     const stockBadge = screen.getByText('Low Stock')
     const stockCell = stockBadge.closest('td')
     expect(stockCell).not.toBeNull()
-    expect(stockCell).toHaveClass('text-right', 'tabular-nums')
+    expect(stockCell).toHaveClass('text-right', 'tabular-nums', 'py-2')
+    expect(stockBadge.parentElement).toHaveClass('inline-flex', 'items-center', 'whitespace-nowrap')
     if (stockCell) {
       expect(within(stockCell).getByText('3')).toBeInTheDocument()
       expect(within(stockCell).getByText('/ 5')).toBeInTheDocument()
@@ -401,7 +418,7 @@ describe('ProductsListPage', () => {
 
     const image = await screen.findByRole('img', { name: 'Bluetooth Speaker' })
     expect(image).toHaveAttribute('src', 'blob:product-thumbnail')
-    expect(image).toHaveClass('h-10', 'w-10')
+    expect(image).toHaveClass('h-8', 'w-8')
     expect(mocks.imageGet).toHaveBeenCalledWith('/products/12/image/', {
       responseType: 'blob',
     })
@@ -418,7 +435,7 @@ describe('ProductsListPage', () => {
       screen.getByRole('img', {
         name: 'Bluetooth Speaker image placeholder',
       }),
-    ).toHaveClass('h-10', 'w-10')
+    ).toHaveClass('h-8', 'w-8')
     expect(mocks.imageGet).not.toHaveBeenCalled()
   })
 
@@ -467,7 +484,7 @@ describe('ProductsListPage', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('shows an edit action for each product row', () => {
+  it('shows icon-only edit and status actions with tooltips and sticky cell for each product row', () => {
     render(
       <MemoryRouter initialEntries={['/products']}>
         <ProductsListPage />
@@ -482,18 +499,17 @@ describe('ProductsListPage', () => {
     })
 
     expect(editAction).toHaveAttribute('href', '/products/12/edit')
-    expect(editAction).toHaveClass('min-h-8', 'rounded-md', 'border')
+    expect(editAction).toHaveAttribute('title', 'Edit Bluetooth Speaker')
+    expect(editAction).toHaveTextContent('')
+    expect(editAction).toHaveClass('size-8', 'rounded-md', 'border')
+    expect(deactivateAction).toHaveAttribute('title', 'Deactivate Bluetooth Speaker')
+    expect(deactivateAction).toHaveTextContent('')
     expect(deactivateAction).toHaveClass(
-      'min-h-8',
+      'size-8',
       'rounded-md',
       'text-out-of-stock',
     )
-    expect(editAction.parentElement).toHaveClass(
-      'flex',
-      'flex-wrap',
-      'items-center',
-      'gap-1.5',
-    )
+    expect(editAction.closest('td')).toHaveClass('sticky', 'right-0', 'bg-surface')
   })
 
   it('deactivates an active product only after confirmation', async () => {

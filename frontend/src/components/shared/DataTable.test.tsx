@@ -196,4 +196,61 @@ describe('DataTable', () => {
 
     expect(onSelectedRowIdsChange).toHaveBeenCalledWith([1])
   })
+
+  it('applies stickyRight, responsive column classes, and compact cell padding when configured', () => {
+    render(
+      <DataTable
+        compact
+        columns={[
+          {
+            id: 'category',
+            header: 'Category',
+            headerClassName: 'hidden xl:table-cell',
+            cellClassName: 'hidden xl:table-cell',
+            cell: (row: { id: number; category: string }) => row.category,
+          },
+          {
+            id: 'actions',
+            header: 'Actions',
+            align: 'right',
+            stickyRight: true,
+            cell: () => <button type="button">Edit</button>,
+          },
+        ]}
+        rows={[{ id: 1, category: 'Audio' }]}
+        getRowId={(row: { id: number }) => row.id}
+        page={1}
+        pageSize={20}
+        total={1}
+        sort={null}
+        onPageChange={vi.fn()}
+        onSortChange={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('columnheader', { name: 'Category' })).toHaveClass(
+      'hidden',
+      'xl:table-cell',
+      'px-3',
+    )
+    expect(screen.getByRole('cell', { name: 'Audio' })).toHaveClass(
+      'hidden',
+      'xl:table-cell',
+      'px-3',
+      'py-2',
+    )
+    expect(screen.getByRole('columnheader', { name: 'Actions' })).toHaveClass(
+      'sticky',
+      'right-0',
+      'bg-surface-subtle',
+    )
+    expect(screen.getByRole('button', { name: 'Edit' }).closest('td')).toHaveClass(
+      'sticky',
+      'right-0',
+      'bg-surface',
+      'group-hover/row:bg-background',
+      'px-3',
+      'py-2',
+    )
+  })
 })

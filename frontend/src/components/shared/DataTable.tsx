@@ -18,6 +18,9 @@ export interface DataTableColumn<T> {
   sortLabel?: string
   sortable?: boolean
   align?: 'left' | 'right'
+  stickyRight?: boolean
+  headerClassName?: string
+  cellClassName?: string
   cell: (row: T) => ReactNode
 }
 
@@ -44,6 +47,7 @@ interface DataTableProps<T> {
   error?: ReactNode
   emptyMessage?: string
   onRetry?: () => void
+  compact?: boolean
 }
 
 export function DataTable<T>({
@@ -64,6 +68,7 @@ export function DataTable<T>({
   error,
   emptyMessage = 'No results found.',
   onRetry,
+  compact = false,
 }: DataTableProps<T>) {
   const safePageSize = Math.max(pageSize, 1)
   const pageCount = Math.max(1, Math.ceil(total / safePageSize))
@@ -161,7 +166,13 @@ export function DataTable<T>({
                 return (
                   <TableHead
                     key={column.id}
-                    className={cn(column.align === 'right' && 'text-right')}
+                    className={cn(
+                      compact && 'px-3',
+                      column.align === 'right' && 'text-right',
+                      column.stickyRight &&
+                        'sticky right-0 z-10 bg-surface-subtle shadow-[-1px_0_0_var(--color-border)]',
+                      column.headerClassName,
+                    )}
                     aria-sort={column.sortable ? direction : undefined}
                   >
                     {column.sortable ? (
@@ -254,9 +265,9 @@ export function DataTable<T>({
               </TableRow>
             ) : (
               rows.map((row) => (
-                <TableRow key={getRowId(row)}>
+                <TableRow key={getRowId(row)} className="group/row">
                   {selectionEnabled && (
-                    <TableCell className="w-12">
+                    <TableCell className={cn('w-12', compact && 'px-3 py-2')}>
                       <label className="inline-flex min-h-11 min-w-11 items-center justify-center">
                         <input
                           type="checkbox"
@@ -278,7 +289,11 @@ export function DataTable<T>({
                     <TableCell
                       key={column.id}
                       className={cn(
+                        compact && 'px-3 py-2',
                         column.align === 'right' && 'text-right tabular-nums',
+                        column.stickyRight &&
+                          'sticky right-0 z-10 bg-surface shadow-[-1px_0_0_var(--color-border)] group-hover/row:bg-background',
+                        column.cellClassName,
                       )}
                     >
                       {column.cell(row)}

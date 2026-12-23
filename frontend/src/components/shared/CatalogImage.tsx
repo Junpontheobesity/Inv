@@ -7,6 +7,7 @@ interface CatalogImageProps {
   imageUrl: string | null | undefined
   alt: string
   imageVersion?: string
+  size?: 'sm' | 'md'
 }
 
 interface LoadedImage {
@@ -15,15 +16,19 @@ interface LoadedImage {
   imageVersion: string | undefined
 }
 
-const thumbnailClassName =
-  'h-10 w-10 shrink-0 rounded border border-border'
+const sizeClasses = {
+  sm: 'h-8 w-8',
+  md: 'h-10 w-10',
+} as const
 
 export function CatalogImage({
   hasImage,
   imageUrl,
   alt,
   imageVersion,
+  size = 'md',
 }: CatalogImageProps) {
+  const thumbnailClassName = `${sizeClasses[size]} shrink-0 rounded border border-border`
   const effectiveImageUrl = hasImage === false ? null : imageUrl
   const [loadedImage, setLoadedImage] = useState<LoadedImage | null>(null)
   const [failedImage, setFailedImage] = useState<

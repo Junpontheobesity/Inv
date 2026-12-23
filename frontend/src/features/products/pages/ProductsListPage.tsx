@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Plus, X } from 'lucide-react'
+import { Pencil, Plus, PowerOff, RotateCcw, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { PageHeader } from '@/components/shared/PageHeader'
@@ -78,26 +78,32 @@ function ProductRowActions({ product }: { product: ProductDetail }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-1.5">
+    <div className="flex items-center justify-end gap-1">
       <Link
         to={`/products/${product.id}/edit`}
         aria-label={`Edit ${product.name}`}
-        className="inline-flex min-h-8 items-center justify-center rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        title={`Edit ${product.name}`}
+        className="inline-flex size-8 items-center justify-center rounded-md border border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        Edit
+        <Pencil aria-hidden="true" className="size-3.5" />
       </Link>
       <button
         type="button"
         aria-label={`${action} ${product.name}`}
+        title={`${action} ${product.name}`}
         onClick={() => setDialogOpen(true)}
         className={cn(
-          'inline-flex min-h-8 items-center justify-center rounded-md border px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          'inline-flex size-8 items-center justify-center rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           nextActiveState
             ? 'border-in-stock-border bg-in-stock-bg text-in-stock hover:bg-in-stock-hover'
             : 'border-out-of-stock-border bg-out-of-stock-bg text-out-of-stock hover:bg-out-of-stock-hover',
         )}
       >
-        {action}
+        {nextActiveState ? (
+          <RotateCcw aria-hidden="true" className="size-3.5" />
+        ) : (
+          <PowerOff aria-hidden="true" className="size-3.5" />
+        )}
       </button>
       <ConfirmDialog
         open={dialogOpen}
@@ -146,8 +152,9 @@ export function ProductsListPage() {
       id: 'name',
       header: 'Product / SKU',
       cell: (product) => (
-        <div className="flex min-w-60 items-center gap-3">
+        <div className="flex min-w-44 items-center gap-2.5">
           <CatalogImage
+            size="sm"
             hasImage={Boolean(product.has_image)}
             imageUrl={product.has_image ? product.image_url : null}
             imageVersion={product.updated_at}
@@ -155,18 +162,21 @@ export function ProductsListPage() {
           />
           <div className="min-w-0">
             <Link
-              className="block break-words font-semibold text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+              className="block break-words leading-snug font-semibold text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
               to={`/products/${product.id}`}
             >
               {product.name}
             </Link>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
               <span className="rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums text-secondary">
                 {product.sku}
               </span>
               {product.tracks_serial === 1 && (
                 <Badge variant="info">Serial</Badge>
               )}
+              <span className="truncate text-xs text-secondary xl:hidden">
+                {product.category_name}
+              </span>
             </div>
           </div>
         </div>
@@ -175,6 +185,8 @@ export function ProductsListPage() {
     {
       id: 'category',
       header: 'Category',
+      headerClassName: 'hidden xl:table-cell',
+      cellClassName: 'hidden xl:table-cell whitespace-nowrap',
       cell: (product) => (
         <span className="text-secondary">{product.category_name}</span>
       ),
@@ -183,6 +195,7 @@ export function ProductsListPage() {
       id: 'stock',
       header: 'Stock / Reorder',
       align: 'right',
+      cellClassName: 'whitespace-nowrap',
       cell: (product) => {
         const gauge = getStockGauge(
           product.quantity_on_hand,
@@ -190,52 +203,57 @@ export function ProductsListPage() {
           product.stock_status,
         )
         return (
-          <div className="flex flex-col items-end gap-1">
-            <div className="inline-flex items-center justify-end gap-2.5">
+          <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-12 shrink-0 overflow-hidden rounded-full border border-border bg-surface-subtle"
+            >
               <span
-                aria-hidden="true"
-                className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full border border-border bg-surface-subtle"
-              >
-                <span
-                  className={cn('block h-full rounded-full', gauge.barClass)}
-                  style={{ width: `${gauge.percent}%` }}
-                />
+                className={cn('block h-full rounded-full', gauge.barClass)}
+                style={{ width: `${gauge.percent}%` }}
+              />
+            </span>
+            <span className="font-mono text-sm tabular-nums">
+              <span className={cn('font-semibold', gauge.textClass)}>
+                {product.quantity_on_hand}
               </span>
-              <span className="whitespace-nowrap font-mono text-sm tabular-nums">
-                <span className={cn('font-semibold', gauge.textClass)}>
-                  {product.quantity_on_hand}
-                </span>
-                <span className="text-muted"> / {product.reorder_level}</span>
-              </span>
-            </div>
+              <span className="text-muted"> / {product.reorder_level}</span>
+            </span>
             <StatusBadge status={product.stock_status} />
           </div>
         )
       },
     },
     {
-      id: 'unit_cost',
-      header: 'Unit cost',
+      id: 'price',
+      header: 'Price',
       align: 'right',
+      cellClassName: 'whitespace-nowrap',
       cell: (product) => (
-        <span className="font-mono tabular-nums text-secondary">
-          {formatCurrency(product.unit_cost)}
-        </span>
-      ),
-    },
-    {
-      id: 'selling_price',
-      header: 'Selling price',
-      align: 'right',
-      cell: (product) => (
-        <span className="font-mono font-medium tabular-nums text-foreground">
-          {formatCurrency(product.selling_price)}
-        </span>
+        <div className="flex flex-col items-end leading-tight">
+          <div className="inline-flex items-baseline gap-1.5">
+            <span className="text-[0.6875rem] uppercase tracking-[0.04em] text-muted">
+              Sell
+            </span>
+            <span className="font-mono text-sm font-medium tabular-nums text-foreground">
+              {formatCurrency(product.selling_price)}
+            </span>
+          </div>
+          <div className="mt-0.5 inline-flex items-baseline gap-1.5">
+            <span className="text-[0.6875rem] uppercase tracking-[0.04em] text-muted">
+              Cost
+            </span>
+            <span className="font-mono text-xs tabular-nums text-secondary">
+              {formatCurrency(product.unit_cost)}
+            </span>
+          </div>
+        </div>
       ),
     },
     {
       id: 'is_active',
       header: 'Catalog',
+      cellClassName: 'whitespace-nowrap',
       cell: (product) => (
         <StatusBadge status={product.is_active ? 'Active' : 'Inactive'} />
       ),
@@ -246,6 +264,8 @@ export function ProductsListPage() {
             id: 'actions',
             header: 'Actions',
             align: 'right' as const,
+            stickyRight: true,
+            cellClassName: 'whitespace-nowrap',
             cell: (product: ProductDetail) => (
               <ProductRowActions product={product} />
             ),
@@ -345,6 +365,7 @@ export function ProductsListPage() {
       />
 
       <DataTable
+        compact
         columns={columns}
         rows={products.data?.results ?? []}
         getRowId={(product) => product.id}

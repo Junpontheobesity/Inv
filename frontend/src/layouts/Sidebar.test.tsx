@@ -94,11 +94,12 @@ describe('Sidebar', () => {
     expect(screen.queryByText('SHARK', { exact: true })).not.toBeInTheDocument()
 
     const nav = screen.getByRole('navigation', { name: 'Primary' })
-    expect(nav).toHaveClass('overflow-y-auto')
+    expect(nav).toHaveClass('overflow-y-auto', '[scrollbar-width:thin]')
+    expect(nav).not.toHaveClass('[scrollbar-width:none]')
 
     const categories = screen.getByRole('link', { name: 'Categories' })
     expect(categories).toHaveAttribute('href', '/categories')
-    expect(categories).toHaveClass('focus-visible:outline-sidebar-ring')
+    expect(categories).toHaveClass('h-8', 'focus-visible:outline-sidebar-ring')
 
     fireEvent.mouseEnter(categories)
     const tooltip = screen.getByRole('tooltip')
