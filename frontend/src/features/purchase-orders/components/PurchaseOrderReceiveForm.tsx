@@ -10,6 +10,10 @@ import { Button } from '@/components/ui/button'
 import { getProduct } from '@/features/products/api'
 import { productKeys } from '@/features/products/hooks'
 import type { ProductDetail } from '@/features/products/types'
+import {
+  formatIdempotencyConflictMessage,
+  isIdempotencyConflict,
+} from '@/features/stock/errorMapper'
 import type { ReceiptLineInput } from '@/features/stock/types'
 import { ApiError } from '@/lib/apiClient'
 import { createReceiveSchema } from '../schemas'
@@ -164,7 +168,9 @@ export function PurchaseOrderReceiveForm({
       setPendingLines(null)
       toast.error(
         error instanceof ApiError
-          ? error.message
+          ? isIdempotencyConflict(error)
+            ? formatIdempotencyConflictMessage(error)
+            : error.message
           : 'The stock receipt could not be submitted.',
       )
     } finally {

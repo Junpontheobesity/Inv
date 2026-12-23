@@ -535,7 +535,9 @@ describe('PurchaseOrderReceivePage', () => {
     )
 
     await waitFor(() => {
-      expect(mocks.errorToast).toHaveBeenCalledWith(conflictMessage)
+      expect(mocks.errorToast).toHaveBeenCalledWith(
+        `${conflictMessage} Check stock history to verify whether this operation was already recorded before retrying.`,
+      )
     })
     expect(mocks.regenerateRequestKey).not.toHaveBeenCalled()
   })
