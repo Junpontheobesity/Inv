@@ -1,6 +1,6 @@
 export const DESKTOP_SIDEBAR_WIDTHS = {
-  collapsed: '5rem',
-  expanded: '14rem',
+  collapsed: '4rem',
+  expanded: '15.25rem',
 } as const
 
 export const DESKTOP_MEDIA_QUERY = '(min-width: 64rem)'

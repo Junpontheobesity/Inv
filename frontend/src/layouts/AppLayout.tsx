@@ -89,6 +89,7 @@ export function AppLayout() {
 
       <Sidebar
         role={role}
+        user={user}
         collapsed={desktopSidebarCollapsed}
         drawerOpen={drawerOpen}
         onCloseDrawer={closeDrawer}
@@ -104,7 +105,7 @@ export function AppLayout() {
               : DESKTOP_SIDEBAR_WIDTHS.expanded
             : 0,
         }}
-        className="min-h-svh min-w-0 overflow-x-clip transition-[margin-left] duration-300 ease-in-out motion-reduce:transition-none"
+        className="min-h-svh min-w-0 overflow-x-clip transition-[margin-left] duration-200 ease-in-out motion-reduce:transition-none"
       >
         <TopBar
           role={role}
@@ -119,7 +120,7 @@ export function AppLayout() {
 
         <main
           id="main-content"
-          className="mx-auto min-w-0 max-w-[1600px] p-4 sm:p-5"
+          className="mx-auto min-w-0 max-w-[1380px] p-4 sm:p-6"
         >
           <RouteTransition>
             <Outlet />

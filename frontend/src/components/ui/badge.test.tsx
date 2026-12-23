@@ -8,7 +8,7 @@ describe('Badge', () => {
 
     const badge = screen.getByText('Low Stock')
     expect(badge).toHaveClass('text-low-stock')
-    expect(badge).toHaveClass('rounded-md')
+    expect(badge).toHaveClass('rounded-sm')
     expect(badge).not.toHaveClass('rounded-full')
   })
 })

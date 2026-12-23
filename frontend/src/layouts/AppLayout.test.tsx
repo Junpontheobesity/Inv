@@ -90,7 +90,7 @@ describe('AppLayout', () => {
       'min-w-0',
       'overflow-x-clip',
       'transition-[margin-left]',
-      'duration-300',
+      'duration-200',
       'ease-in-out',
       'motion-reduce:transition-none',
     )
@@ -108,20 +108,20 @@ describe('AppLayout', () => {
     renderAppLayout()
 
     expect(screen.getByRole('complementary', { name: 'Desktop navigation' })).toHaveStyle({
-      width: '224px',
+      width: '244px',
     })
     expect(screen.getByTestId('app-layout-content')).toHaveStyle({
-      marginLeft: '224px',
+      marginLeft: '244px',
     })
 
     fireEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
 
     await waitFor(() => {
       expect(screen.getByRole('complementary', { name: 'Desktop navigation' })).toHaveStyle({
-        width: '80px',
+        width: '64px',
       })
       expect(screen.getByTestId('app-layout-content')).toHaveStyle({
-        marginLeft: '80px',
+        marginLeft: '64px',
       })
     })
     expect(window.localStorage.getItem(DESKTOP_SIDEBAR_COLLAPSED_KEY)).toBe('true')
@@ -132,7 +132,7 @@ describe('AppLayout', () => {
     renderAppLayout()
 
     expect(screen.getByRole('complementary', { name: 'Desktop navigation' })).toHaveStyle({
-      width: '80px',
+      width: '64px',
     })
     expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toHaveAttribute(
       'aria-expanded',
@@ -153,6 +153,7 @@ describe('AppLayout', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: 'Navigation' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toHaveFocus()
   })
 
   it('logs out from the top bar account menu and redirects to /login', async () => {

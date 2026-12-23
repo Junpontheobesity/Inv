@@ -12,9 +12,9 @@ import {
   LogOut,
   PanelLeft,
   Search,
-  UserRound,
 } from 'lucide-react'
 import { RoleBadge } from '@/components/shared/RoleBadge'
+import { SharkLogoMark } from '@/components/shared/SharkLogoMark'
 import { Spinner } from '@/components/shared/Spinner'
 import {
   Popover,
@@ -22,7 +22,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import type { AuthRole, AuthUser } from '@/features/auth/types'
-import { getNavigationContext } from './navigationConfig'
+import { getNavigationBreadcrumb } from './navigationConfig'
 
 interface TopBarProps {
   role: AuthRole | null
@@ -49,6 +49,13 @@ function getUserInitials(
   return `${first}${last}`.toUpperCase()
 }
 
+function getShortcutLabel(): string {
+  if (typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) {
+    return '⌘K'
+  }
+  return 'Ctrl K'
+}
+
 export function TopBar({
   role,
   user,
@@ -64,7 +71,8 @@ export function TopBar({
   const globalSearchInputRef = useRef<HTMLInputElement>(null)
   const location = useLocation()
   const navigate = useNavigate()
-  const navigationContext = getNavigationContext(location.pathname)
+  const breadcrumb = getNavigationBreadcrumb(location.pathname)
+  const shortcutLabel = getShortcutLabel()
 
   function submitGlobalSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -109,7 +117,7 @@ export function TopBar({
   }, [isDesktop])
 
   return (
-    <header className="glass-bar sticky top-0 z-20 flex h-14 min-w-0 items-center gap-3 border-b border-glass-border px-3 sm:px-4">
+    <header className="sticky top-0 z-20 flex h-[3.25rem] min-w-0 items-center justify-between gap-3 border-b border-border bg-surface px-3 sm:px-5">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <div className="flex shrink-0 items-center gap-2">
           <button
@@ -123,46 +131,68 @@ export function TopBar({
             <PanelLeft aria-hidden="true" className="size-4" />
           </button>
           <div className="flex shrink-0 items-center gap-2 lg:hidden">
-            <div className="flex size-7 items-center justify-center rounded-md bg-primary text-xs font-bold text-white">
-              S
+            <div className="flex size-7 items-center justify-center rounded-md bg-primary text-white">
+              <SharkLogoMark className="size-4" />
             </div>
-            <span className="text-sm font-bold tracking-[0.06em] text-foreground">
+            <span className="text-sm font-bold tracking-[0.08em] text-foreground">
               SHARK
             </span>
           </div>
         </div>
 
-        {navigationContext && (
+        {breadcrumb && (
           <nav
             aria-label="Breadcrumb"
-            className="hidden min-w-0 items-center gap-1.5 text-xs text-muted md:flex"
+            className="hidden min-w-0 items-center gap-1.5 text-[0.8125rem] text-muted md:flex"
           >
-            <span className="shrink-0">{navigationContext.groupLabel}</span>
+            <span className="shrink-0">{breadcrumb.groupLabel}</span>
             <span aria-hidden="true" className="shrink-0">
               /
             </span>
-            <span
-              aria-current="page"
-              className="truncate font-medium text-foreground"
-            >
-              {navigationContext.itemLabel}
-            </span>
+            {breadcrumb.detailLabel ? (
+              <>
+                <Link
+                  to={breadcrumb.itemTo}
+                  className="shrink-0 text-secondary transition-colors hover:text-accent focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {breadcrumb.itemLabel}
+                </Link>
+                <span aria-hidden="true" className="shrink-0">
+                  /
+                </span>
+                <span
+                  aria-current="page"
+                  className="truncate font-semibold text-foreground"
+                >
+                  {breadcrumb.detailLabel}
+                </span>
+              </>
+            ) : (
+              <span
+                aria-current="page"
+                className="truncate font-semibold text-foreground"
+              >
+                {breadcrumb.itemLabel}
+              </span>
+            )}
           </nav>
         )}
+      </div>
 
+      <div className="flex shrink-0 items-center gap-2.5">
         <form
           role="search"
           aria-label="Global search"
           onSubmit={submitGlobalSearch}
-          className="hidden min-w-0 flex-1 justify-center md:flex"
+          className="hidden md:block"
         >
           <label htmlFor="global-search" className="sr-only">
             Global search
           </label>
-          <div className="relative w-full max-w-xs lg:max-w-sm xl:max-w-md">
+          <div className="relative w-52 lg:w-64">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted"
             />
             <input
               id="global-search"
@@ -173,36 +203,29 @@ export function TopBar({
               onChange={(event) =>
                 setGlobalSearch(event.currentTarget.value)
               }
-              placeholder="Search products or SKUs..."
-              className="h-9 w-full rounded-md border border-border-strong bg-surface/90 pl-9 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted hover:border-muted focus-visible:border-accent focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-accent/15 xl:pr-24"
+              placeholder="Jump to SKU or product..."
+              className="h-8.5 w-full rounded-md border border-border-strong bg-background pl-8 pr-3 text-[0.8125rem] text-foreground outline-none transition-colors placeholder:text-muted hover:border-border-hover focus-visible:border-accent focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-ring/20 lg:pr-14"
             />
-            <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[0.625rem] text-muted xl:inline">
-              Ctrl K / ⌘ K
+            <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none text-muted lg:inline">
+              {shortcutLabel}
             </kbd>
           </div>
         </form>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        <div className="hidden lg:block">
-          <RoleBadge role={role} />
-        </div>
 
         <Popover open={accountMenuOpen} onOpenChange={setAccountMenuOpen}>
           <PopoverTrigger asChild>
             <button
               type="button"
               aria-label="Open account menu"
-              className="inline-flex h-9 items-center gap-2 rounded-md px-2 text-secondary transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-8.5 items-center gap-2 rounded-md border border-border bg-surface px-2 text-secondary transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <span
                 aria-hidden="true"
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-surface-subtle text-[0.625rem] font-semibold text-foreground"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm bg-surface-subtle text-[0.6875rem] font-bold text-foreground"
               >
                 {getUserInitials(user?.full_name, user?.username)}
               </span>
-              <UserRound aria-hidden="true" className="size-4 shrink-0" />
-              <span className="hidden max-w-32 truncate text-sm font-medium text-foreground sm:inline">
+              <span className="hidden max-w-32 truncate text-[0.8125rem] font-medium text-foreground sm:inline">
                 {user?.username}
               </span>
               <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
@@ -210,7 +233,7 @@ export function TopBar({
           </PopoverTrigger>
           <PopoverContent align="end" sideOffset={8} className="w-56 p-2">
             {user && (
-              <div className="mb-1 border-b border-border px-2 pb-2 pt-1">
+              <div className="mb-1 border-b border-border px-2 pb-2.5 pt-1">
                 <p className="truncate text-sm font-semibold text-foreground">
                   {user.full_name || user.username}
                 </p>
@@ -222,9 +245,9 @@ export function TopBar({
             <Link
               to="/profile"
               onClick={() => setAccountMenuOpen(false)}
-              className="flex h-10 w-full items-center gap-2 rounded-md px-2 text-sm font-medium text-secondary outline-none hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-medium text-secondary outline-none transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <KeyRound aria-hidden="true" className="size-4" />
+              <KeyRound aria-hidden="true" className="size-4 text-muted" />
               <span>Profile</span>
             </Link>
             <button
@@ -233,7 +256,7 @@ export function TopBar({
               disabled={isLoggingOut}
               aria-label={isLoggingOut ? 'Logging out...' : 'Log out'}
               aria-busy={isLoggingOut || undefined}
-              className="flex h-10 w-full items-center gap-2 rounded-md px-2 text-sm font-medium text-secondary outline-none hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-medium text-secondary outline-none transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoggingOut ? (
                 <>
@@ -242,7 +265,7 @@ export function TopBar({
                 </>
               ) : (
                 <>
-                  <LogOut aria-hidden="true" className="size-4" />
+                  <LogOut aria-hidden="true" className="size-4 text-muted" />
                   <span>Log out</span>
                 </>
               )}

@@ -213,3 +213,73 @@ export function getNavigationContext(
 
   return { groupLabel: group.label, itemLabel: item.label }
 }
+
+export function isNavigationItemActive(pathname: string, itemTo: string): boolean {
+  const path =
+    pathname === '/' ? '/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`
+
+  if (itemTo === '/dashboard') {
+    return path === '/' || path === '/dashboard'
+  }
+  if (itemTo === '/stock/history' && path.startsWith('/stock/documents/')) {
+    return true
+  }
+  return path === itemTo || path.startsWith(`${itemTo}/`)
+}
+
+export interface NavigationBreadcrumb {
+  groupLabel: string
+  itemLabel: string
+  itemTo: string
+  detailLabel?: string
+}
+
+export function getNavigationBreadcrumb(
+  pathname: string,
+): NavigationBreadcrumb | null {
+  const path =
+    pathname === '/' ? '/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`
+
+  if (path === '/profile') {
+    return {
+      groupLabel: 'Account',
+      itemLabel: 'Profile',
+      itemTo: '/profile',
+    }
+  }
+
+  const groupId = getNavigationGroupForPath(path)
+  if (!groupId) return null
+
+  const itemPath =
+    path === '/'
+      ? '/dashboard'
+      : path.startsWith('/stock/documents/')
+        ? '/stock/history'
+        : path
+
+  const item = navigationItems.find(
+    (candidate) =>
+      candidate.group === groupId &&
+      (itemPath === candidate.to || itemPath.startsWith(`${candidate.to}/`)),
+  )
+  const group = navigationGroups.find((candidate) => candidate.id === groupId)
+  if (!item || !group) return null
+
+  let detailLabel: string | undefined
+  if (path === '/products/new') detailLabel = 'New product'
+  else if (/^\/products\/\d+\/edit$/.test(path)) detailLabel = 'Edit product'
+  else if (/^\/products\/\d+$/.test(path)) detailLabel = 'Product detail'
+  else if (path === '/purchase-orders/new') detailLabel = 'New purchase order'
+  else if (/^\/purchase-orders\/\d+\/edit$/.test(path)) detailLabel = 'Edit purchase order'
+  else if (/^\/purchase-orders\/\d+\/receive$/.test(path)) detailLabel = 'Receive stock'
+  else if (/^\/purchase-orders\/\d+$/.test(path)) detailLabel = 'Order detail'
+  else if (/^\/stock\/documents\/\d+$/.test(path)) detailLabel = 'Document detail'
+
+  return {
+    groupLabel: group.label,
+    itemLabel: item.label,
+    itemTo: item.to,
+    detailLabel,
+  }
+}

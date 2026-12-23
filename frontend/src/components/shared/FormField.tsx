@@ -47,7 +47,7 @@ function FieldShell({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-foreground">
+      <Label htmlFor={id} className="text-[0.8125rem] font-semibold text-foreground">
         {label}
         {required && (
           <>
@@ -83,10 +83,11 @@ function getDescribedByIds(
   return ids.length > 0 ? ids.join(' ') : undefined
 }
 
-type InputFieldProps<T extends FieldValues> = BaseFieldProps<T> &
-  Omit<
+type InputFieldProps<T extends FieldValues> = BaseFieldProps<T> & {
+  prefix?: string
+} & Omit<
     ComponentProps<'input'>,
-    'id' | 'name' | 'value' | 'onChange' | 'onBlur' | 'ref' | 'disabled'
+    'id' | 'name' | 'value' | 'onChange' | 'onBlur' | 'ref' | 'disabled' | 'prefix'
   >
 
 export function InputField<T extends FieldValues>({
@@ -96,6 +97,8 @@ export function InputField<T extends FieldValues>({
   description,
   disabled,
   required,
+  prefix,
+  className,
   ...inputProps
 }: InputFieldProps<T>) {
   const id = `${String(name)}-${useId()}`
@@ -111,21 +114,49 @@ export function InputField<T extends FieldValues>({
           error={fieldState.error?.message}
           required={required}
         >
-          <Input
-            {...inputProps}
-            {...field}
-            id={id}
-            value={field.value == null ? '' : String(field.value)}
-            disabled={disabled}
-            required={required}
-            aria-required={required || undefined}
-            aria-invalid={Boolean(fieldState.error)}
-            aria-describedby={getDescribedByIds(
-              id,
-              description,
-              fieldState.error?.message,
-            )}
-          />
+          {prefix ? (
+            <div className="relative">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-muted"
+              >
+                {prefix}
+              </span>
+              <Input
+                {...inputProps}
+                {...field}
+                id={id}
+                value={field.value == null ? '' : String(field.value)}
+                disabled={disabled}
+                required={required}
+                aria-required={required || undefined}
+                aria-invalid={Boolean(fieldState.error)}
+                aria-describedby={getDescribedByIds(
+                  id,
+                  description,
+                  fieldState.error?.message,
+                )}
+                className={className ? `pl-7 ${className}` : 'pl-7'}
+              />
+            </div>
+          ) : (
+            <Input
+              {...inputProps}
+              {...field}
+              id={id}
+              value={field.value == null ? '' : String(field.value)}
+              disabled={disabled}
+              required={required}
+              aria-required={required || undefined}
+              aria-invalid={Boolean(fieldState.error)}
+              aria-describedby={getDescribedByIds(
+                id,
+                description,
+                fieldState.error?.message,
+              )}
+              className={className}
+            />
+          )}
         </FieldShell>
       )}
     />

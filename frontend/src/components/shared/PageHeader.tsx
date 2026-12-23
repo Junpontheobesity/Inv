@@ -23,13 +23,13 @@ export function PageHeader({
         {backTo && (
           <Link
             to={backTo}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-secondary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-accent underline-offset-4 transition-colors hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <ArrowLeft aria-hidden="true" className="size-3.5" />
             <span>{backLabel}</span>
           </Link>
         )}
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
           {title}
         </h1>
         {description && (

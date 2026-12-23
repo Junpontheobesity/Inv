@@ -17,7 +17,7 @@ export function RoleBadge({ role, className }: RoleBadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex min-h-5 items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[0.6875rem] font-semibold leading-4 tracking-[0.02em]',
+        'inline-flex min-h-5 items-center gap-1 whitespace-nowrap rounded-sm border px-2 py-0.5 text-xs font-semibold leading-4',
         isAdmin
           ? 'border-po-ordered-border bg-po-ordered-bg text-po-ordered'
           : 'border-border-strong bg-surface-subtle text-secondary',

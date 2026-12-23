@@ -106,4 +106,13 @@ describe('TopBar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open account menu' }))
     expect(screen.getByRole('button', { name: 'Logging out...' })).toBeDisabled()
   })
+
+  it('renders a clickable parent breadcrumb link on nested routes', () => {
+    renderTopBar({ pathname: '/products/new' })
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(breadcrumb).toHaveTextContent('Inventory/Products/New product')
+    const parentLink = screen.getByRole('link', { name: 'Products' })
+    expect(parentLink).toHaveAttribute('href', '/products')
+  })
 })

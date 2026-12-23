@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  getNavigationBreadcrumb,
   getNavigationContext,
   getNavigationGroupForPath,
   getNavigationGroups,
   getNavigationItems,
+  isNavigationItemActive,
 } from './navigationConfig'
 
 describe('navigation configuration', () => {
@@ -110,5 +112,26 @@ describe('navigation configuration', () => {
     expect(
       getNavigationItems('storekeeper').some((item) => item.to === '/stock/adjust'),
     ).toBe(false)
+  })
+
+  it('matches nested routes and stock documents to their active nav item', () => {
+    expect(isNavigationItemActive('/dashboard', '/dashboard')).toBe(true)
+    expect(isNavigationItemActive('/products/12/edit', '/products')).toBe(true)
+    expect(isNavigationItemActive('/products-extra', '/products')).toBe(false)
+    expect(isNavigationItemActive('/stock/documents/20', '/stock/history')).toBe(true)
+  })
+
+  it('builds nested breadcrumb trails with parent links', () => {
+    expect(getNavigationBreadcrumb('/products/new')).toEqual({
+      groupLabel: 'Inventory',
+      itemLabel: 'Products',
+      itemTo: '/products',
+      detailLabel: 'New product',
+    })
+    expect(getNavigationBreadcrumb('/profile')).toEqual({
+      groupLabel: 'Account',
+      itemLabel: 'Profile',
+      itemTo: '/profile',
+    })
   })
 })

@@ -125,15 +125,13 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="space-y-2.5">
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface md:max-h-[70vh] md:overflow-auto">
+    <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-x-auto">
         <Table aria-busy={busy} aria-label="Data results">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               {selectionEnabled && (
-                <TableHead
-                  className="w-11 md:sticky md:top-0 md:z-10 md:bg-surface-subtle/95 md:backdrop-blur-xs"
-                >
+                <TableHead className="w-11">
                   <label className="inline-flex min-h-11 min-w-11 items-center justify-center">
                     <input
                       type="checkbox"
@@ -163,10 +161,7 @@ export function DataTable<T>({
                 return (
                   <TableHead
                     key={column.id}
-                    className={cn(
-                      'md:sticky md:top-0 md:z-10 md:bg-surface-subtle/95 md:backdrop-blur-xs',
-                      column.align === 'right' && 'text-right',
-                    )}
+                    className={cn(column.align === 'right' && 'text-right')}
                     aria-sort={column.sortable ? direction : undefined}
                   >
                     {column.sortable ? (
@@ -295,8 +290,8 @@ export function DataTable<T>({
           </TableBody>
         </Table>
       </div>
-      <div className="flex flex-col gap-2 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums">
+      <div className="flex flex-col gap-2 border-t border-border bg-surface-subtle px-4 py-2.5 text-[0.8125rem] text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
           <p aria-live="polite">{resultSummary}</p>
           <p>
             Page {page} of {pageCount}

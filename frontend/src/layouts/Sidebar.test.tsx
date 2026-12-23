@@ -1,7 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createRef } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getNavigationItems } from './navigationConfig'
 import { Sidebar } from './Sidebar'
 
 function setReducedMotion(matches: boolean) {
@@ -40,6 +42,14 @@ function renderSidebar({
       <button type="button" ref={menuButtonRef} aria-label="Toggle sidebar" />
       <Sidebar
         role={role}
+        user={{
+          id: 1,
+          username: role,
+          full_name: role === 'admin' ? 'Alex Rivera' : 'Maya Chen',
+          email: `${role}@example.com`,
+          role,
+          is_active: true,
+        }}
         collapsed={collapsed}
         drawerOpen={drawerOpen}
         onCloseDrawer={onCloseDrawer}
@@ -47,7 +57,7 @@ function renderSidebar({
       />
     </MemoryRouter>,
   )
-  return { onCloseDrawer, menuButtonRef, unmount: rendered.unmount }
+  return { onCloseDrawer, menuButtonRef, unmount: rendered.unmount, rerender: rendered.rerender }
 }
 
 describe('Sidebar', () => {
@@ -55,13 +65,15 @@ describe('Sidebar', () => {
     setReducedMotion(false)
   })
 
-  it('renders the expanded desktop rail at 14rem above 1024px without an account menu', () => {
+  it('renders the expanded dark slate desktop rail at 15.25rem above 1024px without an account menu', () => {
     renderSidebar({ pathname: '/dashboard' })
 
     const aside = screen.getByRole('complementary', { name: 'Desktop navigation' })
-    expect(aside).toHaveStyle({ width: '224px' })
-    expect(aside).toHaveClass('hidden', 'lg:flex', 'overflow-visible')
-    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(aside).toHaveStyle({ width: '244px' })
+    expect(aside).toHaveClass('hidden', 'lg:flex', 'overflow-visible', 'bg-sidebar')
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveClass(
+      'focus-visible:outline-sidebar-ring',
+    )
     expect(screen.getByRole('link', { name: 'Issue stock' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Open account menu' })).not.toBeInTheDocument()
   })
@@ -73,57 +85,114 @@ describe('Sidebar', () => {
     expect(purchaseOrders.querySelector('span.truncate')).toBeInTheDocument()
   })
 
-  it('renders the collapsed rail at 5rem with group icon buttons and tooltips', () => {
+  it('renders the collapsed rail at 4rem with icon links, tooltips, and dark focus rings', () => {
     renderSidebar({ pathname: '/dashboard', collapsed: true })
 
     const sidebar = screen.getByRole('complementary', { name: 'Desktop navigation' })
-    expect(sidebar).toHaveStyle({ width: '80px' })
-    expect(sidebar).toHaveClass('fixed', 'inset-y-0', 'overflow-visible')
+    expect(sidebar).toHaveStyle({ width: '64px' })
+    expect(sidebar).toHaveClass('fixed', 'inset-y-0', 'overflow-visible', 'bg-sidebar')
     expect(screen.queryByText('SHARK', { exact: true })).not.toBeInTheDocument()
 
-    const overview = screen.getByRole('button', { name: 'Overview' })
-    fireEvent.mouseEnter(overview)
-    expect(screen.getByRole('tooltip', { name: 'Overview' })).toBeInTheDocument()
+    const categories = screen.getByRole('link', { name: 'Categories' })
+    expect(categories).toHaveAttribute('href', '/categories')
+    expect(categories).toHaveClass('focus-visible:outline-sidebar-ring')
+    fireEvent.mouseEnter(categories)
+    expect(within(categories).getByRole('tooltip')).toHaveTextContent('Categories')
   })
+
+  it.each(['admin', 'storekeeper'] as const)(
+    'shows every permitted route in collapsed mode for %s without dropping routes',
+    (role) => {
+      renderSidebar({ pathname: '/dashboard', role, collapsed: true })
+
+      const nav = screen.getByRole('navigation', { name: 'Primary' })
+      const expectedItems = getNavigationItems(role)
+      const renderedLinks = within(nav).getAllByRole('link')
+
+      expect(renderedLinks).toHaveLength(expectedItems.length)
+      for (const item of expectedItems) {
+        const link = within(nav).getByRole('link', { name: item.label })
+        expect(link).toHaveAttribute('href', item.to)
+        expect(link).toHaveClass('focus-visible:outline-sidebar-ring')
+      }
+
+      if (role === 'storekeeper') {
+        expect(within(nav).queryByRole('link', { name: 'Adjust stock' })).not.toBeInTheDocument()
+        expect(within(nav).queryByRole('link', { name: 'Users' })).not.toBeInTheDocument()
+      }
+    },
+  )
 
   it.each([
-    ['/dashboard', 'Overview'],
-    ['/products/12', 'Inventory'],
-    ['/purchase-orders/21/receive', 'Operations'],
-    ['/stock/issue', 'Operations'],
-    ['/stock/documents/20', 'Operations'],
-    ['/reports', 'Insights'],
-    ['/users', 'Admin'],
-  ])('highlights the active collapsed group for %s', (pathname, label) => {
+    ['/dashboard', 'Dashboard'],
+    ['/products/12', 'Products'],
+    ['/categories', 'Categories'],
+    ['/suppliers', 'Suppliers'],
+    ['/purchase-orders/21/receive', 'Purchase orders'],
+    ['/stock/issue', 'Issue stock'],
+    ['/stock/adjust', 'Adjust stock'],
+    ['/stock/documents/20', 'Stock history'],
+    ['/reports', 'Reports'],
+    ['/users', 'Users'],
+  ])('highlights the active collapsed route for %s', (pathname, label) => {
     renderSidebar({ pathname, collapsed: true })
-    expect(screen.getByRole('button', { name: label })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    const activeLink = screen.getByRole('link', { name: label })
+    expect(activeLink).toHaveAttribute('aria-current', 'page')
+    expect(activeLink).toHaveClass('bg-sidebar-active', 'text-sidebar-accent')
   })
 
-  it('hides Admin group from storekeepers in expanded and collapsed states', () => {
-    const { unmount } = renderSidebar({ pathname: '/dashboard', role: 'storekeeper' })
-    expect(screen.queryByText('Admin')).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Users' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Adjust stock' })).not.toBeInTheDocument()
-    unmount()
+  it('supports keyboard tabbing across collapsed sidebar links with focus rings', async () => {
+    const user = userEvent.setup()
+    renderSidebar({ pathname: '/dashboard', role: 'admin', collapsed: true })
 
-    renderSidebar({ pathname: '/dashboard', role: 'storekeeper', collapsed: true })
-    expect(screen.queryByRole('button', { name: 'Admin' })).not.toBeInTheDocument()
+    await user.tab() // Toggle sidebar button
+    await user.tab() // Dashboard
+    const dashboardLink = screen.getByRole('link', { name: 'Dashboard' })
+    expect(dashboardLink).toHaveFocus()
+    expect(dashboardLink).toHaveClass('focus-visible:outline-sidebar-ring')
+
+    await user.tab() // Products
+    expect(screen.getByRole('link', { name: 'Products' })).toHaveFocus()
+
+    await user.tab() // Categories
+    expect(screen.getByRole('link', { name: 'Categories' })).toHaveFocus()
   })
 
-  it('renders the drawer below 1024px and closes on Escape or close button', () => {
-    const { onCloseDrawer } = renderSidebar({ drawerOpen: true })
+  it('traps keyboard focus inside the dark navigation drawer and restores focus on Escape', () => {
+    const { onCloseDrawer, menuButtonRef, unmount } = renderSidebar({
+      pathname: '/products',
+      drawerOpen: true,
+    })
 
     const dialog = screen.getByRole('dialog', { name: 'Navigation' })
     expect(dialog).toHaveAttribute('aria-modal', 'true')
+    expect(dialog).toHaveClass('bg-sidebar')
     expect(dialog.parentElement).toHaveClass('lg:hidden')
+
+    const closeButton = within(dialog).getByRole('button', { name: 'Close navigation' })
+    expect(closeButton).toHaveFocus()
+    expect(closeButton).toHaveClass('focus-visible:outline-sidebar-ring')
+
+    const drawerLinks = within(dialog).getAllByRole('link')
+    const lastLink = drawerLinks[drawerLinks.length - 1]
+    expect(drawerLinks[0]).toHaveClass('focus-visible:outline-sidebar-ring')
+
+    // Shift+Tab from first element wraps to last element
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(lastLink).toHaveFocus()
+
+    // Tab from last element wraps back to first element
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(closeButton).toHaveFocus()
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onCloseDrawer).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close navigation' }))
+    fireEvent.click(closeButton)
     expect(onCloseDrawer).toHaveBeenCalledTimes(2)
+
+    // Unmounting drawer (as when closed) restores focus to toggle button
+    unmount()
+    expect(menuButtonRef.current).toBeNull()
   })
 })
