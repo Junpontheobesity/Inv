@@ -117,59 +117,77 @@ export function PurchaseOrderDetailPage() {
         hasReceivedItems={hasReceivedItems}
       />
 
-      <dl className="grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div>
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-muted">
-            Supplier
-          </dt>
-          <dd className="mt-1 text-sm font-medium text-foreground">
-            {po.supplier_name}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-muted">
-            Order date
-          </dt>
-          <dd className="mt-1 text-sm tabular-nums text-foreground">
-            {po.order_date || '-'}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-muted">
-            Expected date
-          </dt>
-          <dd className="mt-1 text-sm tabular-nums text-foreground">
-            {po.expected_date || '-'}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-muted">
-            Total cost
-          </dt>
-          <dd className="mt-1 text-sm font-medium tabular-nums text-foreground">
-            {formatCurrency(po.total_cost)}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-muted">
-            Created by
-          </dt>
-          <dd className="mt-1 text-sm tabular-nums text-foreground">
-            User {po.created_by}
-          </dd>
-        </div>
-      </dl>
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <dl className="grid grid-cols-2 divide-y divide-border bg-background sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="px-4 py-3">
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Total cost
+            </dt>
+            <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
+              {formatCurrency(po.total_cost)}
+            </dd>
+          </div>
+          <div className="px-4 py-3">
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Outstanding units
+            </dt>
+            <dd
+              className={`mt-1 font-mono text-xl font-semibold tabular-nums ${
+                canReceive && po.outstanding_quantity > 0
+                  ? 'text-low-stock-inline'
+                  : 'text-foreground'
+              }`}
+            >
+              {po.outstanding_quantity}
+            </dd>
+          </div>
+          <div className="px-4 py-3">
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Order date
+            </dt>
+            <dd className="mt-1 font-mono text-sm font-medium tabular-nums text-foreground">
+              {po.order_date || '—'}
+            </dd>
+          </div>
+          <div className="px-4 py-3">
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Expected date
+            </dt>
+            <dd className="mt-1 font-mono text-sm font-medium tabular-nums text-foreground">
+              {po.expected_date || '—'}
+            </dd>
+          </div>
+        </dl>
 
-      {po.notes && (
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.04em] text-muted">
-            Notes
-          </h2>
-          <p className="mt-1.5 whitespace-pre-wrap text-sm text-foreground">
-            {po.notes}
-          </p>
-        </div>
-      )}
+        <dl className="grid gap-4 border-t border-border p-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Supplier
+            </dt>
+            <dd className="mt-1 text-sm font-medium text-foreground">
+              {po.supplier_name}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              Created by
+            </dt>
+            <dd className="mt-1 font-mono text-sm tabular-nums text-secondary">
+              User {po.created_by}
+            </dd>
+          </div>
+          {po.notes && (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+                Notes
+              </dt>
+              <dd className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-secondary">
+                {po.notes}
+              </dd>
+            </div>
+          )}
+        </dl>
+      </div>
 
       <PurchaseOrderLinesTable lines={po.lines} status={po.status} />
 

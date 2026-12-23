@@ -14,7 +14,12 @@ vi.mock('@/lib/apiClient', () => ({
   },
 }))
 
-import { createSupplier, getSuppliers, updateSupplier } from './api'
+import {
+  createSupplier,
+  getAllSuppliers,
+  getSuppliers,
+  updateSupplier,
+} from './api'
 import type { SupplierInput } from './types'
 
 describe('suppliers API', () => {
@@ -56,5 +61,35 @@ describe('suppliers API', () => {
     expect(mocks.post.mock.calls[0][1]).toBeInstanceOf(FormData)
     expect(mocks.patch.mock.calls[0][1]).toBeInstanceOf(FormData)
     expect(mocks.patch.mock.calls[0][1].get('clear_image')).toBe('true')
+  })
+
+  it('fetches every page of suppliers in getAllSuppliers', async () => {
+    mocks.get
+      .mockResolvedValueOnce({
+        data: {
+          count: 102,
+          next: '/suppliers/?page=2&page_size=100',
+          previous: null,
+          results: [{ id: 8, name: 'Page One Vendor', is_active: true }],
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          count: 102,
+          next: null,
+          previous: '/suppliers/?page=1&page_size=100',
+          results: [{ id: 142, name: 'Page Two Vendor', is_active: true }],
+        },
+      })
+
+    const all = await getAllSuppliers({ is_active: true })
+
+    expect(mocks.get).toHaveBeenNthCalledWith(1, '/suppliers/', {
+      params: { is_active: true, page: 1, page_size: 100 },
+    })
+    expect(mocks.get).toHaveBeenNthCalledWith(2, '/suppliers/', {
+      params: { is_active: true, page: 2, page_size: 100 },
+    })
+    expect(all.map((supplier) => supplier.id)).toEqual([8, 142])
   })
 })

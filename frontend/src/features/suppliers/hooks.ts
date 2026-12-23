@@ -3,6 +3,7 @@ import { dashboardKeys, reportKeys, supplierKeys } from '@/lib/queryKeys'
 import type { SupplierInput, SupplierUpdateInput } from './types'
 import {
   createSupplier,
+  getAllSuppliers,
   getSupplier,
   getSuppliers,
   updateSupplier,
@@ -15,6 +16,15 @@ export function useSuppliers(params: SupplierListParams = {}) {
   return useQuery({
     queryKey: supplierKeys.list(params),
     queryFn: () => getSuppliers(params),
+  })
+}
+
+export function useAllSuppliers(
+  params: Pick<SupplierListParams, 'is_active'> = {},
+) {
+  return useQuery({
+    queryKey: [...supplierKeys.lists(), 'all', params] as const,
+    queryFn: () => getAllSuppliers(params),
   })
 }
 

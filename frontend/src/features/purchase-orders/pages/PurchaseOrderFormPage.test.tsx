@@ -30,32 +30,27 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('@/features/suppliers/hooks', () => ({
-  useSuppliers: () => ({
+  useAllSuppliers: () => ({
     isLoading: mocks.supplierLoading,
     error: mocks.supplierError,
     refetch: mocks.supplierRefetch,
     data: mocks.supplierError || mocks.supplierLoading
       ? undefined
-      : {
-      count: 1,
-      next: null,
-      previous: null,
-      results: mocks.supplierEmpty
+      : mocks.supplierEmpty
         ? []
         : [
-        {
-          id: 8,
-          name: 'SHARK Vendor',
-          contact_person: null,
-          phone: null,
-          email: null,
-          address: null,
-          is_active: true,
-          created_at: '2026-12-15T00:00:00Z',
-          updated_at: '2026-12-15T00:00:00Z',
-        },
-      ],
-      },
+            {
+              id: 8,
+              name: 'SHARK Vendor',
+              contact_person: null,
+              phone: null,
+              email: null,
+              address: null,
+              is_active: true,
+              created_at: '2026-12-15T00:00:00Z',
+              updated_at: '2026-12-15T00:00:00Z',
+            },
+          ],
   }),
 }))
 
@@ -530,5 +525,26 @@ describe('PurchaseOrderFormPage', () => {
     expect(
       screen.getByRole('alert'),
     ).toHaveTextContent('Invalid purchase order ID')
+  })
+
+  it('updates the live order summary with formatted estimated total', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/purchase-orders/new']}>
+        <Routes>
+          <Route
+            path="/purchase-orders/new"
+            element={<PurchaseOrderFormPage />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await user.selectOptions(screen.getByLabelText('Supplier'), '8')
+    await user.click(screen.getByRole('button', { name: 'Choose mock product' }))
+
+    const summary = screen.getByRole('region', { name: 'Purchase order summary' })
+    expect(within(summary).getByText('SHARK Vendor')).toBeInTheDocument()
+    expect(within(summary).getByText('$25.00')).toBeInTheDocument()
   })
 })

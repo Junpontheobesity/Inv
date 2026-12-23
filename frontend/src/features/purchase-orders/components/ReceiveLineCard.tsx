@@ -77,20 +77,20 @@ export function ReceiveLineCard({
             Received {line.quantity_received} / {line.quantity_ordered}
           </span>
           {parsedQuantity > 0 && !isOverReceiving && (
-            <span className="font-medium text-in-stock">
+            <span className="font-mono font-medium text-in-stock-inline">
               After receipt: {afterReceipt} / {line.quantity_ordered}
             </span>
           )}
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-surface-hover">
+        <div className="h-1.5 overflow-hidden rounded-full border border-border bg-surface-subtle">
           <div
             className={cn(
               'h-full rounded-full transition-all',
               isOverReceiving
-                ? 'bg-out-of-stock'
+                ? 'bg-out-of-stock-inline'
                 : afterReceipt === line.quantity_ordered
-                  ? 'bg-in-stock'
-                  : 'bg-po-partial',
+                  ? 'bg-in-stock-inline'
+                  : 'bg-low-stock-inline',
             )}
             style={{ width: `${progressPct}%` }}
           />

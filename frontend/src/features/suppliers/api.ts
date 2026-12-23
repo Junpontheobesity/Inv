@@ -26,6 +26,27 @@ export async function getSuppliers(
   return response.data
 }
 
+export async function getAllSuppliers(
+  params: Pick<SupplierListParams, 'is_active'> = {},
+): Promise<Supplier[]> {
+  const results: Supplier[] = []
+  let page = 1
+  const maxPages = 50 // safety cap (5,000 suppliers) against malformed next links
+
+  while (page <= maxPages) {
+    const response = await getSuppliers({
+      ...params,
+      page,
+      page_size: 100,
+    })
+    results.push(...response.results)
+    if (!response.next || response.results.length === 0) break
+    page += 1
+  }
+
+  return results
+}
+
 export async function getSupplier(id: number): Promise<Supplier> {
   const response = await apiClient.get<Supplier>(`/suppliers/${id}/`)
   return response.data

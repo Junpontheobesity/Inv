@@ -15,7 +15,7 @@ const receiptColumns: readonly DataTableColumn<StockDocument>[] = [
     cell: (receipt) => (
       <Link
         to={`/stock/documents/${receipt.id}`}
-        className="font-mono text-xs font-medium text-foreground underline-offset-4 hover:underline"
+        className="font-mono text-xs font-semibold text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
       >
         {receipt.doc_number}
       </Link>
@@ -58,10 +58,12 @@ export function PurchaseOrderReceiptsSection({
   })
 
   return (
-    <div className="rounded-lg border border-border bg-surface">
-      <h2 className="border-b border-border px-4 py-3 text-sm font-semibold text-foreground">
-        Receipts
-      </h2>
+    <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="border-b border-border bg-background px-4 py-3">
+        <h2 className="text-[0.9375rem] font-semibold text-foreground">
+          Receipts
+        </h2>
+      </div>
       <div className="p-3">
         {receipts.isLoading ? (
           <LoadingState label="Loading receipts..." />

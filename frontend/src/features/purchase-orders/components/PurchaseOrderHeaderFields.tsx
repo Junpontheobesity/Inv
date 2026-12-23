@@ -43,7 +43,7 @@ export function PurchaseOrderHeaderFields({
 
   return (
     <>
-      <label className="grid max-w-md gap-1.5 text-xs font-medium text-secondary">
+      <label className="grid max-w-md gap-1.5 text-[0.8125rem] font-semibold text-foreground">
         Supplier
         <select
           id="supplier"
@@ -57,7 +57,7 @@ export function PurchaseOrderHeaderFields({
             (!hasSuppliersData && supplierLoadFailed) ||
             noActiveSuppliers
           }
-          className="h-10 rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/15 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/15"
+          className="h-9 rounded-md border border-border-strong bg-surface px-3 text-sm font-normal text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/15"
         >
           <option value="">Select a supplier</option>
           {supplierOptions.map((supplier) => (
@@ -93,16 +93,16 @@ export function PurchaseOrderHeaderFields({
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-xs font-medium text-secondary">
+        <label className="grid gap-1.5 text-[0.8125rem] font-semibold text-foreground">
           Order date
           <input
             type="date"
             {...register('order_date')}
             disabled={pending}
-            className="h-10 rounded-md border border-border-strong bg-surface px-3 text-sm tabular-nums text-foreground outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/15"
+            className="h-9 rounded-md border border-border-strong bg-surface px-3 font-mono text-sm font-normal tabular-nums text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
           />
         </label>
-        <label className="grid gap-1.5 text-xs font-medium text-secondary">
+        <label className="grid gap-1.5 text-[0.8125rem] font-semibold text-foreground">
           Expected date
           <input
             id="expected-date"
@@ -111,7 +111,7 @@ export function PurchaseOrderHeaderFields({
             aria-describedby={expectedDateError ? 'expected-date-error' : undefined}
             {...register('expected_date')}
             disabled={pending}
-            className="h-10 rounded-md border border-border-strong bg-surface px-3 text-sm tabular-nums text-foreground outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/15 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/15"
+            className="h-9 rounded-md border border-border-strong bg-surface px-3 font-mono text-sm font-normal tabular-nums text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/15"
           />
         </label>
       </div>
@@ -121,12 +121,13 @@ export function PurchaseOrderHeaderFields({
         </p>
       )}
 
-      <label className="grid max-w-2xl gap-1.5 text-xs font-medium text-secondary">
+      <label className="grid gap-1.5 text-[0.8125rem] font-semibold text-foreground">
         Notes
         <textarea
           {...register('notes')}
           disabled={pending}
-          className="min-h-24 rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/15"
+          rows={3}
+          className="min-h-24 rounded-md border border-border-strong bg-surface px-3 py-2 text-sm font-normal text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
         />
       </label>
     </>

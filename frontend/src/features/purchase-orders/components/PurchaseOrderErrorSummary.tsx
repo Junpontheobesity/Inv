@@ -15,7 +15,7 @@ export function PurchaseOrderErrorSummary({
       role="alert"
       aria-labelledby="purchase-order-error-summary-title"
       tabIndex={-1}
-      className="max-w-4xl rounded-lg border border-out-of-stock-border bg-out-of-stock-bg px-4 py-3 text-sm text-out-of-stock focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="rounded-lg border border-out-of-stock-border border-l-4 border-l-out-of-stock-inline bg-out-of-stock-bg px-4 py-3 text-sm text-out-of-stock focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <h2 id="purchase-order-error-summary-title" className="font-semibold">
         Purchase order errors

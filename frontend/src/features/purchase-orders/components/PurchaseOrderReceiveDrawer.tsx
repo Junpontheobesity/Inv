@@ -36,7 +36,7 @@ export function PurchaseOrderReceiveDrawer({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
-        <div className="glass-bar flex shrink-0 items-start justify-between gap-3 border-b border-glass-border px-4 py-3 sm:px-5">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-5">
           <DialogHeader>
             <div className="flex flex-wrap items-center gap-2">
               <DialogTitle>

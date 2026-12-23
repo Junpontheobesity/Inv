@@ -5,6 +5,7 @@ import { StatusBadge } from '@/components/shared/StatusBadge'
 import { ErrorState, LoadingState } from '@/components/shared/QueryState'
 import { useReceiveStock } from '@/features/stock/hooks'
 import { useRequestKey } from '@/features/stock/useRequestKey'
+import { formatCurrency } from '@/lib/formatters'
 import { PurchaseOrderReceiveForm } from '../components/PurchaseOrderReceiveForm'
 import { usePurchaseOrder } from '../hooks'
 import { outstandingQuantity } from '../utils'
@@ -72,15 +73,40 @@ export function PurchaseOrderReceivePage() {
         actions={<StatusBadge status={po.status} showDot />}
       />
 
-      <div className="rounded-lg border border-border bg-surface p-3.5">
-        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-muted">
-          Purchase order
-        </p>
-        <p className="mt-1 font-mono text-sm font-semibold text-foreground">
-          {po.po_number}
-        </p>
-        <p className="mt-0.5 text-sm text-secondary">{po.supplier_name}</p>
-      </div>
+      <dl className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="px-4 py-3">
+          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            Purchase order
+          </dt>
+          <dd className="mt-1 font-mono text-sm font-semibold text-foreground">
+            {po.po_number}
+          </dd>
+        </div>
+        <div className="px-4 py-3">
+          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            Supplier
+          </dt>
+          <dd className="mt-1 text-sm font-medium text-foreground">
+            {po.supplier_name}
+          </dd>
+        </div>
+        <div className="px-4 py-3">
+          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            Outstanding units
+          </dt>
+          <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-low-stock-inline">
+            {po.outstanding_quantity}
+          </dd>
+        </div>
+        <div className="px-4 py-3">
+          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            Order total
+          </dt>
+          <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-foreground">
+            {formatCurrency(po.total_cost)}
+          </dd>
+        </div>
+      </dl>
 
       <PurchaseOrderReceiveForm
         layout="page"

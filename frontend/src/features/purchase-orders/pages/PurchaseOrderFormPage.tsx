@@ -1,15 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
 import { LineItemsEditor, type LineItemValue } from '@/components/shared/LineItemsEditor'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { ErrorState, LoadingState } from '@/components/shared/QueryState'
 import { Spinner } from '@/components/shared/Spinner'
 import { useProductSearch } from '@/features/products/hooks'
-import { useSuppliers } from '@/features/suppliers/hooks'
+import { useAllSuppliers } from '@/features/suppliers/hooks'
 import { ApiError } from '@/lib/apiClient'
+import { formatCurrency } from '@/lib/formatters'
 import { PurchaseOrderErrorSummary } from '../components/PurchaseOrderErrorSummary'
 import { PurchaseOrderHeaderFields } from '../components/PurchaseOrderHeaderFields'
 import {
@@ -32,7 +34,7 @@ export function PurchaseOrderFormPage() {
   const isEdit = id !== undefined
   const navigate = useNavigate()
   const purchaseOrder = usePurchaseOrder(poId)
-  const suppliers = useSuppliers({ is_active: true, page_size: 100 })
+  const suppliers = useAllSuppliers({ is_active: true })
   const createPurchaseOrder = useCreatePurchaseOrder()
   const updatePurchaseOrder = useUpdatePurchaseOrder(poId)
   const [productSearch, setProductSearch] = useState('')
@@ -57,6 +59,13 @@ export function PurchaseOrderFormPage() {
         },
       ],
     },
+  })
+
+  const watchedSupplier = useWatch({ control: form.control, name: 'supplier' })
+  const watchedOrderDate = useWatch({ control: form.control, name: 'order_date' })
+  const watchedExpectedDate = useWatch({
+    control: form.control,
+    name: 'expected_date',
   })
 
   useEffect(() => {
@@ -212,7 +221,19 @@ export function PurchaseOrderFormPage() {
         }))
       : defaultLineItems
   const lineItems = lineItemsOverride ?? editLineItems
-  const supplierOptions = suppliers.data?.results ?? []
+  const rawSupplierOptions = suppliers.data ?? []
+  const supplierOptions =
+    isEdit &&
+    purchaseOrder.data &&
+    !rawSupplierOptions.some((s) => s.id === purchaseOrder.data?.supplier)
+      ? [
+          {
+            id: purchaseOrder.data.supplier,
+            name: purchaseOrder.data.supplier_name,
+          },
+          ...rawSupplierOptions,
+        ]
+      : rawSupplierOptions
   const supplierLoadFailed = Boolean(suppliers.error)
   const noActiveSuppliers =
     suppliers.data !== undefined &&
@@ -226,10 +247,29 @@ export function PurchaseOrderFormPage() {
   )
   const linesError = form.formState.errors.lines?.message
 
+  const selectedSupplierName =
+    supplierOptions.find((option) => String(option.id) === watchedSupplier)
+      ?.name ?? '—'
+  const totalUnits = lineItems.reduce(
+    (sum, item) =>
+      sum + (Number.isFinite(item.quantity) && item.quantity > 0 ? item.quantity : 0),
+    0,
+  )
+  const estimatedTotal = lineItems.reduce((sum, item) => {
+    const qty = Number.isFinite(item.quantity) && item.quantity > 0 ? item.quantity : 0
+    const cost = item.unitCost ? Number(item.unitCost) : NaN
+    return sum + (Number.isFinite(cost) && cost >= 0 ? qty * cost : 0)
+  }, 0)
+
   return (
     <section className="space-y-4">
       <PageHeader
         title={isEdit ? 'Edit purchase order' : 'New purchase order'}
+        description={
+          isEdit
+            ? 'Modify draft supplier details, dates, and ordered line items.'
+            : 'Create a draft purchase order. Mark it ordered before receiving stock.'
+        }
         backTo={isEdit && poId > 0 ? `/purchase-orders/${poId}` : '/purchase-orders'}
         backLabel={isEdit ? 'Back to purchase order' : 'Back to purchase orders'}
       />
@@ -238,69 +278,173 @@ export function PurchaseOrderFormPage() {
       )}
       <form
         noValidate
-        className="max-w-4xl space-y-5 rounded-lg border border-border bg-surface p-5"
+        className="grid items-start gap-4 lg:grid-cols-12"
         onSubmit={form.handleSubmit(submit, showAndFocusErrorSummary)}
       >
-        <PurchaseOrderHeaderFields
-          register={form.register}
-          pending={pending}
-          supplierOptions={supplierOptions}
-          suppliersLoading={suppliers.isLoading}
-          hasSuppliersData={Boolean(suppliers.data)}
-          supplierLoadFailed={supplierLoadFailed}
-          noActiveSuppliers={noActiveSuppliers}
-          onRetrySuppliers={() => void suppliers.refetch()}
-          supplierError={form.formState.errors.supplier?.message}
-          expectedDateError={form.formState.errors.expected_date?.message}
-        />
+        <div className="space-y-4 lg:col-span-8">
+          <section className="overflow-hidden rounded-lg border border-border bg-surface">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+              <h2 className="flex items-center text-[0.9375rem] font-semibold text-foreground">
+                <span className="mr-2 rounded border border-po-ordered-border bg-accent-subtle px-1.5 py-0.5 font-mono text-xs font-semibold text-primary">
+                  01
+                </span>
+                Order details
+              </h2>
+              <span className="text-xs text-muted">Supplier &amp; schedule</span>
+            </div>
+            <div className="space-y-4 p-4">
+              <PurchaseOrderHeaderFields
+                register={form.register}
+                pending={pending}
+                supplierOptions={supplierOptions}
+                suppliersLoading={suppliers.isLoading}
+                hasSuppliersData={Boolean(suppliers.data)}
+                supplierLoadFailed={supplierLoadFailed}
+                noActiveSuppliers={noActiveSuppliers}
+                onRetrySuppliers={() => void suppliers.refetch()}
+                supplierError={form.formState.errors.supplier?.message}
+                expectedDateError={form.formState.errors.expected_date?.message}
+              />
+            </div>
+          </section>
 
-        <div className="space-y-2">
-          <h2 id="line-items-heading" className="text-sm font-semibold">
-            Line items
-          </h2>
-          <LineItemsEditor
-            value={lineItems}
-            onChange={updateLines}
-            products={products}
-            search={productSearch}
-            onSearchChange={setProductSearch}
-            isLoading={productsQuery.isLoading}
-            error={productsQuery.error}
-            showUnitCost
-            fieldErrors={lineFieldErrors}
-            disabled={pending}
-          />
-          {linesError && (
-            <p role="alert" className="text-xs font-medium text-destructive">
-              {linesError}
-            </p>
-          )}
-        </div>
-
-        <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            disabled={pending}
-            className="h-10 rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={pending}
-            aria-busy={pending || undefined}
-            aria-label={pending ? (isEdit ? 'Saving changes...' : 'Creating purchase order...') : (isEdit ? 'Save changes' : 'Create purchase order')}
-            className="inline-flex h-10 min-w-44 items-center justify-center whitespace-nowrap rounded-md bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
-          >
-            {pending ? (
-              <span className="inline-flex items-center gap-2" role="status" aria-label={isEdit ? 'Saving changes...' : 'Creating purchase order...'}>
-                <Spinner decorative className="size-4 text-white" />
-                <span>{isEdit ? 'Saving changes...' : 'Creating purchase order...'}</span>
+          <section className="overflow-hidden rounded-lg border border-border bg-surface">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+              <h2
+                id="line-items-heading"
+                className="flex items-center text-[0.9375rem] font-semibold text-foreground"
+              >
+                <span className="mr-2 rounded border border-po-ordered-border bg-accent-subtle px-1.5 py-0.5 font-mono text-xs font-semibold text-primary">
+                  02
+                </span>
+                Line items
+              </h2>
+              <span className="font-mono text-xs tabular-nums text-muted">
+                {lineItems.length} {lineItems.length === 1 ? 'line' : 'lines'}
               </span>
-            ) : (isEdit ? 'Save changes' : 'Create purchase order')}
-          </button>
+            </div>
+            <div className="space-y-3 p-4">
+              <LineItemsEditor
+                value={lineItems}
+                onChange={updateLines}
+                products={products}
+                search={productSearch}
+                onSearchChange={setProductSearch}
+                isLoading={productsQuery.isLoading}
+                error={productsQuery.error}
+                showUnitCost
+                fieldErrors={lineFieldErrors}
+                disabled={pending}
+              />
+              {linesError && (
+                <p role="alert" className="text-xs font-medium text-destructive">
+                  {linesError}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-border bg-surface-subtle px-4 py-3">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                disabled={pending}
+                className="h-9 rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={pending}
+                aria-busy={pending || undefined}
+                aria-label={
+                  pending
+                    ? isEdit
+                      ? 'Saving changes...'
+                      : 'Creating purchase order...'
+                    : isEdit
+                      ? 'Save changes'
+                      : 'Create purchase order'
+                }
+                className="inline-flex h-9 min-w-44 items-center justify-center whitespace-nowrap rounded-md bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+              >
+                {pending ? (
+                  <span
+                    className="inline-flex items-center gap-2"
+                    role="status"
+                    aria-label={
+                      isEdit ? 'Saving changes...' : 'Creating purchase order...'
+                    }
+                  >
+                    <Spinner decorative className="size-4 text-white" />
+                    <span>
+                      {isEdit ? 'Saving changes...' : 'Creating purchase order...'}
+                    </span>
+                  </span>
+                ) : isEdit ? (
+                  'Save changes'
+                ) : (
+                  'Create purchase order'
+                )}
+              </button>
+            </div>
+          </section>
         </div>
+
+        <aside className="lg:sticky lg:top-[68px] lg:col-span-4">
+          <section
+            aria-label="Purchase order summary"
+            className="overflow-hidden rounded-lg border border-border bg-surface"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+              <h2 className="text-[0.9375rem] font-semibold text-foreground">
+                Order summary
+              </h2>
+              <Badge variant="po-draft">Draft</Badge>
+            </div>
+            <div className="p-4">
+              <dl className="divide-y divide-border text-[0.8125rem]">
+                <div className="flex items-center justify-between gap-3 py-2 first:pt-0">
+                  <dt className="text-muted">Supplier</dt>
+                  <dd className="text-right font-semibold text-foreground">
+                    {selectedSupplierName}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted">Order date</dt>
+                  <dd className="font-mono font-medium tabular-nums text-foreground">
+                    {watchedOrderDate || '—'}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted">Expected date</dt>
+                  <dd className="font-mono font-medium tabular-nums text-foreground">
+                    {watchedExpectedDate || '—'}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted">Lines</dt>
+                  <dd className="font-mono font-semibold tabular-nums text-foreground">
+                    {lineItems.length}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted">Total units</dt>
+                  <dd className="font-mono font-semibold tabular-nums text-foreground">
+                    {totalUnits}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2 last:pb-0">
+                  <dt className="text-muted">Estimated total</dt>
+                  <dd className="font-mono text-sm font-semibold tabular-nums text-foreground">
+                    {formatCurrency(estimatedTotal.toFixed(2))}
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-3 text-xs text-muted">
+                Totals are calculated by the server when saved. Draft orders can be edited until marked ordered.
+              </p>
+            </div>
+          </section>
+        </aside>
       </form>
     </section>
   )

@@ -4,7 +4,9 @@ import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { formatCurrency } from '@/lib/formatters'
+import { cn } from '@/lib/utils'
 import { useAuth } from '@/features/auth/useAuth'
+import { useAllSuppliers } from '@/features/suppliers/hooks'
 import { usePurchaseOrders } from '../hooks'
 import type { PurchaseOrder, PurchaseOrderStatus } from '../types'
 
@@ -41,6 +43,17 @@ export function PurchaseOrdersListPage() {
     status,
     supplier,
   })
+  const suppliers = useAllSuppliers()
+  const supplierList = suppliers.data ?? []
+  const hasSelectedSupplierOption =
+    supplierParam !== null &&
+    supplierParam !== '' &&
+    supplierList.some((item) => String(item.id) === supplierParam)
+  const fallbackSupplierName =
+    supplier !== undefined
+      ? purchaseOrders.data?.results.find((po) => po.supplier === supplier)
+          ?.supplier_name ?? `Supplier #${supplier}`
+      : null
 
   function updateParam(key: string, value: string) {
     const next = new URLSearchParams(searchParams)
@@ -57,7 +70,7 @@ export function PurchaseOrdersListPage() {
       cell: (purchaseOrder) => (
         <Link
           to={`/purchase-orders/${purchaseOrder.id}`}
-          className="font-mono text-xs font-semibold text-foreground underline-offset-4 hover:underline"
+          className="font-mono text-xs font-semibold text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
         >
           {purchaseOrder.po_number}
         </Link>
@@ -67,7 +80,7 @@ export function PurchaseOrdersListPage() {
       id: 'supplier',
       header: 'Supplier',
       cell: (purchaseOrder) => (
-        <span className="text-foreground">
+        <span className="font-medium text-foreground">
           {purchaseOrder.supplier_name}
         </span>
       ),
@@ -83,8 +96,8 @@ export function PurchaseOrdersListPage() {
       id: 'order_date',
       header: 'Order date',
       cell: (purchaseOrder) => (
-        <span className="tabular-nums text-secondary">
-          {purchaseOrder.order_date || '-'}
+        <span className="font-mono text-xs tabular-nums text-secondary">
+          {purchaseOrder.order_date || '—'}
         </span>
       ),
     },
@@ -92,8 +105,8 @@ export function PurchaseOrdersListPage() {
       id: 'expected_date',
       header: 'Expected',
       cell: (purchaseOrder) => (
-        <span className="tabular-nums text-secondary">
-          {purchaseOrder.expected_date || '-'}
+        <span className="font-mono text-xs tabular-nums text-secondary">
+          {purchaseOrder.expected_date || '—'}
         </span>
       ),
     },
@@ -102,7 +115,7 @@ export function PurchaseOrdersListPage() {
       header: 'Lines',
       align: 'right',
       cell: (purchaseOrder) => (
-        <span className="font-medium tabular-nums">
+        <span className="font-mono text-sm tabular-nums text-secondary">
           {purchaseOrder.line_count}
         </span>
       ),
@@ -111,18 +124,30 @@ export function PurchaseOrdersListPage() {
       id: 'outstanding_quantity',
       header: 'Outstanding',
       align: 'right',
-      cell: (purchaseOrder) => (
-        <span className="font-medium tabular-nums text-foreground">
-          {purchaseOrder.outstanding_quantity}
-        </span>
-      ),
+      cell: (purchaseOrder) => {
+        const isOpen =
+          purchaseOrder.status === 'ORDERED' ||
+          purchaseOrder.status === 'PARTIALLY_RECEIVED'
+        return (
+          <span
+            className={cn(
+              'font-mono text-sm font-semibold tabular-nums',
+              isOpen && purchaseOrder.outstanding_quantity > 0
+                ? 'text-low-stock-inline'
+                : 'text-foreground',
+            )}
+          >
+            {purchaseOrder.outstanding_quantity}
+          </span>
+        )
+      },
     },
     {
       id: 'total_cost',
       header: 'Total cost',
       align: 'right',
       cell: (purchaseOrder) => (
-        <span className="tabular-nums text-foreground">
+        <span className="font-mono text-sm font-medium tabular-nums text-foreground">
           {formatCurrency(purchaseOrder.total_cost)}
         </span>
       ),
@@ -133,7 +158,7 @@ export function PurchaseOrdersListPage() {
     <section className="space-y-4">
       <PageHeader
         title="Purchase orders"
-        description="Supplier orders from draft through receipt and cancellation"
+        description="Supplier orders from draft through receipt and cancellation."
         actions={
           role === 'admin' ? (
             <Link
@@ -147,71 +172,70 @@ export function PurchaseOrdersListPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between">
-        <div
-          role="group"
-          aria-label="Filter by status"
-          className="inline-flex flex-wrap gap-1 rounded-lg border border-border bg-surface-subtle p-1"
-        >
-          <button
-            type="button"
-            aria-pressed={!status}
-            onClick={() => updateParam('status', '')}
-            className={`min-h-8 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-              !status
-                ? 'border border-border bg-surface text-foreground shadow-xs'
-                : 'border border-transparent text-muted hover:text-foreground'
-            }`}
+      <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3.5 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between">
+        <div className="space-y-1.5">
+          <span className="block text-xs font-semibold text-secondary">
+            Status
+          </span>
+          <div
+            role="group"
+            aria-label="Filter by status"
+            className="inline-flex flex-wrap gap-0.5 rounded-md border border-border bg-surface-subtle p-0.5"
           >
-            All
-          </button>
-          {statuses.map((statusValue) => (
             <button
-              key={statusValue}
               type="button"
-              aria-pressed={status === statusValue}
-              onClick={() => updateParam('status', statusValue)}
-              className={`min-h-8 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                status === statusValue
-                  ? 'border border-border bg-surface text-foreground shadow-xs'
-                  : 'border border-transparent text-muted hover:text-foreground'
-              }`}
+              aria-pressed={!status}
+              onClick={() => updateParam('status', '')}
+              className={cn(
+                'h-8 rounded-sm px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                !status
+                  ? 'border border-border bg-surface font-semibold text-foreground shadow-xs'
+                  : 'border border-transparent text-secondary hover:text-foreground',
+              )}
             >
-              {statusLabels[statusValue]}
+              All
             </button>
-          ))}
+            {statuses.map((statusValue) => (
+              <button
+                key={statusValue}
+                type="button"
+                aria-pressed={status === statusValue}
+                onClick={() => updateParam('status', statusValue)}
+                className={cn(
+                  'h-8 rounded-sm px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  status === statusValue
+                    ? 'border border-border bg-surface font-semibold text-foreground shadow-xs'
+                    : 'border border-transparent text-secondary hover:text-foreground',
+                )}
+              >
+                {statusLabels[statusValue]}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-xs font-medium text-secondary">
-            Status
-            <select
-              value={status ?? ''}
-              onChange={(event) => updateParam('status', event.currentTarget.value)}
-              className="h-9 min-w-40 rounded-md border border-border-strong bg-surface px-2.5 text-sm text-foreground outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/15"
-            >
-              <option value="">All statuses</option>
-              {statuses.map((statusValue) => (
-                <option key={statusValue} value={statusValue}>
-                  {statusValue.replaceAll('_', ' ').toLowerCase()}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-secondary">
-            Supplier ID
-            <input
-              type="number"
-              min={1}
-              value={supplierParam ?? ''}
-              onChange={(event) =>
-                updateParam('supplier', event.currentTarget.value)
-              }
-              className="h-9 min-w-32 rounded-md border border-border-strong bg-surface px-2.5 text-sm tabular-nums text-foreground outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/15"
-              placeholder="All suppliers"
-            />
-          </label>
-        </div>
+        <label className="grid gap-1.5 text-xs font-semibold text-secondary">
+          Supplier
+          <select
+            aria-label="Supplier"
+            value={supplierParam ?? ''}
+            onChange={(event) =>
+              updateParam('supplier', event.currentTarget.value)
+            }
+            className="h-9 min-w-52 rounded-md border border-border-strong bg-surface px-2.5 text-sm font-normal text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
+          >
+            <option value="">All suppliers</option>
+            {supplierParam && !hasSelectedSupplierOption && fallbackSupplierName && (
+              <option value={supplierParam}>{fallbackSupplierName}</option>
+            )}
+            {supplierList.map((item) => (
+              <option key={item.id} value={String(item.id)}>
+                {item.name}
+                {item.is_active ? '' : ' (Inactive)'}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <DataTable

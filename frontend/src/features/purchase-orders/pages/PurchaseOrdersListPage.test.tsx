@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   role: 'admin' as 'admin' | 'storekeeper',
+  suppliers: [
+    { id: 8, name: 'SHARK Vendor', is_active: true },
+    { id: 142, name: 'Page Two Supply Co', is_active: true },
+    { id: 205, name: 'Legacy Inactive Vendor', is_active: false },
+  ],
   purchaseOrders: {
     isLoading: false,
     error: null,
@@ -51,6 +56,14 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/features/auth/useAuth', () => ({
   useAuth: () => ({ role: mocks.role }),
+}))
+
+vi.mock('@/features/suppliers/hooks', () => ({
+  useAllSuppliers: () => ({
+    isLoading: false,
+    error: null,
+    data: mocks.suppliers,
+  }),
 }))
 
 vi.mock('@/features/purchase-orders/hooks', () => ({
@@ -120,10 +133,11 @@ describe('PurchaseOrdersListPage', () => {
     expect(
       screen.getByRole('link', { name: 'New purchase order' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('SHARK Vendor')).toBeInTheDocument()
+    expect(screen.getAllByText('SHARK Vendor').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByRole('columnheader', { name: 'Outstanding' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Total cost' })).toBeInTheDocument()
     expect(screen.getByText('$1,499.95')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Status' })).not.toBeInTheDocument()
   })
 
   it('preserves other URL parameters and resets paging when status changes', async () => {
@@ -132,7 +146,7 @@ describe('PurchaseOrdersListPage', () => {
       '/purchase-orders?status=DRAFT&supplier=8&page=3&tab=archive',
     )
 
-    await user.selectOptions(screen.getByLabelText('Status'), 'ORDERED')
+    await user.click(screen.getByRole('button', { name: 'Ordered' }))
 
     expect(getLocationParams()).toEqual({
       status: 'ORDERED',
@@ -141,21 +155,37 @@ describe('PurchaseOrdersListPage', () => {
     })
   })
 
-  it('preserves other URL parameters and resets paging when supplier changes', async () => {
+  it('lets users filter by suppliers beyond the first page and resets paging', async () => {
     const user = userEvent.setup()
     renderPurchaseOrders(
       '/purchase-orders?status=ORDERED&supplier=8&page=3&tab=archive',
     )
 
-    const supplierInput = screen.getByLabelText('Supplier ID')
-    await user.clear(supplierInput)
-    await user.type(supplierInput, '42')
+    const supplierSelect = screen.getByLabelText('Supplier')
+    expect(
+      screen.getByRole('option', { name: 'Page Two Supply Co' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('option', { name: 'Legacy Inactive Vendor (Inactive)' }),
+    ).toBeInTheDocument()
+
+    await user.selectOptions(supplierSelect, '142')
 
     expect(getLocationParams()).toEqual({
       status: 'ORDERED',
       tab: 'archive',
-      supplier: '42',
+      supplier: '142',
     })
+  })
+
+  it('preserves a URL supplier filter even if that supplier is not yet in loaded options', () => {
+    renderPurchaseOrders('/purchase-orders?supplier=999')
+
+    const supplierSelect = screen.getByLabelText('Supplier')
+    expect(supplierSelect).toHaveValue('999')
+    expect(
+      screen.getByRole('option', { name: 'Supplier #999' }),
+    ).toBeInTheDocument()
   })
 
   it('preserves filters and unrelated URL parameters when changing pages', async () => {

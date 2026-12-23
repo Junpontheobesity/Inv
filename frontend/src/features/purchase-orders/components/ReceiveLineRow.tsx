@@ -64,19 +64,19 @@ export function ReceiveLineRow({
           </span>
         )}
       </td>
-      <td className="block px-0 py-1 tabular-nums text-secondary md:table-cell md:px-4 md:py-3 md:text-right">
+      <td className="block px-0 py-1 font-mono tabular-nums text-secondary md:table-cell md:px-4 md:py-3 md:text-right">
         <span className="mr-2 text-xs uppercase text-muted md:hidden">
           Ordered
         </span>
         {line.quantity_ordered}
       </td>
-      <td className="block px-0 py-1 tabular-nums text-secondary md:table-cell md:px-4 md:py-3 md:text-right">
+      <td className="block px-0 py-1 font-mono tabular-nums text-secondary md:table-cell md:px-4 md:py-3 md:text-right">
         <span className="mr-2 text-xs uppercase text-muted md:hidden">
           Received
         </span>
         {line.quantity_received}
       </td>
-      <td className="block px-0 py-1 font-semibold tabular-nums text-po-partial md:table-cell md:px-4 md:py-3 md:text-right">
+      <td className="block px-0 py-1 font-mono font-semibold tabular-nums text-low-stock-inline md:table-cell md:px-4 md:py-3 md:text-right">
         <span className="mr-2 text-xs uppercase text-muted md:hidden">
           Outstanding
         </span>
