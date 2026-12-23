@@ -191,7 +191,7 @@ export function TopBar({
             ref={menuButtonRef}
             aria-label="Toggle sidebar"
             aria-expanded={sidebarExpanded}
-            className="inline-flex size-10 items-center justify-center rounded-md text-secondary transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex size-10 items-center justify-center rounded-md text-secondary transition-[color,background-color,transform] duration-120 ease-out hover:bg-surface-hover hover:text-foreground active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transform-none motion-reduce:transition-none"
             onClick={onToggleSidebar}
           >
             <PanelLeft aria-hidden="true" className="size-4" />
@@ -288,7 +288,7 @@ export function TopBar({
             <button
               type="button"
               aria-label={bellAriaLabel}
-              className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-secondary transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-secondary transition-[color,background-color,transform] duration-120 ease-out hover:bg-surface-hover hover:text-foreground active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transform-none motion-reduce:transition-none"
             >
               <Bell aria-hidden="true" className="size-4" />
               {!isSummaryLoading && !summary.isError && alertItems.length > 0 && (
@@ -359,7 +359,7 @@ export function TopBar({
             <button
               type="button"
               aria-label="Open account menu"
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-surface px-2 text-secondary transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-surface px-2 text-secondary transition-[color,background-color,transform] duration-120 ease-out hover:bg-surface-hover hover:text-foreground active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transform-none motion-reduce:transition-none"
             >
               <span
                 aria-hidden="true"
@@ -370,7 +370,12 @@ export function TopBar({
               <span className="hidden max-w-32 truncate text-sm font-medium text-foreground sm:inline">
                 {user?.username}
               </span>
-              <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
+              <ChevronDown
+                aria-hidden="true"
+                className={`size-3.5 shrink-0 text-muted transition-transform duration-150 ease-out motion-reduce:transition-none ${
+                  accountMenuOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" sideOffset={8} className="w-56 p-2">

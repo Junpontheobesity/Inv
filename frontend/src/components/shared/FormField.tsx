@@ -63,7 +63,7 @@ function FieldShell({
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-xs font-medium text-destructive">
+        <p id={errorId} role="alert" className="field-error-enter text-xs font-medium text-destructive">
           {error}
         </p>
       )}

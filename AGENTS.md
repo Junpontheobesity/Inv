@@ -51,7 +51,7 @@ For every implementation request:
 1. Read `AGENTS.md`.
 2. Read the skills explicitly mentioned by the user.
 3. Read clearly needed supporting skills from the installed skills (section 3).
-4. Read docs/DESIGN.md and docs/api/README.md for approved business rules, Oracle schema, architecture, and API contracts. If a request conflicts with an approved doc, flag it instead of silently deviating.
+4. Read `docs/DESIGN.md` and `docs/api/README.md` for approved business rules, Oracle schema, architecture, and API contracts. For UI/UX tasks, also read `docs/UI-GUIDELINES.md` for UI quality, motion, and UX principles. If a request conflicts with an approved doc, flag it instead of silently deviating.
 5. Inspect relevant code.
 6. Ask a focused question only if the task has meaningful ambiguity.
 7. Create a detailed prompt file in `prompts/`.
@@ -74,7 +74,7 @@ Whenever a UI component is provided from 21st.dev, shadcn/ui, or another compone
 
 ### Stage 2 — SHARK investigation
 
-- Inspect existing pages, layouts, shared components, design tokens, and `docs/DESIGN.md`.
+- Inspect existing pages, layouts, shared components, design tokens, `docs/DESIGN.md`, and `docs/UI-GUIDELINES.md`.
 - Identify existing functionality that may overlap.
 - Understand the actual UI problem before recommending where the component should go.
 
@@ -85,7 +85,7 @@ Think like a UI/UX designer and senior frontend engineer. Present:
 - The best page and section for the component and why it belongs there.
 - The problem it solves and how it improves the current interface.
 - Whether it duplicates existing functionality.
-- Required adaptations for SHARK's design tokens, typography, spacing, and visual language.
+- Required adaptations for SHARK's design tokens, typography, spacing, and visual language (per `docs/DESIGN.md` and `docs/UI-GUIDELINES.md`).
 - Alternative placements when appropriate.
 - Dependencies, performance, accessibility, and maintenance risks.
 
@@ -161,7 +161,7 @@ Each prompt must include:
 - checks to run
 - exact manual test steps expected after implementation
 
-For UI tasks, also include visual interpretation, layout, typography, spacing, colors, responsiveness, and pixel-perfect expectations.
+For UI tasks, also include visual interpretation, layout, typography, spacing, colors, responsiveness, pixel-perfect expectations, and the applicable principles from `docs/UI-GUIDELINES.md`.
 
 ---
 

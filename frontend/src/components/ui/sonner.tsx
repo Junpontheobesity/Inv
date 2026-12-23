@@ -9,7 +9,7 @@ export function Toaster(props: ToasterProps) {
       toastOptions={{
         classNames: {
           toast: 'border border-border bg-surface text-foreground text-sm shadow-sm',
-          success: 'border-in-stock-border',
+          success: 'success-pulse border-in-stock-border',
           error: 'border-out-of-stock-border',
         },
       }}

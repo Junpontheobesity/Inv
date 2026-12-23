@@ -90,7 +90,7 @@ function KpiCell({
         ) : (
           <p
             className={cn(
-              'mt-1.5 font-mono text-[1.75rem] font-semibold leading-none tracking-tight tabular-nums',
+              'content-fade mt-1.5 font-mono text-[1.75rem] font-semibold leading-none tracking-tight tabular-nums',
               isError ? 'text-muted text-xl' : styles.value,
             )}
           >
@@ -100,7 +100,7 @@ function KpiCell({
       </div>
 
       {!isLoading && !isError && (subValue || footer) && (
-        <div className="mt-2 space-y-1.5">
+        <div className="content-fade mt-2 space-y-1.5">
           {subValue && (
             <p className="text-sm tabular-nums text-secondary">
               {subValue}
@@ -207,7 +207,7 @@ export function DashboardKpiRow({
                   className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-subtle"
                 >
                   <div
-                    className="h-full rounded-full bg-out-of-stock-inline"
+                    className="h-full rounded-full bg-out-of-stock-inline transition-[width] duration-300 ease-out motion-reduce:transition-none"
                     style={{
                       width: `${Math.min(
                         (overdueCount / data.open_purchase_orders.count) * 100,

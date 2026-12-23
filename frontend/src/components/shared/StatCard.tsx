@@ -111,12 +111,12 @@ export function StatCard({
                 />
               </div>
             ) : (
-              <p className="mt-1.5 text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground">
+              <p className="content-fade mt-1.5 text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground">
                 {isError ? 'Unavailable' : value ?? '—'}
               </p>
             )}
             {subValue && !isLoading && !isError && (
-              <p className="mt-1.5 text-xs tabular-nums text-muted">
+              <p className="content-fade mt-1.5 text-xs tabular-nums text-muted">
                 {subValue}
               </p>
             )}

@@ -97,14 +97,17 @@
   font-family: var(--font-sans);
   color: var(--color-foreground);
   background: var(--color-background);
-  --duration-layout: 180ms;
-  --duration-page: 140ms;
-  --duration-popover: 140ms;
-  --duration-tooltip: 120ms;
-  --duration-dialog: 160ms;
-  --ease-layout: ease-in-out;
-  --ease-enter: ease-out;
-  --ease-exit: ease-in;
+  --duration-layout: 200ms;
+  --duration-page: 200ms;
+  --duration-popover: 180ms;
+  --duration-popover-exit: 145ms;
+  --duration-tooltip: 150ms;
+  --duration-dialog: 220ms;
+  --duration-dialog-exit: 175ms;
+  --duration-press: 120ms;
+  --ease-layout: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -161,10 +164,56 @@ a {
 @keyframes route-enter {
   0% {
     opacity: 0;
+    transform: translateY(4px);
   }
 
   100% {
     opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes content-fade {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes tooltip-enter {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, -50%);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@keyframes field-error-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes success-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-in-stock-inline) 35%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-in-stock-inline) 0%, transparent);
   }
 }
 
@@ -191,31 +240,43 @@ a {
 @keyframes dialog-enter {
   0% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(6px) scale(0.95);
   }
 
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes dialog-exit {
   0% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 
   100% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px) scale(0.96);
   }
 }
 
 @keyframes drawer-enter {
   0% {
     opacity: 0;
-    transform: translateX(12px);
+    transform: translateX(16px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawer-enter-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px);
   }
 
   100% {
@@ -239,24 +300,24 @@ a {
 @keyframes surface-enter {
   0% {
     opacity: 0;
-    transform: translate(var(--surface-offset-x, 0), var(--surface-offset-y, 0));
+    transform: translate(var(--surface-offset-x, 0), var(--surface-offset-y, 0)) scale(0.95);
   }
 
   100% {
     opacity: 1;
-    transform: translate(0, 0);
+    transform: translate(0, 0) scale(1);
   }
 }
 
 @keyframes surface-exit {
   0% {
     opacity: 1;
-    transform: translate(0, 0);
+    transform: translate(0, 0) scale(1);
   }
 
   100% {
     opacity: 0;
-    transform: translate(var(--surface-offset-x, 0), var(--surface-offset-y, 0));
+    transform: translate(var(--surface-offset-x, 0), var(--surface-offset-y, 0)) scale(0.96);
   }
 }
 
@@ -265,12 +326,36 @@ a {
   animation: route-enter var(--duration-page) var(--ease-enter) both;
 }
 
+.content-fade {
+  animation: content-fade var(--duration-popover) var(--ease-enter) both;
+}
+
+.tooltip-enter {
+  animation: tooltip-enter var(--duration-tooltip) var(--ease-enter) both;
+}
+
+.field-error-enter {
+  animation: field-error-enter var(--duration-tooltip) var(--ease-enter) both;
+}
+
+.success-pulse {
+  animation: success-pulse 500ms var(--ease-enter) 1;
+}
+
+.sidebar-drawer-overlay {
+  animation: overlay-enter var(--duration-dialog) var(--ease-enter) both;
+}
+
+.sidebar-drawer-panel {
+  animation: drawer-enter-left var(--duration-dialog) var(--ease-enter) both;
+}
+
 .dialog-overlay[data-state="open"] {
   animation: overlay-enter var(--duration-dialog) var(--ease-enter) both;
 }
 
 .dialog-overlay[data-state="closed"] {
-  animation: overlay-exit var(--duration-dialog) var(--ease-exit) both;
+  animation: overlay-exit var(--duration-dialog-exit) var(--ease-exit) both;
 }
 
 .dialog-content[data-state="open"] {
@@ -278,7 +363,7 @@ a {
 }
 
 .dialog-content[data-state="closed"] {
-  animation: dialog-exit var(--duration-dialog) var(--ease-exit) both;
+  animation: dialog-exit var(--duration-dialog-exit) var(--ease-exit) both;
 }
 
 .drawer-content[data-state="open"] {
@@ -286,7 +371,15 @@ a {
 }
 
 .drawer-content[data-state="closed"] {
-  animation: drawer-exit var(--duration-dialog) var(--ease-exit) both;
+  animation: drawer-exit var(--duration-dialog-exit) var(--ease-exit) both;
+}
+
+.popover-content {
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+
+.select-content {
+  transform-origin: var(--radix-select-content-transform-origin);
 }
 
 .popover-content[data-state="open"],
@@ -296,31 +389,37 @@ a {
 
 .popover-content[data-state="closed"],
 .select-content[data-state="closed"] {
-  animation: surface-exit var(--duration-popover) var(--ease-exit) both;
+  animation: surface-exit var(--duration-popover-exit) var(--ease-exit) both;
 }
 
 .popover-content[data-side="top"],
 .select-content[data-side="top"] {
-  --surface-offset-y: -4px;
+  --surface-offset-y: 4px;
 }
 
 .popover-content[data-side="bottom"],
 .select-content[data-side="bottom"] {
-  --surface-offset-y: 4px;
+  --surface-offset-y: -4px;
 }
 
 .popover-content[data-side="left"],
 .select-content[data-side="left"] {
-  --surface-offset-x: -4px;
+  --surface-offset-x: 4px;
 }
 
 .popover-content[data-side="right"],
 .select-content[data-side="right"] {
-  --surface-offset-x: 4px;
+  --surface-offset-x: -4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .route-transition,
+  .content-fade,
+  .tooltip-enter,
+  .field-error-enter,
+  .success-pulse,
+  .sidebar-drawer-overlay,
+  .sidebar-drawer-panel,
   .dialog-overlay,
   .dialog-content,
   .drawer-content,

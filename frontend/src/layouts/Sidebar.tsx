@@ -398,7 +398,7 @@ export function Sidebar({
               top: floatingTooltip.top,
               left: floatingTooltip.left,
             }}
-            className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-sidebar-control-border bg-sidebar px-2.5 py-1 text-xs font-medium text-sidebar-foreground shadow-md"
+            className="tooltip-enter pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-sidebar-control-border bg-sidebar px-2.5 py-1 text-xs font-medium text-sidebar-foreground shadow-md"
           >
             {floatingTooltip.label}
           </span>,
@@ -410,7 +410,7 @@ export function Sidebar({
           <div
             aria-label="Close navigation overlay"
             aria-hidden="true"
-            className="absolute inset-0 bg-sidebar/55"
+            className="sidebar-drawer-overlay absolute inset-0 bg-sidebar/55"
             onClick={onCloseDrawer}
           />
           <div
@@ -418,7 +418,7 @@ export function Sidebar({
             role="dialog"
             aria-label="Navigation"
             aria-modal="true"
-            className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 text-sidebar-foreground shadow-xl"
+            className="sidebar-drawer-panel absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 text-sidebar-foreground shadow-xl"
           >
             <div className="mb-5 flex items-center justify-between gap-2 border-b border-sidebar-border pb-3.5">
               <div className="flex min-w-0 items-center gap-2.5">
