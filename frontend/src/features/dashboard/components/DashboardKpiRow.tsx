@@ -60,7 +60,7 @@ function KpiCell({
   const card = (
     <article
       className={cn(
-        'flex h-full min-w-0 flex-col justify-between border-t-[3px] bg-surface px-5 py-4 transition-colors hover:bg-background',
+        'flex h-full min-w-0 flex-col justify-between rounded-lg border border-border border-t-[3px] bg-surface px-3.5 py-3 transition-colors hover:bg-background',
         styles.border,
       )}
     >
@@ -79,7 +79,7 @@ function KpiCell({
             role="status"
             aria-busy="true"
             aria-label={`Loading ${title}`}
-            className="mt-2.5 h-9"
+            className="mt-2 h-8"
           >
             <SkeletonLines
               label={`Loading ${title}`}
@@ -90,7 +90,7 @@ function KpiCell({
         ) : (
           <p
             className={cn(
-              'mt-2 font-mono text-[1.75rem] font-semibold leading-none tracking-tight tabular-nums',
+              'mt-1.5 font-mono text-[1.75rem] font-semibold leading-none tracking-tight tabular-nums',
               isError ? 'text-muted text-xl' : styles.value,
             )}
           >
@@ -100,9 +100,9 @@ function KpiCell({
       </div>
 
       {!isLoading && !isError && (subValue || footer) && (
-        <div className="mt-2.5 space-y-1.5">
+        <div className="mt-2 space-y-1.5">
           {subValue && (
-            <p className="text-[0.8125rem] tabular-nums text-secondary">
+            <p className="text-sm tabular-nums text-secondary">
               {subValue}
             </p>
           )}
@@ -137,9 +137,9 @@ export function DashboardKpiRow({
     <div
       role="group"
       aria-label="Inventory key performance indicators"
-      className="grid min-w-0 grid-cols-1 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x"
+      className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12"
     >
-      <div className="sm:border-b sm:border-r sm:border-border xl:border-b-0 xl:border-r-0">
+      <div className="min-w-0 xl:col-span-3">
         <KpiCell
           title="Out of stock"
           value={data ? String(data.out_of_stock_count) : undefined}
@@ -157,7 +157,7 @@ export function DashboardKpiRow({
         />
       </div>
 
-      <div className="sm:border-b sm:border-border xl:border-b-0">
+      <div className="min-w-0 xl:col-span-3">
         <KpiCell
           title="Low stock"
           value={data ? String(data.low_stock_count) : undefined}
@@ -175,7 +175,7 @@ export function DashboardKpiRow({
         />
       </div>
 
-      <div className="sm:border-r sm:border-border xl:border-r-0">
+      <div className="min-w-0 xl:col-span-3">
         <KpiCell
           title="Open purchase orders"
           value={data ? String(data.open_purchase_orders.count) : undefined}
@@ -227,7 +227,7 @@ export function DashboardKpiRow({
         />
       </div>
 
-      <div>
+      <div className="min-w-0 xl:col-span-3">
         <KpiCell
           title="Inventory value"
           value={data ? formatWholeDollar(data.stock_value.cost) : undefined}

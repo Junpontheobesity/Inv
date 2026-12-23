@@ -384,6 +384,7 @@ describe('DashboardPage', () => {
       name: 'Inventory key performance indicators',
     })
     const chartLayout = screen.getByTestId('dashboard-chart-layout')
+    const middleLayout = screen.getByTestId('dashboard-middle-layout')
     const bottomLayout = screen.getByTestId('dashboard-bottom-layout')
     const movementSection = screen
       .getByRole('heading', { name: 'Stock movement' })
@@ -401,18 +402,21 @@ describe('DashboardPage', () => {
       .getByRole('heading', { name: 'Recent inventory activity' })
       .closest('section')
     expect(kpiGroup.nextElementSibling).toBe(chartLayout)
-    expect(chartLayout).toHaveClass('grid-cols-1', 'xl:grid-cols-12')
+    expect(chartLayout).toHaveClass('grid-cols-1', 'md:grid-cols-2', 'xl:grid-cols-12')
     expect(chartLayout.children[0]).toBe(movementSection)
     expect(chartLayout.children[1]).toBe(categorySection)
     expect(movementSection).toHaveClass('xl:col-span-8')
     expect(categorySection).toHaveClass('xl:col-span-4')
-    expect(chartLayout?.nextElementSibling).toBe(reorderSection)
-    expect(reorderSection?.nextElementSibling).toBe(bottomLayout)
+    expect(chartLayout?.nextElementSibling).toBe(middleLayout)
+    expect(middleLayout).toHaveClass('grid-cols-1', 'md:grid-cols-2', 'xl:grid-cols-12')
+    expect(middleLayout.children[0]).toBe(reorderSection)
+    expect(middleLayout.children[1]).toBe(recentActivitySection)
+    expect(reorderSection).toHaveClass('xl:col-span-8')
+    expect(recentActivitySection).toHaveClass('xl:col-span-4')
+    expect(middleLayout?.nextElementSibling).toBe(bottomLayout)
     expect(bottomLayout).toHaveClass('grid-cols-1', 'xl:grid-cols-12')
     expect(bottomLayout.children[0]).toBe(openPurchaseOrdersSection)
-    expect(bottomLayout.children[1]).toBe(recentActivitySection)
-    expect(openPurchaseOrdersSection).toHaveClass('xl:col-span-7')
-    expect(recentActivitySection).toHaveClass('xl:col-span-5')
+    expect(openPurchaseOrdersSection).toHaveClass('xl:col-span-12')
 
     const purchaseOrderTable = screen.getByRole('table', {
       name: 'Open purchase orders',
@@ -492,9 +496,10 @@ describe('DashboardPage', () => {
       recentActivity: queryResult([]),
     })
 
+    const viewAllLinks = screen.getAllByRole('link', { name: 'View all' })
     expect(
-      screen.getByRole('link', { name: 'View all' }),
-    ).toHaveAttribute('href', '/stock/history')
+      viewAllLinks.some((link) => link.getAttribute('href') === '/stock/history'),
+    ).toBe(true)
     expect(
       screen.getByText('No inventory activity has been recorded.'),
     ).toBeInTheDocument()
@@ -701,7 +706,7 @@ describe('DashboardPage', () => {
     })
     expect(
       within(needsReorderTable).getAllByRole('row').slice(1),
-    ).toHaveLength(7)
+    ).toHaveLength(5)
 
     const purchaseOrderTable = within(openPurchaseOrdersSection).getByRole(
       'table',
@@ -709,7 +714,7 @@ describe('DashboardPage', () => {
     )
     expect(
       within(purchaseOrderTable).getAllByRole('row').slice(1),
-    ).toHaveLength(7)
+    ).toHaveLength(5)
   })
 
   it('keeps dashboard content and action access visible while summary data loads', async () => {
@@ -737,8 +742,8 @@ describe('DashboardPage', () => {
       .getByRole('heading', { name: 'Stock movement' })
       .closest('section')
     expect(movementSection).toHaveClass(
-      'min-h-[21rem]',
-      'xl:min-h-[23.5rem]',
+      'min-h-[19rem]',
+      'xl:min-h-[21rem]',
     )
   })
 

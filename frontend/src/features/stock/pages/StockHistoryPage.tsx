@@ -255,7 +255,7 @@ export function StockHistoryPage() {
         description="Read-only audit trail of every stock receipt, issue, and adjustment"
         actions={
           <>
-            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle px-2 py-1 text-[0.6875rem] font-medium text-muted">
+            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle px-2 py-1 text-xs font-medium text-muted">
               <Lock aria-hidden="true" className="size-3" />
               Immutable ledger
             </span>

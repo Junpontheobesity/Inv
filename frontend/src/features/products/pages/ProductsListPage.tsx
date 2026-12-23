@@ -232,7 +232,7 @@ export function ProductsListPage() {
       cell: (product) => (
         <div className="flex flex-col items-end leading-tight">
           <div className="inline-flex items-baseline gap-1.5">
-            <span className="text-[0.6875rem] uppercase tracking-[0.04em] text-muted">
+            <span className="text-xs uppercase tracking-[0.04em] text-muted">
               Sell
             </span>
             <span className="font-mono text-sm font-medium tabular-nums text-foreground">
@@ -240,7 +240,7 @@ export function ProductsListPage() {
             </span>
           </div>
           <div className="mt-0.5 inline-flex items-baseline gap-1.5">
-            <span className="text-[0.6875rem] uppercase tracking-[0.04em] text-muted">
+            <span className="text-xs uppercase tracking-[0.04em] text-muted">
               Cost
             </span>
             <span className="font-mono text-xs tabular-nums text-secondary">

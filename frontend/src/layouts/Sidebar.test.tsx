@@ -99,7 +99,7 @@ describe('Sidebar', () => {
 
     const categories = screen.getByRole('link', { name: 'Categories' })
     expect(categories).toHaveAttribute('href', '/categories')
-    expect(categories).toHaveClass('h-8', 'focus-visible:outline-sidebar-ring')
+    expect(categories).toHaveClass('h-10', 'focus-visible:outline-sidebar-ring')
 
     fireEvent.mouseEnter(categories)
     const tooltip = screen.getByRole('tooltip')

@@ -125,7 +125,7 @@ export function StockDocumentDetailPage() {
       <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <dl className="grid grid-cols-2 divide-y divide-border bg-background sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           <div className="px-4 py-3">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Type
             </dt>
             <dd className="mt-1 font-mono text-sm font-semibold text-foreground">
@@ -133,7 +133,7 @@ export function StockDocumentDetailPage() {
             </dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               PO
             </dt>
             <dd className="mt-1 font-mono text-sm font-medium text-foreground">
@@ -150,7 +150,7 @@ export function StockDocumentDetailPage() {
             </dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Created by
             </dt>
             <dd className="mt-1 text-sm font-medium text-foreground">
@@ -158,7 +158,7 @@ export function StockDocumentDetailPage() {
             </dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Created
             </dt>
             <dd className="mt-1 font-mono text-xs font-medium tabular-nums text-secondary">
@@ -169,7 +169,7 @@ export function StockDocumentDetailPage() {
 
         <dl className="grid gap-4 border-t border-border p-4 sm:grid-cols-2">
           <div>
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Reason
             </dt>
             <dd className="mt-1 break-words text-sm text-foreground">
@@ -177,7 +177,7 @@ export function StockDocumentDetailPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Note
             </dt>
             <dd className="mt-1 break-words whitespace-pre-wrap text-sm text-secondary">

@@ -120,7 +120,7 @@ export function AppLayout() {
 
         <main
           id="main-content"
-          className="mx-auto min-w-0 max-w-[1380px] p-4 sm:p-6"
+          className="mx-auto min-w-0 max-w-[1440px] p-3 sm:p-4"
         >
           <RouteTransition>
             <Outlet />

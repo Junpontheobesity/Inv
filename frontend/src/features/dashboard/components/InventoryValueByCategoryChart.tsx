@@ -25,9 +25,9 @@ export function InventoryValueByCategoryChart({
     <div
       role="img"
       aria-label="Inventory value by category"
-      className="min-w-0 space-y-4"
+      className="min-w-0 space-y-3"
     >
-      <div className="flex items-baseline justify-between gap-3 border-b border-border pb-3">
+      <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2.5">
         <div>
           <p className="text-xs font-medium text-muted">Total at unit cost</p>
           <p className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-foreground">
@@ -39,14 +39,14 @@ export function InventoryValueByCategoryChart({
 
       <ul
         aria-label="Inventory value by category list"
-        className="space-y-3.5"
+        className="space-y-3"
       >
         {categoryShares.map((category) => {
           const barColor =
             categoryColors.get(category.category_name) ?? 'var(--color-primary)'
           return (
             <li key={category.category_id} className="min-w-0 space-y-1.5">
-              <div className="flex min-w-0 items-baseline justify-between gap-3 text-[0.8125rem]">
+              <div className="flex min-w-0 items-baseline justify-between gap-3 text-sm">
                 <span
                   className="truncate font-semibold text-foreground"
                   title={category.category_name}

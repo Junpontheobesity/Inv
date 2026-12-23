@@ -88,7 +88,7 @@ export function StockMovementChart({ movement }: StockMovementChartProps) {
         config={stockMovementChartConfig}
         role="img"
         aria-label={`Stock movement trend for the last ${movement.period_days} days, showing units received and issued`}
-        className="h-64 min-h-64 min-w-0 md:h-72 md:min-h-72 xl:h-80 xl:min-h-80"
+        className="h-56 min-h-56 min-w-0 md:h-64 md:min-h-64 xl:h-[17rem] xl:min-h-[17rem]"
       >
         <LineChart
           accessibilityLayer

@@ -52,12 +52,12 @@ export function DashboardPage() {
       getInventoryValueTotal(valueByCategory.data) <= 0)
 
   return (
-    <section className="min-w-0 space-y-5">
+    <section className="min-w-0 space-y-3">
       <PageHeader
         title="Dashboard"
         description="Inventory health and warehouse activity at a glance."
         actions={
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <DashboardPeriodSwitcher period={period} onChange={setPeriod} />
             <DashboardQuickActions role={role} />
           </div>
@@ -80,7 +80,7 @@ export function DashboardPage() {
 
       <div
         data-testid="dashboard-chart-layout"
-        className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12"
+        className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12"
       >
         <DashboardWidget
           title="Stock movement"
@@ -96,7 +96,7 @@ export function DashboardPage() {
           emptyMessage={`No stock movement in the last ${period} days.`}
           onRetry={() => void movement.refetch()}
           errorMessage="Stock movement could not be loaded."
-          className="min-h-[21rem] min-w-0 xl:col-span-8 xl:min-h-[23.5rem]"
+          className="min-h-[19rem] min-w-0 xl:col-span-8 xl:min-h-[21rem]"
         >
           {movement.data && <StockMovementChart movement={movement.data} />}
         </DashboardWidget>
@@ -118,74 +118,51 @@ export function DashboardPage() {
         </DashboardWidget>
       </div>
 
-      <DashboardWidget
-        title="Needs reorder"
-        description="Out-of-stock items first, with inline coverage relative to reorder level"
-        noPadding
-        isLoading={lowStock.isLoading}
-        isError={lowStock.isError}
-        onRetry={() => void lowStock.refetch()}
-        errorMessage="Products needing reorder could not be loaded."
-        isEmpty={lowStock.data?.length === 0}
-        emptyMessage="Nothing needs reordering"
-        emptyIcon={
-          <CheckCircle2 className="size-6 text-in-stock" aria-hidden="true" />
-        }
-        action={
-          <Link
-            to="/products"
-            className="text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            View all products
-          </Link>
-        }
-        footer={
-          <div className="flex flex-wrap gap-4 text-xs font-semibold">
-            <Link
-              to="/products?out_of_stock=true"
-              className="text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              View all out of stock
-            </Link>
-            <Link
-              to="/products?low_stock=true"
-              className="text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              View all low stock
-            </Link>
-          </div>
-        }
-      >
-        {lowStock.data && (
-          <NeedsReorderTable rows={lowStock.data} role={role} />
-        )}
-      </DashboardWidget>
-
       <div
-        data-testid="dashboard-bottom-layout"
-        className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12"
+        data-testid="dashboard-middle-layout"
+        className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12"
       >
         <DashboardWidget
-          title="Open purchase orders"
+          title="Needs reorder"
+          description="Out-of-stock items first, relative to reorder level"
           noPadding
-          isLoading={openPurchaseOrders.isLoading}
-          isError={openPurchaseOrders.isError}
-          onRetry={() => void openPurchaseOrders.refetch()}
-          errorMessage="Open purchase orders could not be loaded."
-          isEmpty={openPurchaseOrders.data?.length === 0}
-          emptyMessage="There are no open purchase orders."
+          isLoading={lowStock.isLoading}
+          isError={lowStock.isError}
+          onRetry={() => void lowStock.refetch()}
+          errorMessage="Products needing reorder could not be loaded."
+          isEmpty={lowStock.data?.length === 0}
+          emptyMessage="Nothing needs reordering"
+          emptyIcon={
+            <CheckCircle2 className="size-6 text-in-stock" aria-hidden="true" />
+          }
           action={
             <Link
-              to="/purchase-orders"
-              className="text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              to="/products"
+              className="inline-flex h-10 items-center text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              All POs
+              View all products
             </Link>
           }
-          className="min-w-0 xl:col-span-7"
+          footer={
+            <div className="flex flex-wrap gap-4 text-xs font-semibold">
+              <Link
+                to="/products?out_of_stock=true"
+                className="text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                View all out of stock
+              </Link>
+              <Link
+                to="/products?low_stock=true"
+                className="text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                View all low stock
+              </Link>
+            </div>
+          }
+          className="min-w-0 xl:col-span-8"
         >
-          {openPurchaseOrders.data && (
-            <OpenPurchaseOrdersTable rows={openPurchaseOrders.data} />
+          {lowStock.data && (
+            <NeedsReorderTable rows={lowStock.data} role={role} />
           )}
         </DashboardWidget>
 
@@ -201,15 +178,44 @@ export function DashboardPage() {
           action={
             <Link
               to="/stock/history"
-              className="text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-10 items-center text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               View all
             </Link>
           }
-          className="min-w-0 xl:col-span-5"
+          className="min-w-0 xl:col-span-4"
         >
           {recentActivity.data && (
             <RecentActivityTimeline rows={recentActivity.data} />
+          )}
+        </DashboardWidget>
+      </div>
+
+      <div
+        data-testid="dashboard-bottom-layout"
+        className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-12"
+      >
+        <DashboardWidget
+          title="Open purchase orders"
+          noPadding
+          isLoading={openPurchaseOrders.isLoading}
+          isError={openPurchaseOrders.isError}
+          onRetry={() => void openPurchaseOrders.refetch()}
+          errorMessage="Open purchase orders could not be loaded."
+          isEmpty={openPurchaseOrders.data?.length === 0}
+          emptyMessage="There are no open purchase orders."
+          action={
+            <Link
+              to="/purchase-orders"
+              className="inline-flex h-10 items-center text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              View all
+            </Link>
+          }
+          className="min-w-0 xl:col-span-12"
+        >
+          {openPurchaseOrders.data && (
+            <OpenPurchaseOrdersTable rows={openPurchaseOrders.data} />
           )}
         </DashboardWidget>
       </div>

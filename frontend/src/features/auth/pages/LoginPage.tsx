@@ -79,7 +79,7 @@ export function LoginPage() {
         <div className="flex flex-1 items-center justify-center py-4 lg:py-0">
           <section
             aria-labelledby="login-heading"
-            className="w-full max-w-md rounded-2xl border border-border border-t-2 border-t-accent bg-surface p-6 text-foreground shadow-[0_18px_40px_-24px_rgba(15,23,42,0.18),0_4px_12px_-4px_rgba(15,23,42,0.06)] sm:p-8"
+            className="w-full max-w-md rounded-2xl border border-border border-t-2 border-t-accent bg-surface p-5 text-foreground shadow-[0_18px_40px_-24px_rgba(15,23,42,0.18),0_4px_12px_-4px_rgba(15,23,42,0.06)] sm:p-7"
           >
             <div className="flex items-center justify-between gap-3">
               <div
@@ -96,12 +96,12 @@ export function LoginPage() {
                   <p className="text-sm font-bold leading-none tracking-[0.14em] text-foreground">
                     SHARK
                   </p>
-                  <p className="mt-1 font-mono text-[0.625rem] font-semibold leading-none tracking-[0.12em] text-muted">
+                  <p className="mt-1 font-mono text-xs font-semibold leading-none tracking-[0.08em] text-muted">
                     WAREHOUSE CONSOLE
                   </p>
                 </div>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-2.5 py-1 text-[0.6875rem] font-medium text-secondary">
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-secondary">
                 <span
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-in-stock-inline"
@@ -269,7 +269,7 @@ export function LoginPage() {
         </div>
 
         <footer className="pt-4 text-center">
-          <p className="text-[0.6875rem] text-muted">
+          <p className="text-xs text-muted">
             SHARK Inventory Management • Authorized Personnel Only
           </p>
         </footer>

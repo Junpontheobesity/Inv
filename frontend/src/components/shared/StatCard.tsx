@@ -66,7 +66,7 @@ export function StatCard({
   const content = (
     <article
       className={cn(
-        'min-w-0 rounded-lg border border-border bg-surface p-3.5 transition-colors hover:border-border-strong',
+        'min-w-0 rounded-lg border border-border bg-surface p-3 transition-colors hover:border-border-strong',
         styles.card,
       )}
     >

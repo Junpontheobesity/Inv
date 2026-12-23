@@ -43,7 +43,7 @@ export function PurchaseOrderHeaderFields({
 
   return (
     <>
-      <label className="grid max-w-md gap-1.5 text-[0.8125rem] font-semibold text-foreground">
+      <label className="grid max-w-md gap-1.5 text-sm font-semibold text-foreground">
         Supplier
         <select
           id="supplier"
@@ -93,7 +93,7 @@ export function PurchaseOrderHeaderFields({
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-[0.8125rem] font-semibold text-foreground">
+        <label className="grid gap-1.5 text-sm font-semibold text-foreground">
           Order date
           <input
             type="date"
@@ -102,7 +102,7 @@ export function PurchaseOrderHeaderFields({
             className="h-9 rounded-md border border-border-strong bg-surface px-3 font-mono text-sm font-normal tabular-nums text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
           />
         </label>
-        <label className="grid gap-1.5 text-[0.8125rem] font-semibold text-foreground">
+        <label className="grid gap-1.5 text-sm font-semibold text-foreground">
           Expected date
           <input
             id="expected-date"
@@ -121,7 +121,7 @@ export function PurchaseOrderHeaderFields({
         </p>
       )}
 
-      <label className="grid gap-1.5 text-[0.8125rem] font-semibold text-foreground">
+      <label className="grid gap-1.5 text-sm font-semibold text-foreground">
         Notes
         <textarea
           {...register('notes')}

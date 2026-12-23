@@ -293,7 +293,7 @@ export function ProductFormPage() {
                   disabled={isPending}
                 />
               </div>
-              <div className="max-w-[240px]">
+              <div className="max-w-[15rem]">
                 <NumberField
                   control={form.control}
                   name="reorder_level"
@@ -488,7 +488,7 @@ export function ProductFormPage() {
               )}
             </div>
             <div className="p-4">
-              <dl className="divide-y divide-border text-[0.8125rem]">
+              <dl className="divide-y divide-border text-sm">
                 <div className="flex items-center justify-between gap-3 py-2 first:pt-0">
                   <dt className="text-muted">SKU</dt>
                   <dd className="font-mono font-semibold text-foreground">

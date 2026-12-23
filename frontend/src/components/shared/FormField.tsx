@@ -47,7 +47,7 @@ function FieldShell({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-[0.8125rem] font-semibold text-foreground">
+      <Label htmlFor={id} className="text-sm font-semibold text-foreground">
         {label}
         {required && (
           <>

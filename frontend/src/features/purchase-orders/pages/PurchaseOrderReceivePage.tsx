@@ -75,7 +75,7 @@ export function PurchaseOrderReceivePage() {
 
       <dl className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Purchase order
           </dt>
           <dd className="mt-1 font-mono text-sm font-semibold text-foreground">
@@ -83,7 +83,7 @@ export function PurchaseOrderReceivePage() {
           </dd>
         </div>
         <div className="px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Supplier
           </dt>
           <dd className="mt-1 text-sm font-medium text-foreground">
@@ -91,7 +91,7 @@ export function PurchaseOrderReceivePage() {
           </dd>
         </div>
         <div className="px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Outstanding units
           </dt>
           <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-low-stock-inline">
@@ -99,7 +99,7 @@ export function PurchaseOrderReceivePage() {
           </dd>
         </div>
         <div className="px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Order total
           </dt>
           <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-foreground">

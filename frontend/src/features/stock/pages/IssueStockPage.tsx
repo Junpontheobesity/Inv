@@ -185,7 +185,7 @@ export function IssueStockPage() {
               <div className="max-w-md space-y-1.5">
                 <label
                   htmlFor="issue-reason"
-                  className="text-[0.8125rem] font-semibold text-foreground"
+                  className="text-sm font-semibold text-foreground"
                 >
                   Reason <span className="text-destructive">*</span>
                 </label>
@@ -330,7 +330,7 @@ export function IssueStockPage() {
               <Badge variant="default">Outbound</Badge>
             </div>
             <div className="p-4">
-              <dl className="divide-y divide-border text-[0.8125rem]">
+              <dl className="divide-y divide-border text-sm">
                 <div className="flex items-center justify-between gap-3 py-2 first:pt-0">
                   <dt className="text-muted">Reason</dt>
                   <dd className="font-semibold text-foreground">

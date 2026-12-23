@@ -86,10 +86,14 @@
   --radius-sm: 0.3125rem;
   --radius-md: 0.4375rem;
   --radius-lg: 0.5rem;
+
+  /* Keep smallest text >= 11px at 80% root (12.8px * 0.859375 = 11px) */
+  --text-xs: 0.859375rem;
+  --text-xs--line-height: 1.35;
 }
 
 :root {
-  font-size: 100%; /* 16px standard browser root */
+  font-size: 80%; /* 12.8px root to match 80% zoom at 100% browser zoom */
   font-family: var(--font-sans);
   color: var(--color-foreground);
   background: var(--color-background);

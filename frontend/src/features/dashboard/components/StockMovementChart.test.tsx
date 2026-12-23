@@ -161,12 +161,12 @@ describe('StockMovementChart', () => {
         name: /stock movement trend for the last 30 days/i,
       }),
     ).toHaveClass(
-      'h-64',
-      'min-h-64',
-      'md:h-72',
-      'md:min-h-72',
-      'xl:h-80',
-      'xl:min-h-80',
+      'h-56',
+      'min-h-56',
+      'md:h-64',
+      'md:min-h-64',
+      'xl:h-[17rem]',
+      'xl:min-h-[17rem]',
     )
   })
 })

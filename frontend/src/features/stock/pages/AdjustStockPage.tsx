@@ -209,7 +209,7 @@ export function AdjustStockPage() {
               <div className="max-w-2xl space-y-1.5">
                 <label
                   htmlFor="adjustment-note"
-                  className="text-[0.8125rem] font-semibold text-foreground"
+                  className="text-sm font-semibold text-foreground"
                 >
                   Note <span className="text-destructive">*</span>
                 </label>
@@ -356,12 +356,12 @@ export function AdjustStockPage() {
               <h2 className="text-[0.9375rem] font-semibold text-foreground">
                 Adjustment summary
               </h2>
-              <span className="rounded border border-po-ordered-border bg-accent-subtle px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-po-ordered">
+              <span className="rounded border border-po-ordered-border bg-accent-subtle px-2 py-0.5 font-mono text-xs font-semibold text-po-ordered">
                 ADMIN
               </span>
             </div>
             <div className="p-4">
-              <dl className="divide-y divide-border text-[0.8125rem]">
+              <dl className="divide-y divide-border text-sm">
                 <div className="flex items-center justify-between gap-3 py-2 first:pt-0">
                   <dt className="text-muted">Selected lines</dt>
                   <dd className="font-mono font-semibold tabular-nums text-foreground">

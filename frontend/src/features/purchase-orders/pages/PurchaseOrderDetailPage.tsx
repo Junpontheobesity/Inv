@@ -120,7 +120,7 @@ export function PurchaseOrderDetailPage() {
       <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <dl className="grid grid-cols-2 divide-y divide-border bg-background sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           <div className="px-4 py-3">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Total cost
             </dt>
             <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
@@ -128,7 +128,7 @@ export function PurchaseOrderDetailPage() {
             </dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Outstanding units
             </dt>
             <dd
@@ -142,7 +142,7 @@ export function PurchaseOrderDetailPage() {
             </dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Order date
             </dt>
             <dd className="mt-1 font-mono text-sm font-medium tabular-nums text-foreground">
@@ -150,7 +150,7 @@ export function PurchaseOrderDetailPage() {
             </dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Expected date
             </dt>
             <dd className="mt-1 font-mono text-sm font-medium tabular-nums text-foreground">
@@ -161,7 +161,7 @@ export function PurchaseOrderDetailPage() {
 
         <dl className="grid gap-4 border-t border-border p-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Supplier
             </dt>
             <dd className="mt-1 text-sm font-medium text-foreground">
@@ -169,7 +169,7 @@ export function PurchaseOrderDetailPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Created by
             </dt>
             <dd className="mt-1 font-mono text-sm tabular-nums text-secondary">
@@ -178,7 +178,7 @@ export function PurchaseOrderDetailPage() {
           </div>
           {po.notes && (
             <div className="sm:col-span-2 lg:col-span-3">
-              <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
                 Notes
               </dt>
               <dd className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-secondary">

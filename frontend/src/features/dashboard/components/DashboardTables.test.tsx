@@ -1,5 +1,4 @@
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
@@ -146,8 +145,7 @@ describe('NeedsReorderTable', () => {
       .toHaveAttribute('href', '/products/2')
   })
 
-  it('caps the dashboard view at 8 rows and expands in place', async () => {
-    const user = userEvent.setup()
+  it('caps the dashboard view at 5 rows', () => {
     const nineRows = Array.from({ length: 9 }, (_, index) => ({
       ...rows[0],
       product_id: index + 10,
@@ -159,35 +157,14 @@ describe('NeedsReorderTable', () => {
 
     renderTable('admin', nineRows)
 
-    let tableRows = within(
+    const tableRows = within(
       screen.getByRole('table', { name: 'Needs reorder' }),
     )
       .getAllByRole('row')
       .slice(1)
-    expect(tableRows).toHaveLength(8)
+    expect(tableRows).toHaveLength(5)
     expect(tableRows[0]).toHaveTextContent('Product 0')
-    expect(tableRows[7]).toHaveTextContent('Product 7')
-
-    await user.click(screen.getByRole('button', { name: 'Show all 9' }))
-
-    tableRows = within(
-      screen.getByRole('table', { name: 'Needs reorder' }),
-    )
-      .getAllByRole('row')
-      .slice(1)
-    expect(tableRows).toHaveLength(9)
-    expect(tableRows[8]).toHaveTextContent('Product 8')
-    expect(
-      screen.queryByRole('button', { name: 'Show all 9' }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('does not show a toggle for 8 or fewer rows', () => {
-    renderTable('admin')
-
-    expect(
-      screen.queryByRole('button', { name: /show all/i }),
-    ).not.toBeInTheDocument()
+    expect(tableRows[4]).toHaveTextContent('Product 4')
   })
 })
 
@@ -240,6 +217,23 @@ describe('OpenPurchaseOrdersTable', () => {
     table = screen.getByRole('table', { name: 'Open purchase orders' })
     expect(within(table).getByRole('link', { name: 'Receive' }))
       .toHaveAttribute('href', '/purchase-orders/8/receive')
+  })
+
+  it('caps open purchase orders at 5 rows', () => {
+    const sevenRows = Array.from({ length: 7 }, (_, index) => ({
+      ...orderedRow,
+      id: index + 1,
+      po_number: `PO-${String(index + 1).padStart(6, '0')}`,
+      is_overdue: false,
+    }))
+    renderOpenPurchaseOrders(sevenRows)
+
+    const tableRows = within(
+      screen.getByRole('table', { name: 'Open purchase orders' }),
+    )
+      .getAllByRole('row')
+      .slice(1)
+    expect(tableRows).toHaveLength(5)
   })
 
   it('uses view for a non-receivable status', () => {

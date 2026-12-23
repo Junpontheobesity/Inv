@@ -185,7 +185,7 @@ export function UserDialog({
             onSubmit={updateForm.handleSubmit(submitUpdate)}
           >
             <div className="space-y-1.5">
-              <p className="text-[0.8125rem] font-semibold text-foreground">Username</p>
+              <p className="text-sm font-semibold text-foreground">Username</p>
               <p className="rounded-md border border-border bg-surface-subtle px-3 py-2 font-mono text-xs text-secondary">
                 {user.username}
               </p>

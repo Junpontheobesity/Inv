@@ -95,7 +95,7 @@ export function FilterBar({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:flex-wrap sm:items-end">
+    <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-end">
       {showSearch && (
         <div className="min-w-52 flex-1">
           <Label htmlFor="filter-search" className="text-xs font-semibold text-secondary">{searchLabel}</Label>
@@ -108,7 +108,7 @@ export function FilterBar({
               searchEdited.current = true
               setSearch(event.currentTarget.value)
             }}
-            className="mt-1.5 h-9"
+            className="mt-1 h-10"
           />
         </div>
       )}
@@ -117,7 +117,7 @@ export function FilterBar({
         return (
           <div className="min-w-40" key={filter.key}>
             <Label htmlFor={`filter-${filter.key}`} className="text-xs font-semibold text-secondary">{filter.label}</Label>
-            <div className="mt-1.5 flex items-center gap-1">
+            <div className="mt-1 flex items-center gap-1">
               <Select
                 value={value}
                 onValueChange={(nextValue) =>
@@ -127,7 +127,7 @@ export function FilterBar({
                 <SelectTrigger
                   id={`filter-${filter.key}`}
                   aria-label={filter.label}
-                  className="h-9"
+                  className="h-10"
                 >
                   <SelectValue placeholder={`All ${filter.label}`} />
                 </SelectTrigger>

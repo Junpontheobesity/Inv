@@ -20,13 +20,13 @@ export function DashboardQuickActions({ role }: { role: AuthRole | null }) {
         <>
           <Link
             to="/products/new"
-            className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md border border-border-strong bg-surface px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-md border border-border-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Add product
           </Link>
           <Link
             to="/purchase-orders/new"
-            className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <ClipboardList aria-hidden="true" className="size-4" />
             <span>New purchase order</span>
@@ -38,7 +38,7 @@ export function DashboardQuickActions({ role }: { role: AuthRole | null }) {
           <button
             type="button"
             aria-label="Stock actions"
-            className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border-strong bg-surface px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Stock actions
             <ChevronDown aria-hidden="true" className="size-4 text-muted" />
@@ -48,13 +48,13 @@ export function DashboardQuickActions({ role }: { role: AuthRole | null }) {
           <div className="flex flex-col gap-0.5">
             <Link
               to="/purchase-orders"
-              className="inline-flex h-9 items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-10 items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Receive stock
             </Link>
             <Link
               to="/stock/issue"
-              className="inline-flex h-9 items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-10 items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Issue stock
             </Link>
@@ -62,7 +62,7 @@ export function DashboardQuickActions({ role }: { role: AuthRole | null }) {
               <div className="mt-1 border-t border-border pt-1">
                 <Link
                   to="/stock/adjust"
-                  className="inline-flex h-9 w-full items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="inline-flex h-10 w-full items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   Adjust stock
                 </Link>
@@ -94,7 +94,7 @@ export function DashboardPeriodSwitcher({
           type="button"
           aria-pressed={period === option}
           onClick={() => onChange(option)}
-          className={`h-8 whitespace-nowrap rounded-sm px-2.5 text-[0.8125rem] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+          className={`h-10 whitespace-nowrap rounded-sm px-2.5 text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
             period === option
               ? 'border border-border bg-surface font-semibold text-foreground shadow-xs'
               : 'border border-transparent font-medium text-secondary hover:text-foreground'

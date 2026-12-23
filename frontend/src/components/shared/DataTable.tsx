@@ -179,7 +179,7 @@ export function DataTable<T>({
                       <button
                         type="button"
                         className={cn(
-                          'inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                          'inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                           column.align === 'right' &&
                             'w-full justify-end text-right',
                         )}
@@ -305,7 +305,7 @@ export function DataTable<T>({
           </TableBody>
         </Table>
       </div>
-      <div className="flex flex-col gap-2 border-t border-border bg-surface-subtle px-4 py-2.5 text-[0.8125rem] text-muted sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 border-t border-border bg-surface-subtle px-3 py-2 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
           <p aria-live="polite">{resultSummary}</p>
           <p>

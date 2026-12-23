@@ -299,7 +299,7 @@ export function ReportsPage() {
 
       <dl className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="border-t-[3px] border-t-primary px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Stock-on-hand rows
           </dt>
           <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
@@ -312,7 +312,7 @@ export function ReportsPage() {
             lowStockCount > 0 ? 'border-t-low-stock-inline' : 'border-t-in-stock-inline',
           )}
         >
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Low-stock alerts
           </dt>
           <dd
@@ -325,7 +325,7 @@ export function ReportsPage() {
           </dd>
         </div>
         <div className="border-t-[3px] border-t-border-strong px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Category scope
           </dt>
           <dd className="mt-1 truncate text-sm font-semibold text-foreground">
@@ -383,7 +383,7 @@ export function ReportsPage() {
           >
             <span>Stock on hand</span>
             {stockOnHand.data && (
-              <span className="font-mono text-[0.6875rem] tabular-nums text-muted">
+              <span className="font-mono text-xs tabular-nums text-muted">
                 {stockOnHand.data.count}
               </span>
             )}
@@ -404,7 +404,7 @@ export function ReportsPage() {
             {lowStock.data && (
               <span
                 className={cn(
-                  'font-mono text-[0.6875rem] tabular-nums',
+                  'font-mono text-xs tabular-nums',
                   lowStock.data.count > 0 ? 'text-low-stock-inline' : 'text-muted',
                 )}
               >

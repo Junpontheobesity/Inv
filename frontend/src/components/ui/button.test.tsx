@@ -20,6 +20,6 @@ describe('Button', () => {
 
     const button = screen.getByRole('button', { name: 'Previous' })
     expect(button).toBeDisabled()
-    expect(button).toHaveClass('h-9')
+    expect(button).toHaveClass('h-10')
   })
 })

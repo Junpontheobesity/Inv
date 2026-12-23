@@ -401,7 +401,7 @@ export function PurchaseOrderFormPage() {
               <Badge variant="po-draft">Draft</Badge>
             </div>
             <div className="p-4">
-              <dl className="divide-y divide-border text-[0.8125rem]">
+              <dl className="divide-y divide-border text-sm">
                 <div className="flex items-center justify-between gap-3 py-2 first:pt-0">
                   <dt className="text-muted">Supplier</dt>
                   <dd className="text-right font-semibold text-foreground">

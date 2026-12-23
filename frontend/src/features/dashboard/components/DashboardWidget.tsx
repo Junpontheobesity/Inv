@@ -42,11 +42,11 @@ export function DashboardWidget({
     <section
       aria-labelledby={headingId}
       className={cn(
-        'flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface',
+        'flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface',
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3.5 py-2.5">
         <div className="min-w-0">
           <h2
             id={headingId}
@@ -64,7 +64,7 @@ export function DashboardWidget({
       <div
         className={cn(
           'min-w-0 flex-1',
-          showStateShell || !noPadding ? 'p-4' : '',
+          showStateShell || !noPadding ? 'p-3.5' : '',
         )}
       >
         {isLoading ? (
@@ -83,7 +83,7 @@ export function DashboardWidget({
       </div>
 
       {!showStateShell && footer && (
-        <div className="border-t border-border bg-surface-subtle px-4 py-2.5">
+        <div className="border-t border-border bg-surface-subtle px-3.5 py-2">
           {footer}
         </div>
       )}

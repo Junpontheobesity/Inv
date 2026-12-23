@@ -28,7 +28,7 @@ describe('DataTable', () => {
 
     expect(
       screen.getByRole('button', { name: 'Sort by name' }),
-    ).toHaveClass('min-h-9')
+    ).toHaveClass('min-h-10')
   })
 
   it('renders an accessible loading row while preserving pagination controls', () => {

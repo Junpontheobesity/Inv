@@ -26,7 +26,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
         />
         <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
           <div className="min-w-0">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               SKU
             </dt>
             <dd className="mt-1">
@@ -36,7 +36,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Category
             </dt>
             <dd className="mt-1 break-words text-sm font-medium text-foreground">
@@ -45,7 +45,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
           </div>
           {product.stock_status && (
             <div>
-              <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+              <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
                 Stock status
               </dt>
               <dd className="mt-1">
@@ -54,7 +54,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
             </div>
           )}
           <div>
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Serial tracking
             </dt>
             <dd className="mt-1">
@@ -66,7 +66,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
             </dd>
           </div>
           <div>
-            <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+            <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Status
             </dt>
             <dd className="mt-1">
@@ -78,7 +78,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
 
       <dl className="grid grid-cols-2 divide-y divide-border border-b border-border bg-background sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Quantity on hand
           </dt>
           <dd className={cn('mt-1 font-mono text-xl font-semibold tabular-nums', onHandTone)}>
@@ -86,7 +86,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
           </dd>
         </div>
         <div className="px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Reorder level
           </dt>
           <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-secondary">
@@ -94,7 +94,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
           </dd>
         </div>
         <div className="px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Unit cost
           </dt>
           <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
@@ -102,7 +102,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
           </dd>
         </div>
         <div className="px-4 py-3">
-          <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+          <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
             Selling price
           </dt>
           <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
@@ -112,7 +112,7 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
       </dl>
 
       <dl className="px-4 py-3">
-        <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-muted">
+        <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
           Description
         </dt>
         <dd className="mt-1 break-words text-sm leading-relaxed text-secondary">

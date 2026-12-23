@@ -62,7 +62,7 @@ function DrawerNavigationLinks({
 
         return (
           <div key={group.id}>
-            <p className="mb-1.5 px-3 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-sidebar-muted">
+            <p className="mb-1 px-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-sidebar-muted">
               {group.label}
             </p>
             <div className="space-y-0.5">
@@ -215,7 +215,7 @@ export function Sidebar({
                 <p className="text-sm font-bold leading-none tracking-[0.08em] text-sidebar-foreground">
                   SHARK
                 </p>
-                <p className="mt-1 text-[0.6875rem] leading-none text-sidebar-muted">
+                <p className="mt-1 text-xs leading-none text-sidebar-muted">
                   Warehouse Ops
                 </p>
               </div>
@@ -227,7 +227,7 @@ export function Sidebar({
           <nav
             aria-label="Primary"
             onScroll={clearTooltip}
-            className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-2.5 py-2 [scrollbar-width:thin] [scrollbar-color:var(--color-sidebar-control-border)_transparent]"
+            className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 py-2 [scrollbar-width:thin] [scrollbar-color:var(--color-sidebar-control-border)_transparent]"
           >
             {groups.map((group, groupIndex) => {
               const groupItems = items.filter((item) => item.group === group.id)
@@ -258,7 +258,7 @@ export function Sidebar({
                           showTooltip(item.label, event.currentTarget)
                         }
                         onBlur={clearTooltip}
-                        className={`group relative flex h-8 w-full shrink-0 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
+                        className={`group relative flex h-10 w-full shrink-0 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
                           active
                             ? 'bg-sidebar-active text-sidebar-accent'
                             : 'text-sidebar-secondary hover:bg-sidebar-active hover:text-sidebar-foreground'
@@ -289,7 +289,7 @@ export function Sidebar({
         ) : (
           <nav
             aria-label="Primary"
-            className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="min-h-0 flex-1 overflow-y-auto px-2 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {groups.map((group, groupIndex) => {
               const groupItems = items.filter((item) => item.group === group.id)
@@ -297,9 +297,9 @@ export function Sidebar({
               return (
                 <div
                   key={group.id}
-                  className={groupIndex < groups.length - 1 ? 'mb-3.5' : ''}
+                  className={groupIndex < groups.length - 1 ? 'mb-2.5' : ''}
                 >
-                  <p className="mb-1.5 px-2.5 text-[0.6875rem] font-semibold uppercase leading-4 tracking-[0.08em] text-sidebar-muted">
+                  <p className="mb-1 px-2.5 text-xs font-semibold uppercase leading-4 tracking-[0.06em] text-sidebar-muted">
                     {group.label}
                   </p>
                   <div className="space-y-0.5">
@@ -311,7 +311,7 @@ export function Sidebar({
                           key={item.to}
                           to={item.to}
                           aria-current={active ? 'page' : undefined}
-                          className={`group relative flex h-9 min-w-0 items-center gap-2.5 rounded-md pl-3 pr-2.5 text-sm font-medium outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
+                          className={`group relative flex h-10 min-w-0 items-center gap-2 rounded-md pl-2.5 pr-2 text-sm font-medium outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
                             active
                               ? 'bg-sidebar-active font-semibold text-sidebar-accent'
                               : 'text-sidebar-secondary hover:bg-sidebar-active hover:text-sidebar-foreground'
@@ -346,7 +346,7 @@ export function Sidebar({
         )}
 
         {user && (
-          <div className="shrink-0 border-t border-sidebar-border p-2.5">
+          <div className="shrink-0 border-t border-sidebar-border p-2">
             <Link
               to="/profile"
               aria-label={collapsed ? `${displayName} profile` : undefined}
@@ -374,7 +374,7 @@ export function Sidebar({
               </span>
               {!collapsed && (
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[0.8125rem] font-semibold leading-tight text-sidebar-foreground">
+                  <p className="truncate text-sm font-semibold leading-tight text-sidebar-foreground">
                     {displayName}
                   </p>
                   <p className="mt-0.5 truncate font-mono text-xs leading-tight text-sidebar-muted">
@@ -437,7 +437,7 @@ export function Sidebar({
               <button
                 type="button"
                 aria-label="Close navigation"
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-sidebar-control-border bg-sidebar-active text-sidebar-secondary outline-none transition-colors hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-sidebar-control-border bg-sidebar-active text-sidebar-secondary outline-none transition-colors hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring"
                 onClick={onCloseDrawer}
               >
                 <X aria-hidden="true" className="size-4" />

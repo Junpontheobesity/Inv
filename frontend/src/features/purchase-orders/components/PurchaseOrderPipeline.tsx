@@ -94,7 +94,7 @@ export function PurchaseOrderPipeline({
             <span
               aria-hidden="true"
               className={cn(
-                'flex size-5 shrink-0 items-center justify-center rounded-full text-[0.625rem] font-semibold tabular-nums',
+                'flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums',
                 isCurrent
                   ? `${step.dotClass} text-white`
                   : isComplete
