@@ -115,6 +115,9 @@ describe('ProductDetailPage', () => {
   beforeEach(() => {
     mocks.role = 'admin'
     mocks.product.data.tracks_serial = 0
+    mocks.product.data.unit_cost = '25.00'
+    mocks.product.data.selling_price = '39.99'
+    mocks.stockHistory.data.results[0].unit_cost = '25.00'
     mocks.serials.data.count = 2
     mocks.serialParams.length = 0
   })
@@ -258,5 +261,23 @@ describe('ProductDetailPage', () => {
     expect(screen.getByText('SN-001')).toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'Stock history' }))
     expect(screen.getByText('-2')).toBeInTheDocument()
+  })
+
+  it('formats product and stock history prices using formatCurrency', () => {
+    mocks.product.data.unit_cost = '1250.00'
+    mocks.product.data.selling_price = '1899.50'
+    mocks.stockHistory.data.results[0].unit_cost = '1250.00'
+
+    render(
+      <MemoryRouter initialEntries={['/products/12']}>
+        <Routes>
+          <Route path="/products/:id" element={<ProductDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getAllByText('$1,250.00')).toHaveLength(2)
+    expect(screen.getByText('$1,899.50')).toBeInTheDocument()
+    expect(screen.getByText('Portable speaker')).toBeInTheDocument()
   })
 })

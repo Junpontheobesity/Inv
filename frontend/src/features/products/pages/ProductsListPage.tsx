@@ -4,23 +4,55 @@ import { Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { PageHeader } from '@/components/shared/PageHeader'
-import { Button } from '@/components/ui/button'
 import { FilterBar } from '@/components/shared/FilterBar'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { CatalogImage } from '@/components/shared/CatalogImage'
 import { Badge } from '@/components/ui/badge'
+import { formatCurrency } from '@/lib/formatters'
 import { cn } from '@/lib/utils'
 import { useUpdateProduct } from '@/features/products/hooks'
 import { useAuth } from '@/features/auth/useAuth'
 import { useCategories } from '@/features/categories/hooks'
-import type { ProductDetail } from '../types'
+import type { ProductDetail, ProductStockStatus } from '../types'
 import { useProducts } from '../hooks'
 
 function parseBoolean(value: string | null): boolean | undefined {
   if (value === 'true') return true
   if (value === 'false') return false
   return undefined
+}
+
+function getStockGauge(
+  quantityOnHand: number,
+  reorderLevel: number,
+  stockStatus: ProductStockStatus,
+): { percent: number; barClass: string; textClass: string } {
+  if (stockStatus === 'OUT_OF_STOCK') {
+    return {
+      percent: 0,
+      barClass: 'bg-out-of-stock-inline',
+      textClass: 'text-out-of-stock-inline',
+    }
+  }
+  if (stockStatus === 'LOW_STOCK') {
+    const percent =
+      quantityOnHand <= 0
+        ? 0
+        : reorderLevel > 0
+          ? Math.min(100, Math.max(8, Math.round((quantityOnHand / reorderLevel) * 100)))
+          : 50
+    return {
+      percent,
+      barClass: 'bg-low-stock-inline',
+      textClass: 'text-low-stock-inline',
+    }
+  }
+  return {
+    percent: 100,
+    barClass: 'bg-in-stock-inline',
+    textClass: 'text-in-stock-inline',
+  }
 }
 
 function ProductRowActions({ product }: { product: ProductDetail }) {
@@ -46,7 +78,7 @@ function ProductRowActions({ product }: { product: ProductDetail }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center justify-end gap-1.5">
       <Link
         to={`/products/${product.id}/edit`}
         aria-label={`Edit ${product.name}`}
@@ -83,7 +115,6 @@ function ProductRowActions({ product }: { product: ProductDetail }) {
 
 export function ProductsListPage() {
   const { role } = useAuth()
-  const [selectedProductIds, setSelectedProductIds] = useState<number[]>([])
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.get('search') ?? ''
   const categoryValue = searchParams.get('category')
@@ -113,7 +144,7 @@ export function ProductsListPage() {
   const columns: readonly DataTableColumn<ProductDetail>[] = [
     {
       id: 'name',
-      header: 'Product',
+      header: 'Product / SKU',
       cell: (product) => (
         <div className="flex min-w-60 items-center gap-3">
           <CatalogImage
@@ -124,42 +155,21 @@ export function ProductsListPage() {
           />
           <div className="min-w-0">
             <Link
-              className="block break-words font-medium text-foreground underline-offset-4 hover:underline"
+              className="block break-words font-semibold text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
               to={`/products/${product.id}`}
             >
               {product.name}
             </Link>
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-xs tabular-nums text-muted">
-                SKU {product.sku}
+              <span className="rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums text-secondary">
+                {product.sku}
               </span>
-              <StatusBadge status={product.stock_status} />
               {product.tracks_serial === 1 && (
                 <Badge variant="info">Serial</Badge>
               )}
             </div>
           </div>
         </div>
-      ),
-    },
-    {
-      id: 'quantity_on_hand',
-      header: 'On hand',
-      align: 'right',
-      cell: (product) => (
-        <span className="text-base font-semibold tabular-nums text-foreground">
-          {product.quantity_on_hand}
-        </span>
-      ),
-    },
-    {
-      id: 'reorder_level',
-      header: 'Reorder',
-      align: 'right',
-      cell: (product) => (
-        <span className="tabular-nums text-secondary">
-          {product.reorder_level}
-        </span>
       ),
     },
     {
@@ -170,24 +180,62 @@ export function ProductsListPage() {
       ),
     },
     {
-      id: 'selling_price',
-      header: 'Selling Price',
+      id: 'stock',
+      header: 'Stock / Reorder',
       align: 'right',
-      cell: (product) => (
-        <span className="tabular-nums">${product.selling_price}</span>
-      ),
+      cell: (product) => {
+        const gauge = getStockGauge(
+          product.quantity_on_hand,
+          product.reorder_level,
+          product.stock_status,
+        )
+        return (
+          <div className="flex flex-col items-end gap-1">
+            <div className="inline-flex items-center justify-end gap-2.5">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full border border-border bg-surface-subtle"
+              >
+                <span
+                  className={cn('block h-full rounded-full', gauge.barClass)}
+                  style={{ width: `${gauge.percent}%` }}
+                />
+              </span>
+              <span className="whitespace-nowrap font-mono text-sm tabular-nums">
+                <span className={cn('font-semibold', gauge.textClass)}>
+                  {product.quantity_on_hand}
+                </span>
+                <span className="text-muted"> / {product.reorder_level}</span>
+              </span>
+            </div>
+            <StatusBadge status={product.stock_status} />
+          </div>
+        )
+      },
     },
     {
       id: 'unit_cost',
-      header: 'Unit Cost',
+      header: 'Unit cost',
       align: 'right',
       cell: (product) => (
-        <span className="tabular-nums text-secondary">${product.unit_cost}</span>
+        <span className="font-mono tabular-nums text-secondary">
+          {formatCurrency(product.unit_cost)}
+        </span>
+      ),
+    },
+    {
+      id: 'selling_price',
+      header: 'Selling price',
+      align: 'right',
+      cell: (product) => (
+        <span className="font-mono font-medium tabular-nums text-foreground">
+          {formatCurrency(product.selling_price)}
+        </span>
       ),
     },
     {
       id: 'is_active',
-      header: 'Status',
+      header: 'Catalog',
       cell: (product) => (
         <StatusBadge status={product.is_active ? 'Active' : 'Inactive'} />
       ),
@@ -197,6 +245,7 @@ export function ProductsListPage() {
           {
             id: 'actions',
             header: 'Actions',
+            align: 'right' as const,
             cell: (product: ProductDetail) => (
               <ProductRowActions product={product} />
             ),
@@ -241,7 +290,7 @@ export function ProductsListPage() {
     <section className="space-y-4">
       <PageHeader
         title={pageTitle}
-        description="Catalog items, reorder thresholds, and current stock levels"
+        description="Catalog items, reorder thresholds, and current stock levels."
         actions={
           role === 'admin' ? (
             <Link
@@ -295,32 +344,10 @@ export function ProductsListPage() {
         ]}
       />
 
-      {selectedProductIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-po-ordered-border bg-po-ordered-bg px-3 py-2">
-          <p aria-live="polite" className="text-sm font-medium tabular-nums text-foreground">
-            {selectedProductIds.length} product
-            {selectedProductIds.length === 1 ? '' : 's'} selected
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setSelectedProductIds([])}
-            aria-label="Clear selection"
-          >
-            Clear selection
-          </Button>
-        </div>
-      )}
-
       <DataTable
         columns={columns}
         rows={products.data?.results ?? []}
         getRowId={(product) => product.id}
-        getRowSelectionLabel={(product) => `Select ${product.name}`}
-        selectedRowIds={selectedProductIds}
-        onSelectedRowIdsChange={(ids) =>
-          setSelectedProductIds(ids.filter((id): id is number => typeof id === 'number'))
-        }
         page={page}
         pageSize={pageSize}
         total={products.data?.count ?? 0}

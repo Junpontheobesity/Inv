@@ -9,7 +9,7 @@ import { useProduct } from '../hooks'
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/QueryState'
 import { ProductInfo } from '../components/ProductInfo'
 import { ProductSerialsTab } from '../components/ProductSerialsTab'
-import { formatDateTime, formatDelta } from '@/lib/formatters'
+import { formatCurrency, formatDateTime, formatDelta } from '@/lib/formatters'
 
 function parsePositivePage(value: string | null): number {
   const page = Number(value ?? '1')
@@ -84,7 +84,7 @@ export function ProductDetailPage() {
       header: 'Document',
       cell: (row) => (
         <Link
-          className="font-mono text-xs font-medium text-foreground underline-offset-4 hover:underline"
+          className="font-mono text-xs font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
           to={`/stock/documents/${row.doc}`}
         >
           #{row.doc}
@@ -104,9 +104,9 @@ export function ProductDetailPage() {
         <span
           className={`font-mono font-semibold tabular-nums ${
             row.quantity_change > 0
-              ? 'text-in-stock'
+              ? 'text-in-stock-inline'
               : row.quantity_change < 0
-                ? 'text-out-of-stock'
+                ? 'text-out-of-stock-inline'
                 : 'text-foreground'
           }`}
         >
@@ -118,13 +118,21 @@ export function ProductDetailPage() {
       id: 'balance',
       header: 'Balance after',
       align: 'right',
-      cell: (row) => <span className="tabular-nums">{row.balance_after}</span>,
+      cell: (row) => (
+        <span className="font-mono tabular-nums text-foreground">
+          {row.balance_after}
+        </span>
+      ),
     },
     {
       id: 'cost',
       header: 'Unit cost',
       align: 'right',
-      cell: (row) => <span className="tabular-nums">${row.unit_cost}</span>,
+      cell: (row) => (
+        <span className="font-mono tabular-nums text-secondary">
+          {formatCurrency(row.unit_cost)}
+        </span>
+      ),
     },
     {
       id: 'created',
@@ -188,8 +196,8 @@ export function ProductDetailPage() {
               onClick={() => changeTab('history')}
               className={
                 activeTab === 'history'
-                  ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-                  : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                  ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                  : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
               }
             >
               Stock history
@@ -201,8 +209,8 @@ export function ProductDetailPage() {
               onClick={() => changeTab('serials')}
               className={
                 activeTab === 'serials'
-                  ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-                  : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                  ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                  : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
               }
             >
               Serials
