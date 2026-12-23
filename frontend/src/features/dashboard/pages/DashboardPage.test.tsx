@@ -164,28 +164,25 @@ function renderPage(
 }
 
 describe('DashboardPage', () => {
-  it('puts attention and existing next-step links before operational details', () => {
+  it('puts KPIs before operational details without the legacy attention banner', () => {
     renderPage('admin')
 
     expect(
       screen.queryByRole('heading', { name: 'New to this dashboard? Start here' }),
     ).not.toBeInTheDocument()
+    expect(
+      screen.queryByLabelText('Inventory attention summary'),
+    ).not.toBeInTheDocument()
 
-    const attention = screen.getByLabelText('Inventory attention summary')
     const kpis = screen.getByRole('group', {
       name: 'Inventory key performance indicators',
     })
     const needsReorder = screen.getByRole('region', { name: 'Needs reorder' })
 
     expect(
-      attention.compareDocumentPosition(kpis) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
-    expect(
       kpis.compareDocumentPosition(needsReorder) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    expect(attention.querySelectorAll('a').length).toBeGreaterThan(0)
   })
 
   beforeEach(() => {
@@ -273,20 +270,7 @@ describe('DashboardPage', () => {
     expect(
       within(lowStockCard).queryByRole('progressbar'),
     ).not.toBeInTheDocument()
-
-    expect(
-      screen.getByRole('link', { name: '2 out of stock' }),
-    ).toHaveAttribute('href', '/products?out_of_stock=true')
-    expect(
-      screen.getByRole('link', { name: '4 low stock' }),
-    ).toHaveAttribute('href', '/products?low_stock=true')
-    expect(
-      screen.getByRole('link', {
-        name: 'PO-000008 6 days overdue',
-      }),
-    ).toHaveAttribute('href', '/purchase-orders/8')
     expect(screen.queryByText('Needs attention')).not.toBeInTheDocument()
-
   })
 
   it('groups admin actions and separates the light period selector', async () => {
@@ -531,10 +515,7 @@ describe('DashboardPage', () => {
     })
 
     expect(
-      screen.getByText('All stocked, no overdue POs'),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('link', { name: '2 out of stock' }),
+      screen.queryByLabelText('Inventory attention summary'),
     ).not.toBeInTheDocument()
 
     const kpiGroup = screen.getByRole('group', {

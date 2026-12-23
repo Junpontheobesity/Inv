@@ -4,7 +4,6 @@ import { CheckCircle2 } from 'lucide-react'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { ErrorState } from '@/components/shared/QueryState'
 import { useAuth } from '@/features/auth/useAuth'
-import { DashboardAttentionBanner } from '../components/DashboardAttentionBanner'
 import { DashboardKpiRow } from '../components/DashboardKpiRow'
 import {
   DashboardPeriodSwitcher,
@@ -70,13 +69,6 @@ export function DashboardPage() {
           message="Dashboard summary unavailable."
           onRetry={() => void summary.refetch()}
           retryLabel="Retry summary"
-        />
-      )}
-
-      {summary.data && (
-        <DashboardAttentionBanner
-          summary={summary.data}
-          openPurchaseOrders={openPurchaseOrders.data}
         />
       )}
 

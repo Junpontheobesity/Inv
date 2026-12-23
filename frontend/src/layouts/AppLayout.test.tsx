@@ -72,15 +72,34 @@ describe('AppLayout', () => {
     mocks.auth.logout.mockReset()
     mocks.auth.logout.mockResolvedValue(undefined)
     mocks.dashboardSummary.mockReset()
+    mocks.dashboardSummary.mockReturnValue({
+      data: {
+        period_days: 30,
+        stock_value: { cost: '0.00', retail: '0.00' },
+        low_stock_count: 0,
+        out_of_stock_count: 0,
+        open_purchase_orders: { count: 0, outstanding_value: '0.00' },
+        losses: { amount: '0.00' },
+        alert_counts: {
+          out_of_stock: 0,
+          overdue_purchase_orders: 0,
+        },
+      },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    })
     mocks.dashboardOpenPurchaseOrders.mockReset()
   })
 
-  it('does not poll dashboard endpoints from the shell', () => {
+  it('reuses the dashboard summary query for top-bar notifications without polling open POs', () => {
     renderAppLayout()
 
-    expect(mocks.dashboardSummary).not.toHaveBeenCalled()
+    expect(mocks.dashboardSummary).toHaveBeenCalledWith(30)
     expect(mocks.dashboardOpenPurchaseOrders).not.toHaveBeenCalled()
-    expect(screen.queryByRole('button', { name: /notifications/i })).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Notifications: nothing needs attention' }),
+    ).toBeInTheDocument()
   })
 
   it('uses CSS margin-left transition with reduced-motion fallback and overflow guard', () => {

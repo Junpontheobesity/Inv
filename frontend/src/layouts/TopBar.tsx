@@ -7,6 +7,7 @@ import {
 } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
+  Bell,
   ChevronDown,
   KeyRound,
   LogOut,
@@ -22,6 +23,8 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import type { AuthRole, AuthUser } from '@/features/auth/types'
+import { useDashboardSummary } from '@/features/dashboard/hooks'
+import type { DashboardSummary } from '@/features/dashboard/types'
 import { getNavigationBreadcrumb } from './navigationConfig'
 
 interface TopBarProps {
@@ -56,6 +59,54 @@ function getShortcutLabel(): string {
   return 'Ctrl K'
 }
 
+interface NotificationAlertItem {
+  to: string
+  label: string
+  dotClassName: string
+}
+
+function getNotificationAlertItems(
+  summary: DashboardSummary | undefined,
+): NotificationAlertItem[] {
+  if (!summary) return []
+
+  const items: NotificationAlertItem[] = []
+  if (summary.out_of_stock_count > 0) {
+    const count = summary.out_of_stock_count
+    items.push({
+      to: '/products?out_of_stock=true',
+      label:
+        count === 1
+          ? '1 product out of stock'
+          : `${count} products out of stock`,
+      dotClassName: 'bg-out-of-stock-inline',
+    })
+  }
+  if (summary.low_stock_count > 0) {
+    const count = summary.low_stock_count
+    items.push({
+      to: '/products?low_stock=true',
+      label:
+        count === 1
+          ? '1 product low on stock'
+          : `${count} products low on stock`,
+      dotClassName: 'bg-low-stock-inline',
+    })
+  }
+  const overdueCount = summary.alert_counts.overdue_purchase_orders
+  if (overdueCount > 0) {
+    items.push({
+      to: '/purchase-orders',
+      label:
+        overdueCount === 1
+          ? '1 purchase order overdue'
+          : `${overdueCount} purchase orders overdue`,
+      dotClassName: 'bg-out-of-stock-inline',
+    })
+  }
+  return items
+}
+
 export function TopBar({
   role,
   user,
@@ -67,12 +118,27 @@ export function TopBar({
   onLogout,
 }: TopBarProps) {
   const [globalSearch, setGlobalSearch] = useState('')
+  const [notificationsOpenLocation, setNotificationsOpenLocation] = useState<
+    string | null
+  >(null)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const globalSearchInputRef = useRef<HTMLInputElement>(null)
   const location = useLocation()
   const navigate = useNavigate()
+  const locationKey = `${location.pathname}${location.search}`
+  const notificationsOpen = notificationsOpenLocation === locationKey
   const breadcrumb = getNavigationBreadcrumb(location.pathname)
   const shortcutLabel = getShortcutLabel()
+  const summary = useDashboardSummary(30)
+  const alertItems = getNotificationAlertItems(summary.data)
+  const isSummaryLoading = summary.isLoading || (!summary.data && !summary.isError)
+  const bellAriaLabel = isSummaryLoading
+    ? 'Notifications: loading'
+    : summary.isError
+      ? 'Notifications: failed to load'
+      : alertItems.length === 0
+        ? 'Notifications: nothing needs attention'
+        : `Notifications: ${alertItems.map((item) => item.label).join(', ')}`
 
   function submitGlobalSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -179,7 +245,7 @@ export function TopBar({
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
         <form
           role="search"
           aria-label="Global search"
@@ -189,7 +255,7 @@ export function TopBar({
           <label htmlFor="global-search" className="sr-only">
             Global search
           </label>
-          <div className="relative w-52 lg:w-64">
+          <div className="relative w-44 lg:w-64">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted"
@@ -211,6 +277,82 @@ export function TopBar({
             </kbd>
           </div>
         </form>
+
+        <Popover
+          open={notificationsOpen}
+          onOpenChange={(open) =>
+            setNotificationsOpenLocation(open ? locationKey : null)
+          }
+        >
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={bellAriaLabel}
+              className="relative inline-flex size-8.5 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-secondary transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Bell aria-hidden="true" className="size-4" />
+              {!isSummaryLoading && !summary.isError && alertItems.length > 0 && (
+                <span
+                  aria-hidden="true"
+                  data-testid="notification-badge"
+                  className="absolute -right-1 -top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-out-of-stock-inline px-1 text-[0.625rem] font-bold leading-4 text-white tabular-nums"
+                >
+                  {alertItems.length}
+                </span>
+              )}
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" sideOffset={8} className="w-72 p-2">
+            <p className="border-b border-border px-2 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              Notifications
+            </p>
+            {isSummaryLoading ? (
+              <div
+                role="status"
+                className="flex items-center gap-2 px-2 py-3 text-sm text-muted"
+              >
+                <Spinner decorative className="size-4" />
+                <span>Loading alerts...</span>
+              </div>
+            ) : summary.isError ? (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-2 px-2 py-3 text-sm text-out-of-stock"
+              >
+                <span>Could not load alerts.</span>
+                <button
+                  type="button"
+                  onClick={() => void summary.refetch()}
+                  className="shrink-0 rounded px-2 py-1 text-xs font-semibold text-accent hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : alertItems.length === 0 ? (
+              <p className="px-2 py-3 text-sm text-muted">
+                Nothing needs attention
+              </p>
+            ) : (
+              <ul className="mt-1 space-y-0.5">
+                {alertItems.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      onClick={() => setNotificationsOpenLocation(null)}
+                      className="flex items-center gap-2.5 rounded-md px-2 py-2 text-sm font-medium text-foreground tabular-nums outline-none transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`size-2 shrink-0 rounded-full ${item.dotClassName}`}
+                      />
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </PopoverContent>
+        </Popover>
 
         <Popover open={accountMenuOpen} onOpenChange={setAccountMenuOpen}>
           <PopoverTrigger asChild>
