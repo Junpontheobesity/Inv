@@ -70,117 +70,130 @@ export function ProfilePage() {
     }
   }
 
+  const initials = (user?.full_name || user?.username || 'U')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('')
+
   return (
     <section className="min-w-0 space-y-4">
       <PageHeader
         title="Profile"
-        description="Account details and password"
+        description="Account details and password security."
       />
 
-      <div className="max-w-xl rounded-lg border border-border bg-surface p-5">
-        <h2 className="text-base font-semibold tracking-tight text-foreground">
-          Account details
-        </h2>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="min-w-0">
-            <dt className="text-xs font-medium text-muted">Full name</dt>
-            <dd className="mt-1 break-words text-sm font-medium text-foreground">
-              {user?.full_name || '-'}
-            </dd>
+      <div className="grid items-start gap-4 lg:grid-cols-12">
+        <section className="overflow-hidden rounded-lg border border-border bg-surface lg:col-span-5">
+          <div className="border-b border-border bg-background px-4 py-3">
+            <h2 className="text-[0.9375rem] font-semibold text-foreground">
+              Account details
+            </h2>
           </div>
-          <div className="min-w-0">
-            <dt className="text-xs font-medium text-muted">Username</dt>
-            <dd className="mt-1 break-words font-mono text-sm text-foreground">
-              {user?.username || '-'}
-            </dd>
-          </div>
-          <div className="min-w-0 sm:col-span-2">
-            <dt className="text-xs font-medium text-muted">Email</dt>
-            <dd className="mt-1 break-words text-sm text-secondary">
-              {user?.email || '-'}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium text-muted">Role</dt>
-            <dd className="mt-1.5">
-              <RoleBadge role={role} />
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium text-muted">Status</dt>
-            <dd className="mt-1.5">
-              <StatusBadge
-                status={user?.is_active === false ? 'INACTIVE' : 'ACTIVE'}
-              />
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="max-w-xl rounded-lg border border-border bg-surface p-5">
-        <h2 className="text-base font-semibold tracking-tight text-foreground">
-          Change password
-        </h2>
-        <form
-          className="mt-4 space-y-4"
-          noValidate
-          onSubmit={handleSubmit(onSubmit)}
-        >
-          {formError && (
-            <div
-              role="alert"
-              className="break-words rounded-md border border-out-of-stock-border bg-out-of-stock-bg px-3 py-2.5 text-sm text-out-of-stock"
-            >
-              {formError}
+          <div className="p-4">
+            <div className="flex items-center gap-3 border-b border-border pb-4">
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sidebar font-mono text-xs font-bold text-sidebar-accent"
+              >
+                {initials}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-foreground">
+                  {user?.full_name || '—'}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <RoleBadge role={role} />
+                  <StatusBadge
+                    status={user?.is_active === false ? 'INACTIVE' : 'ACTIVE'}
+                  />
+                </div>
+              </div>
             </div>
-          )}
-
-          <InputField
-            control={control}
-            name="old_password"
-            label="Current password"
-            type="password"
-            autoComplete="current-password"
-            required
-            disabled={isSubmitting}
-          />
-          <InputField
-            control={control}
-            name="new_password"
-            label="New password"
-            type="password"
-            autoComplete="new-password"
-            description="Use at least 10 characters and avoid common passwords."
-            required
-            disabled={isSubmitting}
-          />
-          <InputField
-            control={control}
-            name="confirm_password"
-            label="Confirm new password"
-            type="password"
-            autoComplete="new-password"
-            required
-            disabled={isSubmitting}
-          />
-
-          <div className="flex justify-end border-t border-border pt-3">
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              aria-busy={isSubmitting || undefined}
-            >
-              {isSubmitting ? (
-                <>
-                  <Spinner decorative className="size-4 text-white" />
-                  <span>Updating...</span>
-                </>
-              ) : (
-                'Change password'
-              )}
-            </Button>
+            <dl className="divide-y divide-border text-sm">
+              <div className="flex items-center justify-between gap-3 py-2.5">
+                <dt className="text-xs font-medium text-muted">Username</dt>
+                <dd className="min-w-0 break-words rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-xs font-medium text-foreground">
+                  {user?.username || '—'}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3 py-2.5 last:pb-0">
+                <dt className="text-xs font-medium text-muted">Email</dt>
+                <dd className="min-w-0 break-words text-right text-secondary">
+                  {user?.email || '—'}
+                </dd>
+              </div>
+            </dl>
           </div>
-        </form>
+        </section>
+
+        <section className="overflow-hidden rounded-lg border border-border bg-surface lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+            <h2 className="text-[0.9375rem] font-semibold text-foreground">
+              Change password
+            </h2>
+            <span className="text-xs text-muted">Minimum 10 characters</span>
+          </div>
+          <form noValidate onSubmit={handleSubmit(onSubmit)}>
+            <div className="space-y-4 p-4">
+              {formError && (
+                <div
+                  role="alert"
+                  className="break-words rounded-md border border-out-of-stock-border bg-out-of-stock-bg px-3 py-2.5 text-sm text-out-of-stock"
+                >
+                  {formError}
+                </div>
+              )}
+
+              <InputField
+                control={control}
+                name="old_password"
+                label="Current password"
+                type="password"
+                autoComplete="current-password"
+                required
+                disabled={isSubmitting}
+              />
+              <InputField
+                control={control}
+                name="new_password"
+                label="New password"
+                type="password"
+                autoComplete="new-password"
+                description="Use at least 10 characters and avoid common passwords."
+                required
+                disabled={isSubmitting}
+              />
+              <InputField
+                control={control}
+                name="confirm_password"
+                label="Confirm new password"
+                type="password"
+                autoComplete="new-password"
+                required
+                disabled={isSubmitting}
+              />
+            </div>
+
+            <div className="flex justify-end border-t border-border bg-surface-subtle px-4 py-3">
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting || undefined}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Spinner decorative className="size-4 text-white" />
+                    <span>Updating...</span>
+                  </>
+                ) : (
+                  'Change password'
+                )}
+              </Button>
+            </div>
+          </form>
+        </section>
       </div>
     </section>
   )

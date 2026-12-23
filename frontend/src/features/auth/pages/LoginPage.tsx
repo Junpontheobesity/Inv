@@ -9,6 +9,7 @@ import {
   LockKeyhole,
   UserRound,
 } from 'lucide-react'
+import { SharkLogoMark } from '@/components/shared/SharkLogoMark'
 import { Spinner } from '@/components/shared/Spinner'
 import { ApiError } from '@/lib/apiClient'
 import { useAuth } from '../useAuth'
@@ -19,26 +20,6 @@ function detailMessage(value: string | string[] | undefined): string | null {
     return value[0] ?? null
   }
   return value ?? null
-}
-
-function SharkLogoMark({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      className={className}
-    >
-      <path
-        d="M16.5 7.5H10.5C8.84 7.5 7.5 8.62 7.5 10C7.5 11.38 8.84 12.2 10.5 12.2H13.5C15.16 12.2 16.5 13.02 16.5 14.4C16.5 15.78 15.16 16.9 13.5 16.9H7.5"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="17.5" cy="7.5" r="1.25" fill="currentColor" opacity="0.65" />
-    </svg>
-  )
 }
 
 export function LoginPage() {
@@ -94,11 +75,11 @@ export function LoginPage() {
         />
       </div>
 
-      <div className="auth-canvas-grid relative z-10 flex flex-col px-4 py-6 sm:px-8 lg:h-full lg:border-l lg:border-border-strong/70 lg:px-10 lg:py-6 lg:shadow-[-12px_0_32px_-16px_rgba(15,32,41,0.35)]">
+      <div className="auth-canvas-grid relative z-10 flex flex-col px-4 py-6 sm:px-8 lg:h-full lg:border-l lg:border-border lg:px-10 lg:py-6 lg:shadow-[-12px_0_32px_-16px_rgba(15,23,42,0.22)]">
         <div className="flex flex-1 items-center justify-center py-4 lg:py-0">
           <section
             aria-labelledby="login-heading"
-            className="w-full max-w-md rounded-2xl border border-border border-t-2 border-t-accent bg-surface p-6 text-foreground shadow-[0_18px_40px_-24px_rgba(27,52,61,0.22),0_4px_12px_-4px_rgba(27,52,61,0.08)] sm:p-8"
+            className="w-full max-w-md rounded-2xl border border-border border-t-2 border-t-accent bg-surface p-6 text-foreground shadow-[0_18px_40px_-24px_rgba(15,23,42,0.18),0_4px_12px_-4px_rgba(15,23,42,0.06)] sm:p-8"
           >
             <div className="flex items-center justify-between gap-3">
               <div
@@ -107,7 +88,7 @@ export function LoginPage() {
               >
                 <div
                   aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sidebar text-sidebar-accent shadow-xs"
                 >
                   <SharkLogoMark className="size-6" />
                 </div>
@@ -115,7 +96,7 @@ export function LoginPage() {
                   <p className="text-sm font-bold leading-none tracking-[0.14em] text-foreground">
                     SHARK
                   </p>
-                  <p className="mt-1 text-[0.625rem] font-semibold leading-none tracking-[0.14em] text-muted">
+                  <p className="mt-1 font-mono text-[0.625rem] font-semibold leading-none tracking-[0.12em] text-muted">
                     WAREHOUSE CONSOLE
                   </p>
                 </div>
@@ -123,7 +104,7 @@ export function LoginPage() {
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-2.5 py-1 text-[0.6875rem] font-medium text-secondary">
                 <span
                   aria-hidden="true"
-                  className="size-1.5 rounded-full bg-in-stock"
+                  className="size-1.5 rounded-full bg-in-stock-inline"
                 />
                 <span>Internal</span>
               </span>
@@ -156,7 +137,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="username"
-                className="block text-xs font-medium text-secondary"
+                className="block text-xs font-semibold text-foreground"
               >
                 Username or Email Address
               </label>
@@ -191,7 +172,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-xs font-medium text-secondary"
+                className="block text-xs font-semibold text-foreground"
               >
                 Password
               </label>
