@@ -30,7 +30,7 @@ export function UsersPage() {
       id: 'username',
       header: 'Username',
       cell: (user) => (
-        <span className="font-mono text-xs font-medium text-foreground">
+        <span className="inline-block rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-xs font-medium text-foreground">
           {user.username}
         </span>
       ),
@@ -39,14 +39,14 @@ export function UsersPage() {
       id: 'full_name',
       header: 'Full name',
       cell: (user) => (
-        <span className="font-medium text-foreground">{user.full_name}</span>
+        <span className="font-semibold text-foreground">{user.full_name}</span>
       ),
     },
     {
       id: 'email',
       header: 'Email',
       cell: (user) => (
-        <span className="text-secondary">{user.email || '-'}</span>
+        <span className="text-secondary">{user.email || '—'}</span>
       ),
     },
     {
@@ -66,6 +66,7 @@ export function UsersPage() {
           {
             id: 'actions',
             header: 'Actions',
+            align: 'right' as const,
             cell: (user: User) => <UserRowActions user={user} />,
           },
         ]
@@ -76,10 +77,10 @@ export function UsersPage() {
     <section className="space-y-4">
       <PageHeader
         title="Users"
-        description="Admin and storekeeper accounts with role-based permissions"
+        description="Admin and storekeeper accounts with role-based permissions."
         actions={
           role === 'admin' ? (
-            <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <Button size="sm" onClick={() => setCreateOpen(true)} className="h-9 px-3.5">
               <Plus aria-hidden="true" className="size-4" />
               New user
             </Button>

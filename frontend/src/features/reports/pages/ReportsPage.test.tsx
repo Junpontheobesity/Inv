@@ -112,17 +112,21 @@ describe('ReportsPage', () => {
     })
   })
 
-  it('renders both report tables with a readable primary-column hierarchy', () => {
+  it('renders tabbed report tables with readable columns and per-tab switching', async () => {
+    const user = userEvent.setup()
     renderReportsPage()
 
     expect(screen.getByRole('heading', { name: 'Reports' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Stock on hand/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(screen.getByRole('heading', { name: 'Stock on hand' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Low stock' })).toBeInTheDocument()
     expect(screen.getByText('PHONE-001')).toBeInTheDocument()
-    expect(screen.getByText('PHONE-002')).toBeInTheDocument()
+    expect(screen.queryByText('PHONE-002')).not.toBeInTheDocument()
 
-    const tables = screen.getAllByRole('table', { name: 'Data results' })
-    expect(within(tables[0]).getAllByRole('columnheader').map((header) =>
+    const stockTable = screen.getByRole('table', { name: 'Data results' })
+    expect(within(stockTable).getAllByRole('columnheader').map((header) =>
       header.textContent?.trim(),
     )).toEqual([
       'Product / SKU',
@@ -132,7 +136,14 @@ describe('ReportsPage', () => {
       'Stock value',
       'Reorder level',
     ])
-    expect(within(tables[1]).getAllByRole('columnheader').map((header) =>
+
+    await user.click(screen.getByRole('tab', { name: /Low stock/ }))
+    expect(getLocationParams().get('tab')).toBe('low-stock')
+    expect(screen.getByRole('heading', { name: 'Low stock' })).toBeInTheDocument()
+    expect(screen.getByText('PHONE-002')).toBeInTheDocument()
+
+    const lowStockTable = screen.getByRole('table', { name: 'Data results' })
+    expect(within(lowStockTable).getAllByRole('columnheader').map((header) =>
       header.textContent?.trim(),
     )).toEqual([
       'Product / SKU',
@@ -173,7 +184,8 @@ describe('ReportsPage', () => {
     expect(getLocationParams().get('low_stock_page')).toBe('1')
   })
 
-  it('shows report empty states', () => {
+  it('shows report empty states across both tabs', async () => {
+    const user = userEvent.setup()
     mocks.useStockOnHandReport.mockReturnValue({
       data: { count: 0, next: null, previous: null, results: [] },
       isLoading: false,
@@ -190,6 +202,7 @@ describe('ReportsPage', () => {
     renderReportsPage()
 
     expect(screen.getByText('No stock-on-hand rows found.')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: /Low stock/ }))
     expect(screen.getByText('No low-stock rows found.')).toBeInTheDocument()
   })
 
@@ -213,17 +226,17 @@ describe('ReportsPage', () => {
     renderReportsPage()
 
     expect(screen.getByText('Stock-on-hand report could not be loaded.')).toBeInTheDocument()
-    expect(screen.getByText('Low-stock report could not be loaded.')).toBeInTheDocument()
-
-    const retryButtons = screen.getAllByRole('button', { name: 'Try again' })
-    await user.click(retryButtons[0])
-    await user.click(retryButtons[1])
-
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(stockRefetch).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('tab', { name: /Low stock/ }))
+    expect(screen.getByText('Low-stock report could not be loaded.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(lowStockRefetch).toHaveBeenCalledTimes(1)
   })
 
-  it('shows loading states for both reports', () => {
+  it('shows loading states for both report tabs', async () => {
+    const user = userEvent.setup()
     mocks.useStockOnHandReport.mockReturnValue({
       data: undefined,
       isLoading: true,
@@ -238,8 +251,10 @@ describe('ReportsPage', () => {
     })
 
     renderReportsPage()
+    expect(screen.getByRole('status', { name: 'Loading results' })).toBeInTheDocument()
 
-    expect(screen.getAllByRole('status', { name: 'Loading results' })).toHaveLength(2)
+    await user.click(screen.getByRole('tab', { name: /Low stock/ }))
+    expect(screen.getByRole('status', { name: 'Loading results' })).toBeInTheDocument()
   })
 
   it('uses fallback pages for invalid URL values and ignores invalid categories', () => {
@@ -257,7 +272,7 @@ describe('ReportsPage', () => {
     })
   })
 
-  it('keeps stock and low-stock pagination independent', async () => {
+  it('keeps stock and low-stock pagination independent across tabs', async () => {
     const user = userEvent.setup()
     mocks.useStockOnHandReport.mockReturnValue({
       data: {
@@ -284,13 +299,12 @@ describe('ReportsPage', () => {
 
     renderReportsPage('/reports?stock_page=2&low_stock_page=3')
 
-    const nextButtons = screen.getAllByRole('button', { name: 'Next page' })
-    await user.click(nextButtons[0])
-
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(getLocationParams().get('stock_page')).toBe('3')
     expect(getLocationParams().get('low_stock_page')).toBe('3')
 
-    await user.click(screen.getAllByRole('button', { name: 'Next page' })[1])
+    await user.click(screen.getByRole('tab', { name: /Low stock/ }))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(getLocationParams().get('stock_page')).toBe('3')
     expect(getLocationParams().get('low_stock_page')).toBe('4')
   })
@@ -303,18 +317,17 @@ describe('ReportsPage', () => {
     expect(categoryLabel).toBeInTheDocument()
     expect(categoryControl.closest('div')).toHaveClass('w-full')
     expect(categoryControl).toHaveClass('w-full')
-
-    const sections = screen.getAllByRole('heading', { level: 2 })
-    expect(sections).toHaveLength(2)
+    expect(screen.getAllByRole('tab')).toHaveLength(2)
   })
 
-  it('exports both reports with and without the active category filter', async () => {
+  it('exports both reports per tab with and without the active category filter', async () => {
     const user = userEvent.setup()
     mocks.exportStockOnHandCsv.mockResolvedValue(undefined)
     mocks.exportLowStockCsv.mockResolvedValue(undefined)
 
     const view = renderReportsPage('/reports')
     await user.click(screen.getByRole('button', { name: 'Export stock on hand CSV' }))
+    await user.click(screen.getByRole('tab', { name: /Low stock/ }))
     await user.click(screen.getByRole('button', { name: 'Export low stock CSV' }))
 
     expect(mocks.exportStockOnHandCsv).toHaveBeenCalledWith(undefined)
@@ -323,13 +336,14 @@ describe('ReportsPage', () => {
 
     renderReportsPage('/reports?category=1')
     await user.click(screen.getByRole('button', { name: 'Export stock on hand CSV' }))
+    await user.click(screen.getByRole('tab', { name: /Low stock/ }))
     await user.click(screen.getByRole('button', { name: 'Export low stock CSV' }))
 
     expect(mocks.exportStockOnHandCsv).toHaveBeenCalledWith(1)
     expect(mocks.exportLowStockCsv).toHaveBeenCalledWith(1)
   })
 
-  it('disables the export button while downloading and allows the other export', async () => {
+  it('disables the active export button while downloading and keeps the other tab export available', async () => {
     const user = userEvent.setup()
     let resolveExport!: () => void
     mocks.exportStockOnHandCsv.mockImplementation(
@@ -339,17 +353,20 @@ describe('ReportsPage', () => {
 
     renderReportsPage()
     const stockBtn = screen.getByRole('button', { name: 'Export stock on hand CSV' })
-    const lowStockBtn = screen.getByRole('button', { name: 'Export low stock CSV' })
-
     await user.click(stockBtn)
     expect(stockBtn).toBeDisabled()
-    expect(lowStockBtn).not.toBeDisabled()
+
+    await user.click(screen.getByRole('tab', { name: /Low stock/ }))
+    expect(screen.getByRole('button', { name: 'Export low stock CSV' })).not.toBeDisabled()
+
+    await user.click(screen.getByRole('tab', { name: /Stock on hand/ }))
+    expect(screen.getByRole('button', { name: 'Export stock on hand CSV' })).toBeDisabled()
 
     resolveExport()
     expect(await screen.findByRole('button', { name: 'Export stock on hand CSV' })).not.toBeDisabled()
   })
 
-  it('shows an error toast when CSV export fails', async () => {
+  it('shows an error toast when CSV export fails on either tab', async () => {
     const user = userEvent.setup()
     mocks.exportStockOnHandCsv.mockRejectedValue(
       new ApiError({
@@ -363,6 +380,7 @@ describe('ReportsPage', () => {
 
     renderReportsPage()
     await user.click(screen.getByRole('button', { name: 'Export stock on hand CSV' }))
+    await user.click(screen.getByRole('tab', { name: /Low stock/ }))
     await user.click(screen.getByRole('button', { name: 'Export low stock CSV' }))
 
     expect(mocks.toastError).toHaveBeenCalledWith('Invalid category filter.')

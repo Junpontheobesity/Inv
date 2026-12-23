@@ -126,7 +126,7 @@ export function CategoryDialog({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="h-10 rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
+              className="h-9 rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Cancel
             </button>
@@ -135,7 +135,7 @@ export function CategoryDialog({
               disabled={pending}
               aria-busy={pending || undefined}
               aria-label={pending ? (isEdit ? 'Saving changes...' : 'Creating category...') : (isEdit ? 'Save changes' : 'Create category')}
-              className="h-10 w-40 rounded-md bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
+              className="inline-flex h-9 min-w-36 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
             >
               {pending ? (
                 <span className="inline-flex items-center gap-2" role="status" aria-label={isEdit ? 'Saving changes...' : 'Creating category...'}>

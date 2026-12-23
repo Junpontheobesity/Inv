@@ -51,14 +51,14 @@ export function CategoriesPage() {
       id: 'name',
       header: 'Name',
       cell: (category) => (
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-44 items-center gap-3">
           <CatalogImage
             hasImage={category.has_image}
             imageUrl={category.has_image ? category.image_url : null}
             imageVersion={category.updated_at}
             alt={category.name}
           />
-          <span className="font-medium text-foreground">{category.name}</span>
+          <span className="font-semibold text-foreground">{category.name}</span>
         </div>
       ),
     },
@@ -66,7 +66,7 @@ export function CategoriesPage() {
       id: 'description',
       header: 'Description',
       cell: (category) => (
-        <span className="text-secondary">
+        <span className="block max-w-xl break-words text-secondary">
           {category.description || 'No description'}
         </span>
       ),
@@ -76,15 +76,18 @@ export function CategoriesPage() {
           {
             id: 'actions',
             header: 'Actions',
+            align: 'right' as const,
             cell: (category: Category) => (
-              <button
-                type="button"
-                aria-label={`Edit ${category.name}`}
-                onClick={() => openEdit(category)}
-                className="inline-flex min-h-8 items-center justify-center rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                Edit
-              </button>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  aria-label={`Edit ${category.name}`}
+                  onClick={() => openEdit(category)}
+                  className="inline-flex min-h-8 items-center justify-center rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  Edit
+                </button>
+              </div>
             ),
           },
         ]
@@ -95,10 +98,10 @@ export function CategoriesPage() {
     <section className="space-y-4">
       <PageHeader
         title="Categories"
-        description="Flat product groupings for catalog organization and reporting"
+        description="Flat product groupings for catalog organization and reporting."
         actions={
           role === 'admin' ? (
-            <Button size="sm" onClick={openCreate}>
+            <Button size="sm" onClick={openCreate} className="h-9 px-3.5">
               <Plus aria-hidden="true" className="size-4" />
               New category
             </Button>

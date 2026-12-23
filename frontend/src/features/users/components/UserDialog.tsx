@@ -185,8 +185,8 @@ export function UserDialog({
             onSubmit={updateForm.handleSubmit(submitUpdate)}
           >
             <div className="space-y-1.5">
-              <p className="text-sm font-medium text-foreground">Username</p>
-              <p className="rounded-md border border-border bg-surface px-3 py-2 text-sm text-secondary">
+              <p className="text-[0.8125rem] font-semibold text-foreground">Username</p>
+              <p className="rounded-md border border-border bg-surface-subtle px-3 py-2 font-mono text-xs text-secondary">
                 {user.username}
               </p>
             </div>
@@ -219,7 +219,7 @@ export function UserDialog({
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="h-10 rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
+                className="h-9 rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 Cancel
               </button>
@@ -227,7 +227,7 @@ export function UserDialog({
                 type="submit"
                 disabled={pending}
                 aria-busy={pending || undefined}
-                className="h-10 w-40 rounded-md bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
+                className="inline-flex h-9 min-w-36 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
               >
                 {pending ? (
                   <span className="inline-flex items-center gap-2" role="status" aria-label="Saving user">
@@ -296,7 +296,8 @@ export function UserDialog({
                 { value: 'STOREKEEPER', label: 'Storekeeper' },
               ]}
             />
-            <label className="flex items-center gap-2 text-sm font-medium text-secondary">
+            <label className="flex items-center justify-between gap-3 rounded-md border border-border bg-background px-3 py-2.5 text-sm font-medium text-foreground">
+              <span>Active</span>
               <input
                 type="checkbox"
                 checked={isActive ?? true}
@@ -304,15 +305,14 @@ export function UserDialog({
                   createForm.setValue('is_active', event.currentTarget.checked)
                 }
                 disabled={pending}
-                className="size-4 rounded border-border-strong accent-primary"
+                className="size-4 rounded border-border-strong accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               />
-              Active
             </label>
             <div className="flex justify-end gap-2 border-t border-border pt-3">
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="h-10 rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
+                className="h-9 rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 Cancel
               </button>
@@ -320,7 +320,7 @@ export function UserDialog({
                 type="submit"
                 disabled={pending}
                 aria-busy={pending || undefined}
-                className="h-10 w-40 rounded-md bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
+                className="inline-flex h-9 min-w-36 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
               >
                 {pending ? (
                   <span className="inline-flex items-center gap-2" role="status" aria-label="Creating user">
