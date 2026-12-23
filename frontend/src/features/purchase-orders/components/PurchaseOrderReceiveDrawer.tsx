@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { X } from 'lucide-react'
 import { toast } from 'sonner'
 import { StatusBadge } from '@/components/shared/StatusBadge'
@@ -8,8 +9,10 @@ import {
   DialogTitle,
   DrawerContent,
 } from '@/components/ui/dialog'
+import { isIdempotencyConflict } from '@/features/stock/errorMapper'
 import { useReceiveStock } from '@/features/stock/hooks'
 import { useRequestKey } from '@/features/stock/useRequestKey'
+import { ApiError } from '@/lib/apiClient'
 import type { PurchaseOrder, PurchaseOrderLine } from '../types'
 import { PurchaseOrderReceiveForm } from './PurchaseOrderReceiveForm'
 
@@ -20,6 +23,7 @@ interface PurchaseOrderReceiveDrawerProps {
   outstandingLines: PurchaseOrderLine[]
   canCancelRemainder?: boolean
   onRequestCancelRemainder?: () => void
+  onRefetchPurchaseOrder?: () => void
 }
 
 export function PurchaseOrderReceiveDrawer({
@@ -29,12 +33,25 @@ export function PurchaseOrderReceiveDrawer({
   outstandingLines,
   canCancelRemainder = false,
   onRequestCancelRemainder,
+  onRefetchPurchaseOrder,
 }: PurchaseOrderReceiveDrawerProps) {
   const receive = useReceiveStock()
   const { requestKey, regenerateRequestKey } = useRequestKey()
+  const [hadIdempotencyConflict, setHadIdempotencyConflict] = useState(false)
+  const [formResetCount, setFormResetCount] = useState(0)
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen && hadIdempotencyConflict) {
+      setHadIdempotencyConflict(false)
+      regenerateRequestKey()
+      setFormResetCount((count) => count + 1)
+      onRefetchPurchaseOrder?.()
+    }
+    onOpenChange(nextOpen)
+  }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DrawerContent>
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-5">
           <DialogHeader>
@@ -51,7 +68,7 @@ export function PurchaseOrderReceiveDrawer({
           <button
             type="button"
             aria-label="Close receive drawer"
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
             className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-secondary transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <X aria-hidden="true" className="size-4" />
@@ -60,23 +77,32 @@ export function PurchaseOrderReceiveDrawer({
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
           <PurchaseOrderReceiveForm
+            key={formResetCount}
             layout="drawer"
             outstandingLines={outstandingLines}
             receivePending={receive.isPending}
             onCancelRemainder={
               canCancelRemainder && onRequestCancelRemainder
                 ? () => {
-                    onOpenChange(false)
+                    handleOpenChange(false)
                     onRequestCancelRemainder()
                   }
                 : undefined
             }
             onSubmit={async (lines) => {
-              await receive.mutateAsync({
-                po: purchaseOrder.id,
-                request_key: requestKey,
-                lines,
-              })
+              try {
+                await receive.mutateAsync({
+                  po: purchaseOrder.id,
+                  request_key: requestKey,
+                  lines,
+                })
+              } catch (error) {
+                setHadIdempotencyConflict(
+                  error instanceof ApiError && isIdempotencyConflict(error),
+                )
+                throw error
+              }
+              setHadIdempotencyConflict(false)
               regenerateRequestKey()
               toast.success('Stock received.')
               onOpenChange(false)

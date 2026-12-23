@@ -201,6 +201,7 @@ export function PurchaseOrderDetailPage() {
           outstandingLines={outstandingLines}
           canCancelRemainder={role === 'admin' && isPartiallyReceived}
           onRequestCancelRemainder={() => setCancelDialogOpen(true)}
+          onRefetchPurchaseOrder={() => void purchaseOrder.refetch()}
         />
       )}
 
