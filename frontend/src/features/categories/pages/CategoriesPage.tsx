@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { Pencil, Plus } from 'lucide-react'
 import { CatalogImage } from '@/components/shared/CatalogImage'
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { PageHeader } from '@/components/shared/PageHeader'
@@ -51,8 +51,9 @@ export function CategoriesPage() {
       id: 'name',
       header: 'Name',
       cell: (category) => (
-        <div className="flex min-w-44 items-center gap-3">
+        <div className="flex min-w-44 items-center gap-2.5">
           <CatalogImage
+            size="sm"
             hasImage={category.has_image}
             imageUrl={category.has_image ? category.image_url : null}
             imageVersion={category.updated_at}
@@ -77,15 +78,18 @@ export function CategoriesPage() {
             id: 'actions',
             header: 'Actions',
             align: 'right' as const,
+            stickyRight: true,
+            cellClassName: 'whitespace-nowrap',
             cell: (category: Category) => (
               <div className="flex justify-end">
                 <button
                   type="button"
                   aria-label={`Edit ${category.name}`}
+                  title={`Edit ${category.name}`}
                   onClick={() => openEdit(category)}
-                  className="inline-flex min-h-8 items-center justify-center rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="inline-flex size-8 items-center justify-center rounded-md border border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  Edit
+                  <Pencil aria-hidden="true" className="size-3.5" />
                 </button>
               </div>
             ),
@@ -109,6 +113,7 @@ export function CategoriesPage() {
         }
       />
       <DataTable
+        compact
         columns={columns}
         rows={categories.data?.results ?? []}
         getRowId={(category) => category.id}

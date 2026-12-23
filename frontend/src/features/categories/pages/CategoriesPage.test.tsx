@@ -96,6 +96,26 @@ describe('CategoriesPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('renders icon-only sticky edit action with tooltip and compact thumbnail', () => {
+    render(
+      <MemoryRouter>
+        <CategoriesPage />
+      </MemoryRouter>,
+    )
+
+    const editButton = screen.getByRole('button', { name: 'Edit Audio' })
+    expect(editButton).toHaveAttribute('title', 'Edit Audio')
+    expect(editButton).toHaveTextContent('')
+    expect(editButton).toHaveClass('size-8', 'rounded-md', 'border')
+    expect(editButton.closest('td')).toHaveClass('sticky', 'right-0', 'bg-surface', 'py-2')
+    expect(
+      screen.getByRole('columnheader', { name: 'Actions' }),
+    ).toHaveClass('sticky', 'right-0', 'bg-surface-subtle')
+    expect(
+      screen.getByRole('img', { name: 'Audio image placeholder' }),
+    ).toHaveClass('h-8', 'w-8')
+  })
+
   it('hides create and edit controls from storekeepers', () => {
     mocks.role = 'storekeeper'
     render(
@@ -109,6 +129,9 @@ describe('CategoriesPage', () => {
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Edit Audio' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('columnheader', { name: 'Actions' }),
     ).not.toBeInTheDocument()
   })
 
@@ -229,6 +252,7 @@ describe('CategoriesPage', () => {
 
     const image = await screen.findByRole('img', { name: 'Audio' })
     expect(image).toHaveAttribute('src', 'blob:category-thumb')
+    expect(image).toHaveClass('h-8', 'w-8')
     expect(mocks.imageGet).toHaveBeenCalledWith('/categories/3/image/', {
       responseType: 'blob',
     })
