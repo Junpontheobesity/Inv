@@ -176,6 +176,18 @@ class PurchaseOrderViewSet(viewsets.ModelViewSet):
     def retrieve(self, request, *args, **kwargs):
         return super().retrieve(request, *args, **kwargs)
 
+    def _serialize_po(
+        self,
+        pk: int,
+        *,
+        status_code: int = status.HTTP_200_OK,
+    ) -> Response:
+        po = self.get_queryset().get(pk=pk)
+        return Response(
+            PurchaseOrderResponseSerializer(po).data,
+            status=status_code,
+        )
+
     @extend_schema(
         summary="Create a draft purchase order",
         description="Permissions: admin only.",
@@ -199,11 +211,7 @@ class PurchaseOrderViewSet(viewsets.ModelViewSet):
             expected_date=validated_data.get("expected_date"),
             notes=validated_data.get("notes"),
         )
-        po = self.get_queryset().get(pk=po.pk)
-        return Response(
-            PurchaseOrderResponseSerializer(po).data,
-            status=status.HTTP_201_CREATED,
-        )
+        return self._serialize_po(po.pk, status_code=status.HTTP_201_CREATED)
 
     @extend_schema(
         summary="Update a draft purchase order",
@@ -234,8 +242,7 @@ class PurchaseOrderViewSet(viewsets.ModelViewSet):
             actor=request.user,
             validated_data=validated_data,
         )
-        updated_po = self.get_queryset().get(pk=updated_po.pk)
-        return Response(PurchaseOrderResponseSerializer(updated_po).data)
+        return self._serialize_po(updated_po.pk)
 
     @extend_schema(
         summary="Mark a draft purchase order ordered",
@@ -253,8 +260,7 @@ class PurchaseOrderViewSet(viewsets.ModelViewSet):
     def mark_ordered_action(self, request, pk=None):
         po = self.get_object()
         updated_po = mark_ordered(po=po)
-        updated_po = self.get_queryset().get(pk=updated_po.pk)
-        return Response(PurchaseOrderResponseSerializer(updated_po).data)
+        return self._serialize_po(updated_po.pk)
 
     @extend_schema(
         summary="Cancel an allowed purchase order",
@@ -272,5 +278,4 @@ class PurchaseOrderViewSet(viewsets.ModelViewSet):
     def cancel_action(self, request, pk=None):
         po = self.get_object()
         updated_po = cancel(po=po)
-        updated_po = self.get_queryset().get(pk=updated_po.pk)
-        return Response(PurchaseOrderResponseSerializer(updated_po).data)
+        return self._serialize_po(updated_po.pk)

@@ -31,6 +31,10 @@ from apps.purchasing.models import PurchaseOrder, PurchaseOrderItem
 
 MONEY_FIELD = DecimalField(max_digits=18, decimal_places=2)
 ZERO_MONEY = Decimal("0.00")
+OPEN_PO_STATUSES = (
+    PurchaseOrder.Status.ORDERED,
+    PurchaseOrder.Status.PARTIALLY_RECEIVED,
+)
 
 
 def _money(value):
@@ -40,13 +44,9 @@ def _money(value):
 
 
 def _open_on_order_subquery():
-    open_statuses = (
-        PurchaseOrder.Status.ORDERED,
-        PurchaseOrder.Status.PARTIALLY_RECEIVED,
-    )
     return (
         PurchaseOrderItem.objects.filter(
-            po__status__in=open_statuses,
+            po__status__in=OPEN_PO_STATUSES,
             product_id=OuterRef("pk"),
         )
         .values("product_id")
@@ -202,6 +202,18 @@ def _get_week_bucket_day(local_day, local_start):
     return max(bucket_day, local_start)
 
 
+def _accumulate_movement(rows, totals, business_timezone, bucket_day_fn):
+    for row in rows:
+        local_day = row["created_at"].astimezone(business_timezone).date()
+        bucket = totals.get(bucket_day_fn(local_day).isoformat())
+        if bucket is None:
+            continue
+        if row["doc__doc_type"] == "RECEIPT":
+            bucket["units_in"] += abs(row["quantity_change"])
+        else:
+            bucket["units_out"] += abs(row["quantity_change"])
+
+
 def get_dashboard_movement(period_days):
     period_start, period_end = get_business_window(period_days)
     business_timezone = ZoneInfo(settings.BUSINESS_TIME_ZONE)
@@ -231,15 +243,7 @@ def get_dashboard_movement(period_days):
             }
             day += timedelta(days=1)
 
-        for row in rows:
-            local_day = row["created_at"].astimezone(business_timezone).date()
-            bucket = totals.get(local_day.isoformat())
-            if bucket is None:
-                continue
-            if row["doc__doc_type"] == "RECEIPT":
-                bucket["units_in"] += abs(row["quantity_change"])
-            else:
-                bucket["units_out"] += abs(row["quantity_change"])
+        _accumulate_movement(rows, totals, business_timezone, lambda d: d)
 
         return {
             "period_days": period_days,
@@ -267,18 +271,12 @@ def get_dashboard_movement(period_days):
         for day in week_starts
     }
 
-    for row in rows:
-        local_day = row["created_at"].astimezone(business_timezone).date()
-        bucket_day = _get_week_bucket_day(local_day, local_start)
-        bucket = totals.get(bucket_day.isoformat())
-        if bucket is None:
-            if bucket_day not in week_starts:
-                continue
-            bucket = totals[bucket_day.isoformat()]
-        if row["doc__doc_type"] == "RECEIPT":
-            bucket["units_in"] += abs(row["quantity_change"])
-        else:
-            bucket["units_out"] += abs(row["quantity_change"])
+    _accumulate_movement(
+        rows,
+        totals,
+        business_timezone,
+        lambda d: _get_week_bucket_day(d, local_start),
+    )
 
     return {
         "period_days": period_days,
@@ -364,16 +362,12 @@ def get_dashboard_low_stock():
 
 
 def get_dashboard_open_purchase_orders():
-    open_statuses = (
-        PurchaseOrder.Status.ORDERED,
-        PurchaseOrder.Status.PARTIALLY_RECEIVED,
-    )
     business_timezone = ZoneInfo(settings.BUSINESS_TIME_ZONE)
     business_today = timezone.now().astimezone(business_timezone).date()
     result = []
 
     orders = (
-        PurchaseOrder.objects.filter(status__in=open_statuses)
+        PurchaseOrder.objects.filter(status__in=OPEN_PO_STATUSES)
         .select_related("supplier")
         .defer("supplier__image")
         .annotate(
@@ -519,14 +513,10 @@ def get_dashboard_summary(period_days):
         ),
     )
 
-    open_statuses = (
-        PurchaseOrder.Status.ORDERED,
-        PurchaseOrder.Status.PARTIALLY_RECEIVED,
-    )
     business_timezone = ZoneInfo(settings.BUSINESS_TIME_ZONE)
     business_today = timezone.now().astimezone(business_timezone).date()
     open_order_counts = PurchaseOrder.objects.filter(
-        status__in=open_statuses
+        status__in=OPEN_PO_STATUSES
     ).aggregate(
         open_count=Count("id"),
         overdue_count=Count(
@@ -534,7 +524,7 @@ def get_dashboard_summary(period_days):
             filter=Q(expected_date__lt=business_today),
         ),
     )
-    open_items = PurchaseOrderItem.objects.filter(po__status__in=open_statuses)
+    open_items = PurchaseOrderItem.objects.filter(po__status__in=OPEN_PO_STATUSES)
     outstanding = open_items.aggregate(
         value=Coalesce(
             Sum(

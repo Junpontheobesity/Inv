@@ -137,6 +137,25 @@ class PurchaseOrderResponseSerializer(serializers.ModelSerializer):
         return format(total.quantize(Decimal("0.01")), ".2f")
 
 
+def _validate_po_lines(value):
+    if not value:
+        raise serializers.ValidationError("At least one line is required.")
+    product_ids = [line["product"].id for line in value]
+    if len(product_ids) != len(set(product_ids)):
+        raise serializers.ValidationError("Duplicate products are not allowed.")
+    return value
+
+
+def _validate_po_dates(attrs):
+    order_date = attrs.get("order_date")
+    expected_date = attrs.get("expected_date")
+    if order_date and expected_date and expected_date < order_date:
+        raise serializers.ValidationError(
+            {"expected_date": ["Expected date cannot be before order date."]}
+        )
+    return attrs
+
+
 class PurchaseOrderCreateSerializer(
     RejectUnknownFieldsMixin,
     serializers.Serializer,
@@ -155,21 +174,10 @@ class PurchaseOrderCreateSerializer(
     lines = PurchaseOrderLineSerializer(many=True)
 
     def validate_lines(self, value):
-        if not value:
-            raise serializers.ValidationError("At least one line is required.")
-        product_ids = [line["product"].id for line in value]
-        if len(product_ids) != len(set(product_ids)):
-            raise serializers.ValidationError("Duplicate products are not allowed.")
-        return value
+        return _validate_po_lines(value)
 
     def validate(self, attrs):
-        order_date = attrs.get("order_date")
-        expected_date = attrs.get("expected_date")
-        if order_date and expected_date and expected_date < order_date:
-            raise serializers.ValidationError(
-                {"expected_date": ["Expected date cannot be before order date."]}
-            )
-        return attrs
+        return _validate_po_dates(attrs)
 
 
 class PurchaseOrderUpdateSerializer(
@@ -191,20 +199,9 @@ class PurchaseOrderUpdateSerializer(
     lines = PurchaseOrderLineSerializer(many=True, required=False)
 
     def validate_lines(self, value):
-        if not value:
-            raise serializers.ValidationError("At least one line is required.")
-        product_ids = [line["product"].id for line in value]
-        if len(product_ids) != len(set(product_ids)):
-            raise serializers.ValidationError("Duplicate products are not allowed.")
-        return value
+        return _validate_po_lines(value)
 
     def validate(self, attrs):
         if not attrs:
             raise serializers.ValidationError("At least one field is required.")
-        order_date = attrs.get("order_date")
-        expected_date = attrs.get("expected_date")
-        if order_date and expected_date and expected_date < order_date:
-            raise serializers.ValidationError(
-                {"expected_date": ["Expected date cannot be before order date."]}
-            )
-        return attrs
+        return _validate_po_dates(attrs)
