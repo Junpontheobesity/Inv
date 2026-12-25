@@ -128,7 +128,7 @@ def main():
 
     collection = {
         "info": {
-            "name": "SHARK API",
+            "name": "Inv API",
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
         "variable": [

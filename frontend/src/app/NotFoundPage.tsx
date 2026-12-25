@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { SharkLogoMark } from '@/components/shared/SharkLogoMark'
 import { useAuth } from '@/features/auth/useAuth'
 
 export function NotFoundPage() {
@@ -11,8 +10,8 @@ export function NotFoundPage() {
         aria-labelledby="not-found-heading"
         className="w-full max-w-md rounded-xl border border-border border-t-2 border-t-primary bg-surface p-8 text-center shadow-sm"
       >
-        <div className="mx-auto flex size-11 items-center justify-center rounded-lg bg-sidebar text-sidebar-accent">
-          <SharkLogoMark className="size-6" />
+        <div className="mx-auto flex size-11 items-center justify-center rounded-lg bg-white">
+          <img src="/inv-icon.svg" alt="Inv" className="size-8 object-contain" />
         </div>
         <p className="mt-4 inline-block rounded border border-border bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold tracking-widest text-secondary">
           ERROR 404

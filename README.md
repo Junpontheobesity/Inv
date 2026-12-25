@@ -1,6 +1,6 @@
-# SHARK Inventory Management System
+# Inv Inventory Management System
 
-SHARK is a full-stack inventory management application for one electronics or gadgets warehouse or store. It tracks catalog items, suppliers, purchase orders, stock movements, serial numbers, low-stock conditions, reports, and basic inventory analytics.
+Inv is a full-stack inventory management application for one electronics or gadgets warehouse or store. It tracks catalog items, suppliers, purchase orders, stock movements, serial numbers, low-stock conditions, reports, and basic inventory analytics.
 
 The backend is Django REST Framework with Oracle Database. The frontend is React and TypeScript with Vite. The application does not record sales, customers, invoices, payments, revenue, or profit.
 
@@ -27,7 +27,7 @@ The backend is Django REST Framework with Oracle Database. The frontend is React
 
 ## Project Purpose and Objectives
 
-SHARK provides a controlled workflow for managing stock in a single location:
+Inv provides a controlled workflow for managing stock in a single location:
 
 - maintain categories, suppliers, and products;
 - purchase stock through purchase orders and receive it in partial shipments;
@@ -507,7 +507,7 @@ The user roles are `ADMIN` and `STOREKEEPER`, stored on the custom user model. F
 
 ## Backup and Data Management
 
-SHARK is local-development software backed by Oracle. Oracle Data Pump schema backup and restore procedures are documented in [docs/RUNBOOK.md](docs/RUNBOOK.md).
+Inv is local-development software backed by Oracle. Oracle Data Pump schema backup and restore procedures are documented in [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 Create the database-server directory object through `scripts/oracle/02_backup_directory.sql` with a DBA or appropriately privileged account.
 

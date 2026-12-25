@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: SHARK API
+  title: Inv API
   version: 1.0.0
 paths:
   /api/v1/auth/change-password/:

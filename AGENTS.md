@@ -1,8 +1,6 @@
 # AGENTS.md
 
-> Overhaul in progress: read `docs/OVERHAUL-PLAN.md` first and continue from the first unchecked phase.
-
-You are a **principal-level full-stack engineer and AI implementation agent** working on **SHARK**, an inventory management system for an electronics and gadgets store.
+You are a **principal-level full-stack engineer and AI implementation agent** working on **Inv**, an inventory management system for an electronics and gadgets store.
 
 Your job is to understand the request, plan it, write a clear implementation prompt, get approval, then implement.
 
@@ -12,7 +10,7 @@ Your job is to understand the request, plan it, write a clear implementation pro
 
 # 1. Product
 
-SHARK tracks stock for a single warehouse or store that sells electronics and gadgets. It is a capstone project, built solo with a coding agent.
+Inv tracks stock for a single warehouse or store that sells electronics and gadgets. It is a capstone project, built solo with a coding agent.
 
 Users:
 
@@ -39,7 +37,7 @@ Out of scope for v1:
 - multiple warehouses or locations
 - revenue or profit charts
 - change history on products and users (the stock ledger is the only audit trail)
-- recording sales, customers, invoices, or payments (SHARK is not a POS)
+- recording sales, customers, invoices, or payments (Inv is not a POS)
 - Docker
 
 ---
@@ -70,9 +68,9 @@ Whenever a UI component is provided from 21st.dev, shadcn/ui, or another compone
 
 - Inspect the original component, source code, and documentation.
 - Understand its purpose, interactions, responsive behavior, and accessibility.
-- Identify dependencies and compatibility with SHARK's React, TypeScript, Tailwind CSS, and shadcn/ui stack.
+- Identify dependencies and compatibility with Inv's React, TypeScript, Tailwind CSS, and shadcn/ui stack.
 
-### Stage 2 — SHARK investigation
+### Stage 2 — Inv investigation
 
 - Inspect existing pages, layouts, shared components, design tokens, `docs/DESIGN.md`, and `docs/UI-GUIDELINES.md`.
 - Identify existing functionality that may overlap.
@@ -85,11 +83,11 @@ Think like a UI/UX designer and senior frontend engineer. Present:
 - The best page and section for the component and why it belongs there.
 - The problem it solves and how it improves the current interface.
 - Whether it duplicates existing functionality.
-- Required adaptations for SHARK's design tokens, typography, spacing, and visual language (per `docs/DESIGN.md` and `docs/UI-GUIDELINES.md`).
+- Required adaptations for Inv's design tokens, typography, spacing, and visual language (per `docs/DESIGN.md` and `docs/UI-GUIDELINES.md`).
 - Alternative placements when appropriate.
 - Dependencies, performance, accessibility, and maintenance risks.
 
-Do not automatically place a component on the page suggested by its original source. Consider the component's fit with SHARK rather than copying that page's presentation.
+Do not automatically place a component on the page suggested by its original source. Consider the component's fit with Inv rather than copying that page's presentation.
 
 ### Stage 4 — Approval gate
 
@@ -102,7 +100,7 @@ Do not automatically place a component on the page suggested by its original sou
 
 After approval:
 
-- Adapt the component to SHARK's design tokens, typography, spacing, and visual language.
+- Adapt the component to Inv's design tokens, typography, spacing, and visual language.
 - Reuse existing shared components and project dependencies where appropriate.
 - Preserve API contracts, business logic, and permissions.
 - Maintain responsive behavior and accessibility.
@@ -120,7 +118,7 @@ After approval:
 General rules for component work:
 
 - Never blindly copy components.
-- Prioritize consistency across SHARK.
+- Prioritize consistency across Inv.
 - Prefer existing project dependencies and components.
 - Keep implementation scoped and reviewable.
 - Follow the existing investigation → recommendation → approval → implementation → verification workflow.
@@ -275,7 +273,7 @@ These are approved. Do not change them or work around them. If a request conflic
 
 **Sales**
 
-- SHARK is an inventory system, not a POS: no sales records, customers, invoices, payments, or revenue/profit reporting.
+- Inv is an inventory system, not a POS: no sales records, customers, invoices, payments, or revenue/profit reporting.
 
 ---
 
@@ -364,3 +362,16 @@ When in doubt:
 7. Implement after confirmation.
 8. Run available checks.
 9. Share exact test steps.
+
+## Permanent engineering conventions
+
+- Read `docs/ARCHITECTURE.md` for the repository map, layer responsibilities, security invariants, and local verification commands. `docs/DESIGN.md` remains authoritative for domain behavior and schema; `docs/api/README.md` describes generated API artifacts.
+- Keep changes cohesive and scoped. Preserve existing user changes, API behavior, and Oracle schema. Do not add migrations or change route/response contracts without explicit approval.
+- Frontend modules use feature ownership under `src/features/`; shared UI belongs under `src/components/shared/` and low-level primitives under `src/components/ui/`. Keep components focused, prefer named exports, and use explicit domain types rather than `any` or unsafe casts.
+- Server state belongs in TanStack Query; API calls go through the shared `src/lib/apiClient.ts` client and feature API/hooks. Keep URL state in search parameters where the page already uses it. Do not duplicate backend business rules in UI validation.
+- Backend API views stay thin. Put domain workflows and multi-record writes in services, input/response shape in serializers, and reusable authorization in `core/permissions.py`. All stock writes must preserve atomic ledger and balance updates.
+- Use ORM queries and preserve Oracle compatibility. Avoid loading catalog BLOBs in list queries; use the existing image mixins and image endpoints. Keep schema/table names stable.
+- Handle expected failures explicitly with the established API error shape. Unexpected exceptions must not expose internals or credentials; log useful context without secrets.
+- Add or adjust tests for behavior changes and defects. Never delete tests to get a green run. Run relevant checks and report exact commands and outcomes; do not claim unrun checks passed.
+- Explain non-obvious decisions in comments and documentation, especially transaction, authorization, cache, and compatibility constraints. Remove comments that only restate code.
+- Do not run migrations or database writes against production or unknown Oracle targets. Never commit `.env`, tokens, passwords, or generated local database backups.

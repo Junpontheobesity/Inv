@@ -1,8 +1,8 @@
-# SHARK UI, Motion, and UX Guidelines
+# Inv UI, Motion, and UX Guidelines
 
-**Purpose:** Centralized quality guidelines for creating, modifying, reviewing, and integrating frontend components in SHARK.
+**Purpose:** Centralized quality guidelines for creating, modifying, reviewing, and integrating frontend components in Inv.
 
-**Precedence:** [DESIGN.md](DESIGN.md) (v3 — Hybrid Slate & Cobalt) is the single source of truth for design tokens (`IBM Plex Sans`, `IBM Plex Mono`, Slate & Cobalt color palette, spacing, sizing, component standards), motion limits (`120–180ms` state transitions, `prefers-reduced-motion: reduce`), architecture, and business rules. If any guideline here conflicts with `docs/DESIGN.md`, `docs/DESIGN.md` wins.
+**Precedence:** [DESIGN.md](DESIGN.md) (v3 — Hybrid Slate & Green) is the single source of truth for design tokens (`IBM Plex Sans`, `IBM Plex Mono`, Slate & Green color palette, spacing, sizing, component standards), motion limits (`120–180ms` state transitions, `prefers-reduced-motion: reduce`), architecture, and business rules. If any guideline here conflicts with `docs/DESIGN.md`, `docs/DESIGN.md` wins.
 
 **How to apply:** All 60 principles below are design guidance, not rigid bans. Never remove a useful element or break usability just to satisfy a checklist item. Every design decision should serve clarity, speed, or accuracy in inventory work.
 
@@ -10,7 +10,7 @@
 
 ## Section 1: UI Design Quality — 20 AI Design Slop Indicators
 
-Keep SHARK looking like an intentional, compact enterprise inventory application. Avoid generic AI-generated aesthetics and visual clutter.
+Keep Inv looking like an intentional, compact enterprise inventory application. Avoid generic AI-generated aesthetics and visual clutter.
 
 ### Typography & Text
 
@@ -41,7 +41,7 @@ Keep SHARK looking like an intentional, compact enterprise inventory application
 ### Layout & Visual Structure
 
 7. **Use color shades and opacity intentionally**
-   - Use only the approved Slate & Cobalt and semantic status tokens from `docs/DESIGN.md`.
+   - Use only the approved Slate & Green and semantic status tokens from `docs/DESIGN.md`.
    - Avoid random translucent overlays, frosted-glass haze, or ad-hoc color variations that weaken contrast.
 
 8. **Avoid excessive bordered containers**
@@ -79,7 +79,7 @@ Keep SHARK looking like an intentional, compact enterprise inventory application
     - Do not use text characters as arrows, dividers, or visual placeholders.
 
 16. **Avoid excessive squircles**
-    - Use the existing SHARK border-radius scale consistently across buttons, inputs, dialogs, and cards.
+    - Use the existing Inv border-radius scale consistently across buttons, inputs, dialogs, and cards.
     - Avoid heavily rounded pill shapes on large containers or data cards.
 
 17. **Avoid excessive monospace fonts**
@@ -98,15 +98,15 @@ Keep SHARK looking like an intentional, compact enterprise inventory application
     - Keep page titles, card titles, dialog headers, and empty-state titles free of trailing periods (e.g., `No open purchase orders`).
     - Use normal punctuation only in sentences and body descriptions.
 
-### SHARK Alignment
+### Inv Alignment
 
-For all exact typography, color, contrast, layout, and component specifications, follow [DESIGN.md — Visual design system (v3)](DESIGN.md#visual-design-system-v3--hybrid-slate--cobalt) and the existing shared components (`DataTable`, `FilterBar`, `FormField`, `StatusBadge`, `ConfirmDialog`, `PageHeader`, `StatCard`, `DashboardWidget`, `ProductPicker`, `LineItemsEditor`).
+For all exact typography, color, contrast, layout, and component specifications, follow [DESIGN.md — Visual design system (v3)](DESIGN.md#visual-design-system-v3--hybrid-slate--green) and the existing shared components (`DataTable`, `FilterBar`, `FormField`, `StatusBadge`, `ConfirmDialog`, `PageHeader`, `StatCard`, `DashboardWidget`, `ProductPicker`, `LineItemsEditor`).
 
 ---
 
 ## Section 2: Motion & Animation Quality — 20 Principles
 
-Adapt these 20 motion principles to SHARK's approved constraint in `docs/DESIGN.md`: **crisp `120–180ms` state transitions only**, with **`prefers-reduced-motion: reduce` disabling animations**. Favor compositor-only properties (`transform`, `opacity`) and skip motion on high-frequency data entry. Where a principle's typical web value exceeds `180ms`, clamp it to `150–180ms` unless `docs/DESIGN.md` is updated.
+Adapt these 20 motion principles to Inv's approved constraint in `docs/DESIGN.md`: **crisp `120–180ms` state transitions only**, with **`prefers-reduced-motion: reduce` disabling animations**. Favor compositor-only properties (`transform`, `opacity`) and skip motion on high-frequency data entry. Where a principle's typical web value exceeds `180ms`, clamp it to `150–180ms` unless `docs/DESIGN.md` is updated.
 
 1. **Ease-out for entrances**
    - Use ease-out curves when dialogs, popovers, drawers, or toast notifications enter so they settle promptly under the user's cursor.
@@ -114,7 +114,7 @@ Adapt these 20 motion principles to SHARK's approved constraint in `docs/DESIGN.
 
 2. **Dropdowns at 150–250ms**
    - Keep dropdown menus, `ProductPicker` lists, and select menus responsive.
-   - SHARK adaptation: stay within `150–180ms` to match `docs/DESIGN.md`'s approved timing ceiling.
+   - Inv adaptation: stay within `150–180ms` to match `docs/DESIGN.md`'s approved timing ceiling.
 
 3. **Stagger list rows by 30ms**
    - If used for initial reveal of short, bounded lists (e.g., dashboard quick actions or small summary cards), cap total stagger tightly and never delay interactive access.
@@ -134,7 +134,7 @@ Adapt these 20 motion principles to SHARK's approved constraint in `docs/DESIGN.
 
 7. **Arcs for object movement**
    - Reserve curved motion paths for spatial transitions where an element genuinely travels across the viewport.
-   - SHARK's CRUD tables and stock forms rarely need arc movement; keep them crisp and linear/direct.
+   - Inv's CRUD tables and stock forms rarely need arc movement; keep them crisp and linear/direct.
 
 8. **Pulse to confirm success**
    - Use a brief, subtle pulse or check state on a completed action (e.g., confirming a posted receipt, issue, or saved category) paired with a toast.
@@ -182,7 +182,7 @@ Adapt these 20 motion principles to SHARK's approved constraint in `docs/DESIGN.
 
 ## Section 3: UX Laws & Psychology — 20 Principles
 
-Apply these 20 principles to make SHARK fast, predictable, and error-resistant for both Admin and Storekeeper workflows.
+Apply these 20 principles to make Inv fast, predictable, and error-resistant for both Admin and Storekeeper workflows.
 
 1. **Aesthetic-usability effect**
    - A clean, consistent, well-aligned interface feels easier to trust—critical for stock counts and ledger records where users must rely on the data.
@@ -246,10 +246,10 @@ Apply these 20 principles to make SHARK fast, predictable, and error-resistant f
 
 ### Supplementary Recommendations
 
-Additional practical heuristics useful for SHARK (kept separate from the original 20 principles above):
+Additional practical heuristics useful for Inv (kept separate from the original 20 principles above):
 
 - **Error prevention on irreversible actions:** Disable submit while in flight, show clear validation before submission, and use `ConfirmDialog` for admin-only PO cancellations and stock adjustments (ledger rows cannot be edited or deleted).
-- **Keyboard and accessibility baseline:** Maintain logical tab order, visible `#60A5FA` / cobalt focus rings, proper form labels, and WCAG 2.1 AA contrast per `docs/DESIGN.md`.
+- **Keyboard and accessibility baseline:** Maintain logical tab order, visible green focus rings (`#166534` on light surfaces and `#22C55E` on the charcoal sidebar), proper form labels, and WCAG 2.1 AA contrast per `docs/DESIGN.md`.
 - **Responsive clarity:** On tablet and mobile (`< 1024px`), collapse the sidebar into a drawer and keep primary actions and key table columns readable without trapping scroll.
 
 ---
@@ -261,7 +261,7 @@ Before implementing a new UI, redesigning an existing page, or integrating an ex
 1. Inspect the existing design tokens in `docs/DESIGN.md` and shared components in `frontend/src/components/`.
 2. Identify visual inconsistencies, unnecessary decoration, or friction points against Sections 1–3.
 3. Evaluate whether each visual or interactive element provides functional value.
-4. Recommend improvements aligned with the existing SHARK design system.
+4. Recommend improvements aligned with the existing Inv design system.
 5. Explain clearly which elements should be removed, simplified, retained, or redesigned.
 6. Present the proposed changes and affected files.
 7. Wait for explicit approval before modifying code.

@@ -1,8 +1,8 @@
-# SHARK Oracle Backup and Restore Runbook
+# Inv Oracle Backup and Restore Runbook
 
 ## Scope
 
-This runbook covers Oracle Data Pump schema backup and restore for SHARK. It is a local recovery procedure for an Oracle PDB on the developer machine.
+This runbook covers Oracle Data Pump schema backup and restore for Inv. It is a local recovery procedure for an Oracle PDB on the developer machine.
 
 The application account must not run DBA-level setup. A privileged DBA operator performs the SQL script in SQL Developer.
 

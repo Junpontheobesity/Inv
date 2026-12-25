@@ -9,7 +9,6 @@ import {
   LockKeyhole,
   UserRound,
 } from 'lucide-react'
-import { SharkLogoMark } from '@/components/shared/SharkLogoMark'
 import { Spinner } from '@/components/shared/Spinner'
 import { ApiError } from '@/lib/apiClient'
 import { useAuth } from '../useAuth'
@@ -70,7 +69,7 @@ export function LoginPage() {
       <div className="h-56 w-full overflow-hidden sm:h-72 lg:h-full">
         <img
           src="/san.gif"
-          alt="SHARK warehouse operations visual"
+          alt="Inv warehouse operations visual"
           className="block h-full w-full object-cover"
         />
       </div>
@@ -82,25 +81,11 @@ export function LoginPage() {
             className="w-full max-w-md rounded-2xl border border-border border-t-2 border-t-accent bg-surface p-5 text-foreground shadow-[0_18px_40px_-24px_rgba(15,23,42,0.18),0_4px_12px_-4px_rgba(15,23,42,0.06)] sm:p-7"
           >
             <div className="flex items-center justify-between gap-3">
-              <div
-                className="flex items-center gap-3"
-                aria-label="SHARK Warehouse Console"
-              >
-                <div
-                  aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sidebar text-sidebar-accent shadow-xs"
-                >
-                  <SharkLogoMark className="size-6" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold leading-none tracking-[0.14em] text-foreground">
-                    SHARK
-                  </p>
-                  <p className="mt-1 font-mono text-xs font-semibold leading-none tracking-[0.08em] text-muted">
-                    WAREHOUSE CONSOLE
-                  </p>
-                </div>
-              </div>
+              <img
+                src="/inv-logo.svg"
+                alt="Inv"
+                className="h-10 w-auto max-w-full object-contain"
+              />
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-secondary">
                 <span
                   aria-hidden="true"
@@ -117,7 +102,7 @@ export function LoginPage() {
             Welcome back
           </h1>
           <p className="mt-1.5 text-sm text-secondary">
-            Sign in to your SHARK warehouse console to continue
+            Sign in to your Inv warehouse console to continue
           </p>
 
           <form
@@ -270,7 +255,7 @@ export function LoginPage() {
 
         <footer className="pt-4 text-center">
           <p className="text-xs text-muted">
-            SHARK Inventory Management • Authorized Personnel Only
+            Inv Inventory Management • Authorized Personnel Only
           </p>
         </footer>
       </div>

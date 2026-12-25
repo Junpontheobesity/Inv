@@ -60,7 +60,7 @@ export function AdjustLineRow({
     <div
       role="group"
       aria-label={`Adjustment line ${index + 1}`}
-      className="grid gap-3 rounded-lg border border-border bg-background p-3 sm:grid-cols-[minmax(0,2fr)_7rem_9rem_7rem_auto] sm:items-end"
+      className="grid gap-3 rounded-lg border border-border bg-background p-3 sm:grid-cols-[minmax(0,2fr)_7rem_9rem_7rem_auto] sm:items-start"
     >
       <div className="space-y-1.5">
         <label
@@ -146,7 +146,7 @@ export function AdjustLineRow({
         aria-label={`Remove adjustment line ${index + 1}`}
         disabled={disabled || disableRemove}
         onClick={onRemove}
-        className="justify-self-start text-destructive hover:bg-out-of-stock-bg hover:text-out-of-stock sm:justify-self-end"
+        className="justify-self-start text-destructive hover:bg-out-of-stock-bg hover:text-out-of-stock sm:mt-5.5 sm:justify-self-end"
       >
         Remove
       </Button>

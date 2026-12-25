@@ -1,4 +1,4 @@
-# SHARK Inventory Management System: Design Specification
+# Inv Inventory Management System: Design Specification
 
 **Status:** approved design, ready to build. This file is the source of truth for the coding agent. If anything elsewhere conflicts with it, this file wins. To change a rule, change this file first, then the code.
 
@@ -8,7 +8,7 @@
 
 ## 1. Overview and scope
 
-SHARK manages stock for a **single warehouse or store selling electronics and gadgets**. It is a capstone project. It records what is ordered from suppliers, what arrives, what leaves and why, and it keeps a trustworthy history of every change.
+Inv manages stock for a **single warehouse or store selling electronics and gadgets**. It is a capstone project. It records what is ordered from suppliers, what arrives, what leaves and why, and it keeps a trustworthy history of every change.
 
 It is **not** a point-of-sale system. It has no sales records, customers, invoices, or payments.
 
@@ -89,7 +89,7 @@ It is **not** a point-of-sale system. It has no sales records, customers, invoic
 
 ## 3. Business rules
 
-These are the rules that make SHARK a real inventory system. They are enforced in the service layer and, where possible, by database constraints. **Never bypass them.**
+These are the rules that make Inv a real inventory system. They are enforced in the service layer and, where possible, by database constraints. **Never bypass them.**
 
 - **BR-01 Ledger.** Every stock change is a row in `stock_transactions`, grouped under a `stock_documents` header. Rows are never updated or deleted. There are no update or delete endpoints for them.
 - **BR-02 Current stock.** Current stock of a product is the sum of its ledger `quantity_change`. The product keeps a cached `quantity_on_hand`, updated in the same database transaction as the ledger row. The ledger is the truth; the cache must always be rebuildable from it.
@@ -504,18 +504,18 @@ Low stock is not its own page: it is the products list filtered by `low_stock`, 
 
 ### Layouts and guards
 
-- `AuthLayout`: split login view retaining `/san.gif` alongside the sign-in card in v3 cool-slate/cobalt tokens.
-- `AppLayout`: dark slate left sidebar (`#0F172A`, grouped as Overview, Inventory, Operations, Insights, Admin) with bottom-anchored user identity and a `#60A5FA` active/focus indicator; collapses to an icon rail on desktop (keeping all permitted routes 1-click reachable with tooltips) and to a drawer on tablet/mobile (`< 1024px`); paired with a crisp `#FFFFFF` top utility bar holding clickable breadcrumbs, SKU search, and role badge.
+- `AuthLayout`: split login view retaining `/san.gif` alongside the sign-in card in v3 cool-slate/green tokens.
+- `AppLayout`: charcoal left sidebar (`#18181B`, grouped as Overview, Inventory, Operations, Insights, Admin) with bottom-anchored user identity, a light active pill (`#F4F4F5` with `#18181B` contents), and a contrast-safe green focus ring; collapses to an icon rail on desktop (keeping all permitted routes 1-click reachable with tooltips) and to a drawer on tablet/mobile (`< 1024px`); paired with a crisp `#FFFFFF` top utility bar holding clickable breadcrumbs, SKU search, and role badge.
 - Two route guards: logged in, and admin only. Hiding menu items is cosmetic; the backend is the enforcement.
 
 ### Reusable components
 
-`DataTable` (server-side paging; natural page scroll without nested height traps; loading, empty, error states), `FilterBar`, `FormField` wrappers, `StatusBadge`, `ConfirmDialog`, toasts, `PageHeader`, `StatCard`, `DashboardWidget`, `SharkLogoMark`. The two that matter most:
+`DataTable` (server-side paging; natural page scroll without nested height traps; loading, empty, error states), `FilterBar`, `FormField` wrappers, `StatusBadge`, `ConfirmDialog`, toasts, `PageHeader`, `StatCard`, and `DashboardWidget`. Product branding uses the supplied Inv logo assets in `frontend/public`; the `SharkLogoMark` component remains an internal legacy symbol. The two components that matter most:
 
 - **`ProductPicker`:** searchable dropdown used anywhere a product is chosen.
 - **`LineItemsEditor`:** rows of product and quantity (with `SerialInput` for serialized products). The PO, receive, issue, and adjust forms all use it.
 
-### Visual design system (v3 — Hybrid Slate & Cobalt)
+### Visual design system (v3 — Hybrid Slate & Green)
 
 Readability-first Operate system with zero runtime external font requests, zero frosted-glass blur haze, and WCAG 2.1 AA/AAA verified contrast.
 
@@ -528,9 +528,11 @@ Readability-first Operate system with zero runtime external font requests, zero 
 | Primary text on card surface (`--color-surface`) | `#0F172A` | `#FFFFFF` | 17.85:1 | AAA |
 | Secondary text (`--color-secondary`) | `#334155` | `#FFFFFF` | 10.35:1 | AAA |
 | Muted text (`--color-muted`) on white / subtle (`#F1F5F9`) | `#526071` | `#FFFFFF` / `#F1F5F9` | 6.42:1 / 5.86:1 | AA |
-| Dark sidebar rail (`--color-sidebar`) text / links / muted | `#F8FAFC` / `#CBD5E1` / `#94A3B8` | `#0F172A` | 17.06:1 / 12.02:1 / 6.96:1 | AAA / AAA / AA |
-| Dark sidebar active & focus (`--color-sidebar-accent`) on rail / active pill (`#1E293B`) | `#60A5FA` | `#0F172A` / `#1E293B` | 7.02:1 / 5.75:1 | AAA / AA |
-| Primary CTA (`--color-primary` / hover `--color-primary-hover`) | `#FFFFFF` | `#1D4ED8` / `#1E40AF` | 6.70:1 / 8.72:1 | AA / AAA |
+| Sidebar idle text/icons (`--color-sidebar-secondary` / `--color-sidebar-muted`) | `#A1A1AA` | `#18181B` | 6.91:1 | AA |
+| Sidebar active text/icon (`--color-sidebar-active-foreground`) | `#18181B` | `#F4F4F5` | 16.12:1 | AAA |
+| Sidebar focus ring (`--color-sidebar-ring`) | `#22C55E` | `#18181B` | 7.78:1 | AAA |
+| Primary CTA (`--color-primary` / hover `--color-primary-hover`) | `#FFFFFF` | `#166534` / `#14532D` | 7.13:1 / 9.11:1 | AAA |
+| General focus (`--color-ring`) | `#166534` | `#FFFFFF` | 7.13:1 | AAA |
 | Interactive input/control border (`--color-border-strong`) | `#8594A7` | `#FFFFFF` | 3.09:1 | AA UI |
 | In Stock / Received (`--color-in-stock`) badge / inline (`#15803D`) | `#166534` / `#15803D` | `#ECFDF3` / `#FFFFFF` | 6.76:1 / 5.02:1 | AA |
 | Low Stock / Partial (`--color-low-stock`) badge / inline (`#B45309`) | `#92400E` / `#B45309` | `#FEF3C7` / `#FFFFFF` | 6.37:1 / 5.02:1 | AA |
@@ -553,7 +555,7 @@ After a successful mutation, invalidate related queries. A receipt refreshes the
 
 ## 7. Dashboard and analytics
 
-Rule: every widget answers a real question and comes from data we already store. **There are no revenue or profit charts**, because SHARK does not record sales and the ledger does not store selling price at issue time.
+Rule: every widget answers a real question and comes from data we already store. **There are no revenue or profit charts**, because Inv does not record sales and the ledger does not store selling price at issue time.
 
 The page is a grid of independent widgets, each with its own query, loading state, and error state, so one failing widget does not blank the page. Same dashboard for both roles; only quick actions differ.
 
@@ -667,7 +669,7 @@ flowchart LR
 flowchart LR
     AD([Admin])
     SK([Storekeeper])
-    subgraph SHARK
+    subgraph Inv
         UC1(Log in and change password)
         UC2(View dashboard)
         UC3(View products, suppliers, purchase orders)
@@ -687,7 +689,7 @@ flowchart LR
 
 ### Data flow diagram, level 1
 
-Level 0 is SHARK as one process between admin, storekeeper, and supplier.
+Level 0 is Inv as one process between admin, storekeeper, and supplier.
 
 ```mermaid
 flowchart LR
@@ -921,4 +923,4 @@ The following implementation choices are different from or additional to the ori
 | Zero-to-running setup | The design required README portability but did not specify a seed command or export script location. | README includes Oracle SQL, environment setup, migration, admin creation, seed, server, test, and troubleshooting commands. | Makes the repository reproducible on a clean Windows machine with Oracle installed. | Approved implementation choice |
 | Dashboard KPI strip | Section 7 listed 4 KPI cards including `losses (period)` with combined `low / out of stock`. | `DashboardKpiRow` renders a unified 4-cell strip: `Out of stock`, `Low stock`, `Open purchase orders`, and `Inventory value` (at cost with retail sub-line). | Gives immediate separation between critical zero-stock items and low-stock watch items without adding extra endpoints. | Approved implementation choice |
 | Report CSV export | Section 1 marked CSV export as deferred. | Streamed UTF-8 BOM CSV exports are implemented for Stock on Hand and Low Stock reports (`reports/stock-on-hand/?export=csv`, `reports/low-stock/?export=csv`). | Added in Phases 2c/8 for practical warehouse handoff with formula-injection escaping (`_safe_csv_cell`). | Implemented in Phases 2c and 8 |
-| Visual design system (v3) | Original spec defined architecture and rules only, with no color/typography tokens. | Section 6 now locks the Hybrid Slate & Cobalt v3 design system (`#0F172A` dark sidebar with `#60A5FA` active/focus, `#F8FAFC` canvas, `#1D4ED8` primary accent, red/amber/green statuses, self-hosted `IBM Plex Sans` + `IBM Plex Mono`, 100% root font size). | Eliminates `/san.gif`-coupled styling, frosted glass blur, and undersized `87.5%` root typography. | Approved in Phase 10 |
+| Visual design system (v3) | Original spec defined architecture and rules only, with no color/typography tokens. | Section 6 now documents the Hybrid Slate & Green v3 design system (`#18181B` sidebar with a `#F4F4F5` active pill and contrast-safe green focus ring, `#F8FAFC` canvas, `#166534` primary accent, red/amber/green statuses, self-hosted `IBM Plex Sans` + `IBM Plex Mono`). | Retargets brand accents while preserving semantic warning colors and layout. | Updated for the sidebar theme |

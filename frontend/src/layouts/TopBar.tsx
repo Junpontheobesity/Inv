@@ -15,7 +15,6 @@ import {
   Search,
 } from 'lucide-react'
 import { RoleBadge } from '@/components/shared/RoleBadge'
-import { SharkLogoMark } from '@/components/shared/SharkLogoMark'
 import { Spinner } from '@/components/shared/Spinner'
 import {
   Popover,
@@ -197,11 +196,11 @@ export function TopBar({
             <PanelLeft aria-hidden="true" className="size-4" />
           </button>
           <div className="flex shrink-0 items-center gap-2 lg:hidden">
-            <div className="flex size-7 items-center justify-center rounded-md bg-primary text-white">
-              <SharkLogoMark className="size-4" />
+            <div className="flex size-7 items-center justify-center rounded-md bg-white">
+              <img src="/inv-icon.svg" alt="Inv" className="size-5 object-contain" />
             </div>
             <span className="text-sm font-bold tracking-[0.08em] text-foreground">
-              SHARK
+              Inv
             </span>
           </div>
         </div>

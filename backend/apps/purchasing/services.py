@@ -117,7 +117,9 @@ def update_po(*, po: PurchaseOrder, actor: User, validated_data: dict) -> Purcha
             requested_action="update",
         )
 
-    lines = validated_data.pop("lines", None)
+    # Keep caller-owned serializer data intact; services may be reused by other
+    # callers, and mutating their input makes retry/debug behavior surprising.
+    lines = validated_data.get("lines")
     order_date = validated_data.get("order_date", locked_po.order_date)
     expected_date = validated_data.get("expected_date", locked_po.expected_date)
     if order_date and expected_date and expected_date < order_date:
@@ -131,6 +133,8 @@ def update_po(*, po: PurchaseOrder, actor: User, validated_data: dict) -> Purcha
         "notes",
     }
     for field, value in validated_data.items():
+        if field == "lines":
+            continue
         if field not in editable_fields:
             raise ValidationError(
                 {field: ["This field is not editable."]}

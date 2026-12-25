@@ -72,6 +72,23 @@ class PurchaseOrderServiceTests(TestCase):
         self.assertEqual(item.quantity_ordered, 8)
         self.assertEqual(item.unit_cost, Decimal("95.00"))
 
+    def test_update_draft_does_not_mutate_validated_data(self):
+        po = create_po(
+            actor=self.admin,
+            supplier_id=self.supplier.id,
+            lines=[self.line(quantity=5)],
+        )
+        validated_data = {
+            "notes": "Updated",
+            "lines": [self.line(quantity=8, cost="95.00")],
+        }
+
+        update_po(po=po, actor=self.admin, validated_data=validated_data)
+
+        self.assertIn("lines", validated_data)
+        self.assertEqual(validated_data["notes"], "Updated")
+        self.assertEqual(validated_data["lines"][0]["quantity_ordered"], 8)
+
     def test_update_rejects_every_non_draft_status(self):
         for status in (
             PurchaseOrder.Status.ORDERED,

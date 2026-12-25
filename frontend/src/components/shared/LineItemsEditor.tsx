@@ -95,7 +95,7 @@ export function LineItemsEditor({
             key={item.key}
             role="group"
             aria-label={`Line item ${index + 1}`}
-            className="grid gap-3 rounded-lg border border-border bg-surface-subtle/40 p-3 sm:grid-cols-[minmax(0,2fr)_minmax(7rem,1fr)_auto] sm:items-end"
+            className="grid gap-3 rounded-lg border border-border bg-surface-subtle/40 p-3 sm:grid-cols-[minmax(0,2fr)_minmax(7rem,1fr)_auto] sm:items-start"
           >
             <div className="space-y-1.5">
               <label
@@ -234,7 +234,7 @@ export function LineItemsEditor({
               onClick={() =>
                 onChange(value.filter((current) => current.key !== item.key))
               }
-              className="justify-self-start text-destructive hover:bg-out-of-stock-bg hover:text-out-of-stock sm:justify-self-end"
+              className="justify-self-start text-destructive hover:bg-out-of-stock-bg hover:text-out-of-stock sm:mt-5.5 sm:justify-self-end"
             >
               Remove
             </Button>

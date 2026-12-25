@@ -1,4 +1,4 @@
-# SHARK Frontend
+# Inv Frontend
 
 ## Prerequisites
 

@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { ChevronRight, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { RoleBadge } from '@/components/shared/RoleBadge'
-import { SharkLogoMark } from '@/components/shared/SharkLogoMark'
 import type { AuthRole, AuthUser } from '@/features/auth/types'
 import {
   getNavigationGroups,
@@ -62,7 +61,7 @@ function DrawerNavigationLinks({
 
         return (
           <div key={group.id}>
-            <p className="mb-1 px-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-sidebar-muted">
+            <p className="mb-1 px-2.5 text-xs font-semibold text-sidebar-muted">
               {group.label}
             </p>
             <div className="space-y-0.5">
@@ -75,23 +74,17 @@ function DrawerNavigationLinks({
                     to={item.to}
                     aria-current={active ? 'page' : undefined}
                     onClick={onNavigate}
-                    className={`group relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
+                    className={`group relative flex h-10 items-center gap-3 rounded-[6px] px-3 text-sm font-medium outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
                       active
-                        ? 'bg-sidebar-active font-semibold text-sidebar-accent'
-                        : 'text-sidebar-secondary hover:bg-sidebar-active hover:text-sidebar-foreground'
+                        ? 'bg-sidebar-active font-semibold text-sidebar-active-foreground'
+                        : 'text-sidebar-secondary hover:bg-sidebar-hover hover:text-sidebar-foreground'
                     }`}
                   >
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-sidebar-accent"
-                      />
-                    )}
                     <Icon
                       aria-hidden="true"
                       className={`size-4 shrink-0 ${
                         active
-                          ? 'text-sidebar-accent'
+                          ? 'text-sidebar-active-foreground'
                           : 'text-sidebar-muted group-hover:text-sidebar-foreground'
                       }`}
                       strokeWidth={active ? 2.25 : 2}
@@ -100,7 +93,7 @@ function DrawerNavigationLinks({
                     {active && (
                       <ChevronRight
                         aria-hidden="true"
-                        className="size-3.5 shrink-0 text-sidebar-accent"
+                        className="size-3.5 shrink-0 text-sidebar-active-foreground"
                       />
                     )}
                   </Link>
@@ -207,16 +200,13 @@ export function Sidebar({
           }`}
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-white">
-              <SharkLogoMark className="size-4.5" />
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white">
+              <img src="/inv-icon.svg" alt="Inv" className="size-6 object-contain" />
             </div>
             {!collapsed && (
               <div className="min-w-0 overflow-hidden whitespace-nowrap">
                 <p className="text-sm font-bold leading-none tracking-[0.08em] text-sidebar-foreground">
-                  SHARK
-                </p>
-                <p className="mt-1 text-xs leading-none text-sidebar-muted">
-                  Warehouse Ops
+                  Inv
                 </p>
               </div>
             )}
@@ -258,23 +248,17 @@ export function Sidebar({
                           showTooltip(item.label, event.currentTarget)
                         }
                         onBlur={clearTooltip}
-                        className={`group relative flex h-10 w-full shrink-0 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
+                        className={`group relative flex h-10 w-full shrink-0 items-center justify-center rounded-[6px] outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
                           active
-                            ? 'bg-sidebar-active text-sidebar-accent'
-                            : 'text-sidebar-secondary hover:bg-sidebar-active hover:text-sidebar-foreground'
+                            ? 'bg-sidebar-active text-sidebar-active-foreground'
+                            : 'text-sidebar-secondary hover:bg-sidebar-hover hover:text-sidebar-foreground'
                         }`}
                       >
-                        {active && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-sidebar-accent"
-                          />
-                        )}
                         <Icon
                           aria-hidden="true"
                           className={`size-4 shrink-0 ${
                             active
-                              ? 'text-sidebar-accent'
+                              ? 'text-sidebar-active-foreground'
                               : 'text-sidebar-muted group-hover:text-sidebar-foreground'
                           }`}
                           strokeWidth={active ? 2.25 : 2}
@@ -299,7 +283,7 @@ export function Sidebar({
                   key={group.id}
                   className={groupIndex < groups.length - 1 ? 'mb-2.5' : ''}
                 >
-                  <p className="mb-1 px-2.5 text-xs font-semibold uppercase leading-4 tracking-[0.06em] text-sidebar-muted">
+                  <p className="mb-1 px-2.5 text-xs font-semibold leading-4 text-sidebar-muted">
                     {group.label}
                   </p>
                   <div className="space-y-0.5">
@@ -311,23 +295,17 @@ export function Sidebar({
                           key={item.to}
                           to={item.to}
                           aria-current={active ? 'page' : undefined}
-                          className={`group relative flex h-10 min-w-0 items-center gap-2 rounded-md pl-2.5 pr-2 text-sm font-medium outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
+                          className={`group relative flex h-10 min-w-0 items-center gap-2 rounded-[6px] pl-2.5 pr-2 text-sm font-medium outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
                             active
-                              ? 'bg-sidebar-active font-semibold text-sidebar-accent'
-                              : 'text-sidebar-secondary hover:bg-sidebar-active hover:text-sidebar-foreground'
+                              ? 'bg-sidebar-active font-semibold text-sidebar-active-foreground'
+                              : 'text-sidebar-secondary hover:bg-sidebar-hover hover:text-sidebar-foreground'
                           }`}
                         >
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-sidebar-accent"
-                            />
-                          )}
                           <Icon
                             aria-hidden="true"
                             className={`size-4 shrink-0 ${
                               active
-                                ? 'text-sidebar-accent'
+                                ? 'text-sidebar-active-foreground'
                                 : 'text-sidebar-muted group-hover:text-sidebar-foreground'
                             }`}
                             strokeWidth={active ? 2.25 : 2}
@@ -362,13 +340,13 @@ export function Sidebar({
                   : undefined
               }
               onBlur={collapsed ? clearTooltip : undefined}
-              className={`group relative flex items-center gap-2.5 rounded-md p-1.5 outline-none transition-colors hover:bg-sidebar-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
+              className={`group relative flex items-center gap-2.5 rounded-md p-1.5 outline-none transition-colors hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
                 collapsed ? 'justify-center' : ''
               }`}
             >
               <span
                 aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-md border border-sidebar-control-border bg-sidebar-active text-xs font-bold text-sidebar-accent"
+                className="flex size-8 shrink-0 items-center justify-center rounded-md border border-sidebar-control-border bg-sidebar-hover text-xs font-bold text-sidebar-accent"
               >
                 {getUserInitials(user.full_name, user.username)}
               </span>
@@ -422,12 +400,12 @@ export function Sidebar({
           >
             <div className="mb-5 flex items-center justify-between gap-2 border-b border-sidebar-border pb-3.5">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-white">
-                  <SharkLogoMark className="size-4.5" />
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white">
+                  <img src="/inv-icon.svg" alt="Inv" className="size-6 object-contain" />
                 </div>
                 <div className="min-w-0">
                   <span className="block text-sm font-bold leading-none tracking-[0.08em] text-sidebar-foreground">
-                    SHARK
+                    Inv
                   </span>
                   <div className="mt-1.5">
                     <RoleBadge role={role} />
@@ -437,7 +415,7 @@ export function Sidebar({
               <button
                 type="button"
                 aria-label="Close navigation"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-sidebar-control-border bg-sidebar-active text-sidebar-secondary outline-none transition-colors hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-sidebar-control-border bg-sidebar-hover text-sidebar-secondary outline-none transition-colors hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring"
                 onClick={onCloseDrawer}
               >
                 <X aria-hidden="true" className="size-4" />

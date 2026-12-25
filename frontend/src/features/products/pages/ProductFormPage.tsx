@@ -569,7 +569,7 @@ export function ProductFormPage() {
                 </div>
               </dl>
               <p className="mt-3 text-xs text-muted">
-                Margin is for pricing reference only — SHARK does not record sales or profit.
+                Margin is for pricing reference only — Inv does not record sales or profit.
               </p>
             </div>
           </section>

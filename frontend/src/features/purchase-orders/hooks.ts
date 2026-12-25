@@ -1,5 +1,10 @@
 import { dashboardKeys, purchaseOrderKeys, reportKeys } from '@/lib/queryKeys'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import {
   cancelPurchaseOrder,
   createPurchaseOrder,
@@ -15,6 +20,17 @@ import type {
 } from './types'
 
 export { purchaseOrderKeys }
+
+function invalidatePurchaseOrderData(queryClient: QueryClient, id?: number) {
+  void queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.lists() })
+  if (id !== undefined) {
+    void queryClient.invalidateQueries({
+      queryKey: purchaseOrderKeys.detail(id),
+    })
+  }
+  void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
+  void queryClient.invalidateQueries({ queryKey: reportKeys.all })
+}
 
 export function usePurchaseOrders(params: PurchaseOrderListParams = {}) {
   return useQuery({
@@ -36,9 +52,7 @@ export function useCreatePurchaseOrder() {
   return useMutation({
     mutationFn: (input: PurchaseOrderInput) => createPurchaseOrder(input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.lists() })
-      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-      void queryClient.invalidateQueries({ queryKey: reportKeys.all })
+      invalidatePurchaseOrderData(queryClient)
     },
   })
 }
@@ -49,12 +63,7 @@ export function useUpdatePurchaseOrder(id: number) {
     mutationFn: (input: PurchaseOrderUpdateInput) =>
       updatePurchaseOrder(id, input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.lists() })
-      void queryClient.invalidateQueries({
-        queryKey: purchaseOrderKeys.detail(id),
-      })
-      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-      void queryClient.invalidateQueries({ queryKey: reportKeys.all })
+      invalidatePurchaseOrderData(queryClient, id)
     },
   })
 }
@@ -64,12 +73,7 @@ export function useMarkPurchaseOrderOrdered(id: number) {
   return useMutation({
     mutationFn: () => markPurchaseOrderOrdered(id),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.lists() })
-      void queryClient.invalidateQueries({
-        queryKey: purchaseOrderKeys.detail(id),
-      })
-      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-      void queryClient.invalidateQueries({ queryKey: reportKeys.all })
+      invalidatePurchaseOrderData(queryClient, id)
     },
   })
 }
@@ -79,12 +83,7 @@ export function useCancelPurchaseOrder(id: number) {
   return useMutation({
     mutationFn: () => cancelPurchaseOrder(id),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.lists() })
-      void queryClient.invalidateQueries({
-        queryKey: purchaseOrderKeys.detail(id),
-      })
-      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-      void queryClient.invalidateQueries({ queryKey: reportKeys.all })
+      invalidatePurchaseOrderData(queryClient, id)
     },
   })
 }
