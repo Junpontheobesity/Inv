@@ -1,14 +1,15 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
-from rest_framework import viewsets
+from rest_framework import status, viewsets
 from rest_framework.filters import SearchFilter
+from rest_framework.response import Response
 
 from core.mixins import CatalogImageViewMixin
 from core.permissions import AdminWriteActiveReadMixin
 
 from .models import Category, Product
 from .serializers import CategorySerializer, ProductSerializer
-from .services import LOW_STOCK_Q, OUT_OF_STOCK_Q
+from .services import LOW_STOCK_Q, OUT_OF_STOCK_Q, delete_category
 
 
 @extend_schema(tags=["categories"])
@@ -19,7 +20,7 @@ class CategoryViewSet(
 ):
     queryset = Category.objects.defer("image").order_by("name", "id")
     serializer_class = CategorySerializer
-    http_method_names = ("get", "post", "patch", "head", "options")
+    http_method_names = ("get", "post", "patch", "delete", "head", "options")
 
     @extend_schema(summary="List categories", description="Permissions: authenticated active user.")
     def list(self, request, *args, **kwargs):
@@ -57,6 +58,22 @@ class CategoryViewSet(
     )
     def partial_update(self, request, *args, **kwargs):
         return super().partial_update(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Delete a category",
+        description="Permissions: admin only. Blocked with 409 if referenced by products.",
+        responses={
+            204: OpenApiResponse(description="Deleted."),
+            401: OpenApiResponse(description="not_authenticated."),
+            403: OpenApiResponse(description="permission_denied."),
+            404: OpenApiResponse(description="not_found."),
+            409: OpenApiResponse(description="resource_in_use."),
+            500: OpenApiResponse(description="unexpected_error."),
+        },
+    )
+    def destroy(self, request, *args, **kwargs):
+        delete_category(category=self.get_object())
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @extend_schema(tags=["products"])

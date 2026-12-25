@@ -61,6 +61,19 @@ class IdempotencyConflict(APIException):
     )
 
 
+class ResourceInUse(APIException):
+    status_code = 409
+    default_code = "resource_in_use"
+    default_detail = (
+        "This record cannot be deleted because it is referenced by other records."
+    )
+
+    def __init__(self, message: str | None = None, *, details: dict | None = None):
+        super().__init__()
+        self.message = message or self.default_detail
+        self.detail = details if details is not None else self.message
+
+
 _STATUS_ERROR_MAP: dict[int, tuple[str, str]] = {
     400: ("validation_error", "Validation error."),
     401: (
@@ -100,6 +113,8 @@ def _resolve_error_metadata(exc, drf_response) -> tuple[int, str, str]:
             "invalid_status_transition",
             "The purchase order status transition is not allowed.",
         )
+    if isinstance(exc, ResourceInUse):
+        return 409, exc.default_code, exc.message
     if isinstance(
         exc,
         (InsufficientStock, OverReceipt, DuplicateSerial, IdempotencyConflict),

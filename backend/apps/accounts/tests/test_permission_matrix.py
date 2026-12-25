@@ -164,6 +164,7 @@ class CatalogEndpointPermissionMatrixTests(TestCase):
                 {"description": "Blocked"},
                 format="json",
             ),
+            self.client.delete(f"/api/v1/categories/{self.category.id}/"),
             self.client.post(
                 "/api/v1/products/",
                 {
@@ -190,6 +191,7 @@ class CatalogEndpointPermissionMatrixTests(TestCase):
         responses = [
             self.client.get("/api/v1/categories/"),
             self.client.get(f"/api/v1/categories/{self.category.id}/"),
+            self.client.delete(f"/api/v1/categories/{self.category.id}/"),
             self.client.post(
                 "/api/v1/categories/",
                 {"name": "Blocked"},
@@ -459,6 +461,7 @@ class CompleteRegisteredEndpointPermissionMatrixTests(TestCase):
         ("POST", "category-list"): "admin",
         ("GET", "category-detail"): "active",
         ("PATCH", "category-detail"): "admin",
+        ("DELETE", "category-detail"): "admin",
         ("GET", "category-image"): "active",
         ("GET", "product-list"): "active",
         ("POST", "product-list"): "admin",
@@ -469,6 +472,7 @@ class CompleteRegisteredEndpointPermissionMatrixTests(TestCase):
         ("POST", "supplier-list"): "admin",
         ("GET", "supplier-detail"): "active",
         ("PATCH", "supplier-detail"): "admin",
+        ("DELETE", "supplier-detail"): "admin",
         ("GET", "supplier-image"): "active",
         ("GET", "purchase-order-list"): "active",
         ("POST", "purchase-order-list"): "admin",

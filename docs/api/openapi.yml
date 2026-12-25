@@ -288,6 +288,35 @@ paths:
           description: not_found.
         '500':
           description: unexpected_error.
+    delete:
+      operationId: v1_categories_destroy
+      description: 'Permissions: admin only. Blocked with 409 if referenced by products.'
+      summary: Delete a category
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this category.
+        required: true
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          description: not_authenticated.
+        '403':
+          description: permission_denied.
+        '404':
+          description: not_found.
+        '409':
+          description: resource_in_use.
+        '500':
+          description: unexpected_error.
   /api/v1/categories/{id}/image/:
     get:
       operationId: v1_categories_image_retrieve
@@ -1606,6 +1635,36 @@ paths:
           description: permission_denied.
         '404':
           description: not_found.
+        '500':
+          description: unexpected_error.
+    delete:
+      operationId: v1_suppliers_destroy
+      description: 'Permissions: admin only. Blocked with 409 if referenced by purchase
+        orders.'
+      summary: Delete a supplier
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this supplier.
+        required: true
+      tags:
+      - suppliers
+      security:
+      - jwtAuth: []
+      - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          description: not_authenticated.
+        '403':
+          description: permission_denied.
+        '404':
+          description: not_found.
+        '409':
+          description: resource_in_use.
         '500':
           description: unexpected_error.
   /api/v1/suppliers/{id}/image/:

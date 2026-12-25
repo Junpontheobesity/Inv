@@ -209,14 +209,43 @@ class SupplierApiTests(TestCase):
         self.assertIn(self.inactive_supplier.id, inactive_ids)
         self.assertNotIn(self.supplier.id, inactive_ids)
 
-    def test_supplier_delete_route_is_not_exposed(self):
+    def test_admin_can_delete_unreferenced_supplier(self):
+        self.authenticate(self.admin)
+
+        response = self.client.delete(
+            f"/api/v1/suppliers/{self.inactive_supplier.id}/"
+        )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(
+            Supplier.objects.filter(id=self.inactive_supplier.id).exists()
+        )
+
+    def test_storekeeper_cannot_delete_supplier(self):
+        self.authenticate(self.keeper)
+
+        response = self.client.delete(
+            f"/api/v1/suppliers/{self.supplier.id}/"
+        )
+
+        self.assert_error(response, 403, "permission_denied")
+        self.assertTrue(Supplier.objects.filter(id=self.supplier.id).exists())
+
+    def test_admin_cannot_delete_referenced_supplier(self):
+        PurchaseOrder.objects.create(
+            supplier=self.supplier,
+            created_by=self.admin,
+            status=PurchaseOrder.Status.DRAFT,
+        )
         self.authenticate(self.admin)
 
         response = self.client.delete(
             f"/api/v1/suppliers/{self.supplier.id}/"
         )
 
-        self.assertIn(response.status_code, (404, 405))
+        self.assert_error(response, 409, "resource_in_use")
+        self.assertIn(self.supplier.name, response.data["message"])
+        self.assertIn("purchase orders", response.data["message"])
         self.assertTrue(Supplier.objects.filter(id=self.supplier.id).exists())
 
     def test_openapi_schema_lists_supplier_routes(self):

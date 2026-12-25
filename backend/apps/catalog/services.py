@@ -1,8 +1,11 @@
 from django.db import transaction
 from django.db.models import F, Q
+from django.db.models.deletion import ProtectedError
 from rest_framework.exceptions import ValidationError
 
-from .models import Product
+from core.exceptions import ResourceInUse
+
+from .models import Category, Product
 
 
 LOW_STOCK_Q = Q(
@@ -42,3 +45,22 @@ def update_product(*, product: Product, validated_data: dict) -> Product:
         setattr(locked, attr, value)
     locked.save()
     return locked
+
+
+@transaction.atomic
+def delete_category(*, category: Category) -> None:
+    locked = (
+        Category.objects.select_for_update()
+        .defer("image")
+        .get(pk=category.pk)
+    )
+    reason = (
+        f"Cannot delete category '{locked.name}' because it is referenced by "
+        "existing products."
+    )
+    if locked.products.exists():
+        raise ResourceInUse(reason)
+    try:
+        locked.delete()
+    except ProtectedError:
+        raise ResourceInUse(reason)

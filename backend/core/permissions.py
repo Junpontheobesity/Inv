@@ -22,7 +22,7 @@ class IsAdmin(BasePermission):
 
 class AdminWriteActiveReadMixin:
     permission_classes = (IsActiveUser,)
-    admin_write_actions = ("create", "update", "partial_update")
+    admin_write_actions = ("create", "update", "partial_update", "destroy")
 
     def get_permissions(self):
         if self.action in self.admin_write_actions:

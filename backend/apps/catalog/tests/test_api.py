@@ -576,18 +576,42 @@ class CatalogApiTests(TestCase):
         self.assertIn("List categories", schema)
         self.assertIn("List products", schema)
 
-    def test_catalog_delete_routes_are_not_exposed(self):
+    def test_product_delete_route_is_not_exposed(self):
         self.authenticate(self.admin)
 
-        category_response = self.client.delete(
-            f"/api/v1/categories/{self.audio.id}/"
-        )
         product_response = self.client.delete(
             f"/api/v1/products/{self.low_product.id}/"
         )
 
-        self.assertIn(category_response.status_code, (404, 405))
         self.assertIn(product_response.status_code, (404, 405))
+
+    def test_admin_can_delete_unreferenced_category(self):
+        unused = Category.objects.create(name="Unused Cables")
+        self.authenticate(self.admin)
+
+        response = self.client.delete(f"/api/v1/categories/{unused.id}/")
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Category.objects.filter(id=unused.id).exists())
+
+    def test_storekeeper_cannot_delete_category(self):
+        unused = Category.objects.create(name="Protected Cables")
+        self.authenticate(self.keeper)
+
+        response = self.client.delete(f"/api/v1/categories/{unused.id}/")
+
+        self.assert_error(response, 403, "permission_denied")
+        self.assertTrue(Category.objects.filter(id=unused.id).exists())
+
+    def test_admin_cannot_delete_referenced_category(self):
+        self.authenticate(self.admin)
+
+        response = self.client.delete(f"/api/v1/categories/{self.audio.id}/")
+
+        self.assert_error(response, 409, "resource_in_use")
+        self.assertIn(self.audio.name, response.data["message"])
+        self.assertIn("products", response.data["message"])
+        self.assertTrue(Category.objects.filter(id=self.audio.id).exists())
 
     def test_product_serials_endpoint_returns_rows_to_admin_and_storekeeper(self):
         self.normal_product.tracks_serial = 1

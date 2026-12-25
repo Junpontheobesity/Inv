@@ -1,10 +1,11 @@
 from django.db import transaction
+from django.db.models.deletion import ProtectedError
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.accounts.models import User
 from apps.catalog.models import Product
 
-from core.exceptions import InvalidStatusTransition
+from core.exceptions import InvalidStatusTransition, ResourceInUse
 
 from .models import PurchaseOrder, PurchaseOrderItem, Supplier
 
@@ -210,3 +211,22 @@ def cancel(*, po: PurchaseOrder) -> PurchaseOrder:
     locked_po.status = PurchaseOrder.Status.CANCELLED
     locked_po.save(update_fields=["status", "updated_at"])
     return locked_po
+
+
+@transaction.atomic
+def delete_supplier(*, supplier: Supplier) -> None:
+    locked = (
+        Supplier.objects.select_for_update()
+        .defer("image")
+        .get(pk=supplier.pk)
+    )
+    reason = (
+        f"Cannot delete supplier '{locked.name}' because it is referenced by "
+        "existing purchase orders."
+    )
+    if locked.purchase_orders.exists():
+        raise ResourceInUse(reason)
+    try:
+        locked.delete()
+    except ProtectedError:
+        raise ResourceInUse(reason)

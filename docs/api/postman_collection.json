@@ -170,6 +170,35 @@
           }
         },
         {
+          "name": "Delete a category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{{baseUrl}}}/api/v1/categories/{{id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{id}"
+              ]
+            },
+            "description": "Delete a category"
+          }
+        },
+        {
           "name": "Retrieve catalog image",
           "request": {
             "method": "GET",
@@ -748,6 +777,35 @@
                 }
               }
             }
+          }
+        },
+        {
+          "name": "Delete a supplier",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{{baseUrl}}}/api/v1/suppliers/{{id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suppliers",
+                "{id}"
+              ]
+            },
+            "description": "Delete a supplier"
           }
         },
         {

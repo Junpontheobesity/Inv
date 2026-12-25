@@ -17,7 +17,7 @@ from .serializers import (
     PurchaseOrderUpdateSerializer,
     SupplierSerializer,
 )
-from .services import cancel, create_po, mark_ordered, update_po
+from .services import cancel, create_po, delete_supplier, mark_ordered, update_po
 
 
 @extend_schema(tags=["suppliers"])
@@ -28,7 +28,7 @@ class SupplierViewSet(
 ):
     queryset = Supplier.objects.defer("image").order_by("name", "id")
     serializer_class = SupplierSerializer
-    http_method_names = ("get", "post", "patch", "head", "options")
+    http_method_names = ("get", "post", "patch", "delete", "head", "options")
     filter_backends = (DjangoFilterBackend,)
     filterset_fields = ("is_active",)
 
@@ -95,6 +95,22 @@ class SupplierViewSet(
     )
     def partial_update(self, request, *args, **kwargs):
         return super().partial_update(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Delete a supplier",
+        description="Permissions: admin only. Blocked with 409 if referenced by purchase orders.",
+        responses={
+            204: OpenApiResponse(description="Deleted."),
+            401: OpenApiResponse(description="not_authenticated."),
+            403: OpenApiResponse(description="permission_denied."),
+            404: OpenApiResponse(description="not_found."),
+            409: OpenApiResponse(description="resource_in_use."),
+            500: OpenApiResponse(description="unexpected_error."),
+        },
+    )
+    def destroy(self, request, *args, **kwargs):
+        delete_supplier(supplier=self.get_object())
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @extend_schema(tags=["purchase-orders"])

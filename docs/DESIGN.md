@@ -83,7 +83,7 @@ It is **not** a point-of-sale system. It has no sales records, customers, invoic
 | audit trail | the stock ledger is the only audit trail in v1 (no change history on products or users) |
 | authentication | JWT. Access token 15 minutes, refresh token 1 day, rotating and blacklisted. Access token held in memory, refresh token in localStorage for v1 |
 | dashboard | same dashboard for both roles; only quick actions differ |
-| deletion | nothing referenced is hard-deleted; products, suppliers, users are deactivated |
+| deletion | unreferenced categories and suppliers may be hard-deleted (admin only); nothing referenced is hard-deleted; products, suppliers, and users are deactivated |
 
 ---
 
@@ -102,7 +102,7 @@ These are the rules that make Inv a real inventory system. They are enforced in 
 - **BR-09 Locking.** Services lock the affected product rows (and PO line rows on receive) with `select_for_update`, always in ascending id order, to prevent lost updates and deadlocks.
 - **BR-10 PO lifecycle.** DRAFT, ORDERED, PARTIALLY_RECEIVED, RECEIVED, CANCELLED. Status changes only through the actions and the receive service, never by a plain update. Lines are editable only in DRAFT. Admin can cancel from DRAFT, ORDERED, or PARTIALLY_RECEIVED (cancelling a partially received PO cancels only the remainder).
 - **BR-11 Cost.** Every ledger line stores the unit cost at the time. A receipt updates the product's current cost to the receipt line's cost.
-- **BR-12 Deactivation.** Products, suppliers, and users are deactivated, never deleted once referenced (foreign keys use PROTECT).
+- **BR-12 Deactivation.** Unreferenced categories and suppliers may be hard-deleted by an admin. Referenced records are never deleted (foreign keys use PROTECT and API deletes return `409`). Products, suppliers, and users are deactivated instead.
 - **BR-13 Serial products.** Flagged products track serial numbers per unit. Serials are unique system-wide with status IN_STOCK or OUT. Receiving and issuing must name the exact serials, and for these products on hand equals the count of IN_STOCK serials. Receipts create IN_STOCK serial rows; issues and negative adjustments move named IN_STOCK serials to OUT; positive adjustments create IN_STOCK serial rows.
 - **BR-14 Low stock.** Low: `0 < quantity_on_hand <= reorder_level`. Out of stock: `quantity_on_hand = 0`. Active products only.
 - **BR-15 Accuracy.** A `verify_stock` command compares each product's cached on hand against the ledger sum. If they disagree, the repair rebuilds the cache from the ledger. It never edits the ledger.
