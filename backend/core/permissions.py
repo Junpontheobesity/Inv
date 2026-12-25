@@ -18,3 +18,13 @@ class IsAdmin(BasePermission):
             and user.is_active
             and user.role == User.Role.ADMIN
         )
+
+
+class AdminWriteActiveReadMixin:
+    permission_classes = (IsActiveUser,)
+    admin_write_actions = ("create", "update", "partial_update")
+
+    def get_permissions(self):
+        if self.action in self.admin_write_actions:
+            return [IsAdmin()]
+        return [IsActiveUser()]

@@ -34,15 +34,25 @@ from .services import (
 )
 
 
-def _validated_report_category(request):
-    categories = request.query_params.getlist("category")
-    if len(categories) > 1:
-        raise ValidationError({"category": "Only one category value is allowed."})
+def _validated_single_query_param(request, param_name: str, serializer_class):
+    values = request.query_params.getlist(param_name)
+    if len(values) > 1:
+        raise ValidationError(
+            {param_name: f"Only one {param_name} value is allowed."}
+        )
 
-    data = {"category": categories[0]} if categories else {}
-    serializer = ReportCategorySerializer(data=data)
+    data = {param_name: values[0]} if values else {}
+    serializer = serializer_class(data=data)
     serializer.is_valid(raise_exception=True)
-    return serializer.validated_data.get("category")
+    return serializer.validated_data.get(param_name)
+
+
+def _validated_report_category(request):
+    return _validated_single_query_param(
+        request,
+        "category",
+        ReportCategorySerializer,
+    )
 
 
 class DashboardSummaryView(APIView):
@@ -65,15 +75,12 @@ class DashboardSummaryView(APIView):
     )
 
     def get(self, request):
-        periods = request.query_params.getlist("period")
-        if len(periods) > 1:
-            raise ValidationError({"period": "Only one period value is allowed."})
-
-        data = {"period": periods[0]} if periods else {}
-        serializer = DashboardSummaryPeriodSerializer(data=data)
-        serializer.is_valid(raise_exception=True)
-        period_days = int(serializer.validated_data["period"])
-        return Response(get_dashboard_summary(period_days))
+        period = _validated_single_query_param(
+            request,
+            "period",
+            DashboardSummaryPeriodSerializer,
+        )
+        return Response(get_dashboard_summary(int(period)))
 
 
 class DashboardMovementView(APIView):
@@ -102,15 +109,12 @@ class DashboardMovementView(APIView):
         },
     )
     def get(self, request):
-        periods = request.query_params.getlist("period")
-        if len(periods) > 1:
-            raise ValidationError({"period": "Only one period value is allowed."})
-
-        data = {"period": periods[0]} if periods else {}
-        serializer = DashboardMovementPeriodSerializer(data=data)
-        serializer.is_valid(raise_exception=True)
-        period_days = int(serializer.validated_data["period"])
-        return Response(get_dashboard_movement(period_days))
+        period = _validated_single_query_param(
+            request,
+            "period",
+            DashboardMovementPeriodSerializer,
+        )
+        return Response(get_dashboard_movement(int(period)))
 
 
 class DashboardValueByCategoryView(APIView):

@@ -12,10 +12,6 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
 
 
-class RefreshSerializer(serializers.Serializer):
-    refresh = serializers.CharField()
-
-
 class LogoutSerializer(serializers.Serializer):
     refresh = serializers.CharField()
 

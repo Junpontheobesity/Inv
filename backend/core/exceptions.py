@@ -61,6 +61,68 @@ class IdempotencyConflict(APIException):
     )
 
 
+_STATUS_ERROR_MAP: dict[int, tuple[str, str]] = {
+    400: ("validation_error", "Validation error."),
+    401: (
+        "not_authenticated",
+        "Authentication credentials were not provided or are invalid.",
+    ),
+    403: (
+        "permission_denied",
+        "You do not have permission to perform this action.",
+    ),
+    404: ("not_found", "The requested resource was not found."),
+    405: ("method_not_allowed", "Method not allowed."),
+    406: (
+        "not_acceptable",
+        "Could not satisfy the request Accept header.",
+    ),
+    415: ("unsupported_media_type", "Unsupported media type in request."),
+    429: ("throttled", "Request limit exceeded."),
+}
+
+_EXCEPTION_STATUS_MAP: tuple[tuple[type | tuple[type, ...], int], ...] = (
+    ((ValidationError, ParseError), 400),
+    ((AuthenticationFailed, NotAuthenticated), 401),
+    (PermissionDenied, 403),
+    ((NotFound, Http404), 404),
+    (MethodNotAllowed, 405),
+    (NotAcceptable, 406),
+    (UnsupportedMediaType, 415),
+    (Throttled, 429),
+)
+
+
+def _resolve_error_metadata(exc, drf_response) -> tuple[int, str, str]:
+    if isinstance(exc, InvalidStatusTransition):
+        return (
+            409,
+            "invalid_status_transition",
+            "The purchase order status transition is not allowed.",
+        )
+    if isinstance(
+        exc,
+        (InsufficientStock, OverReceipt, DuplicateSerial, IdempotencyConflict),
+    ):
+        return 409, exc.default_code, str(exc.default_detail)
+
+    for exc_type, status_code in _EXCEPTION_STATUS_MAP:
+        if isinstance(exc, exc_type):
+            code, message = _STATUS_ERROR_MAP[status_code]
+            return status_code, code, message
+
+    if drf_response is not None:
+        status_code = drf_response.status_code
+        mapped = _STATUS_ERROR_MAP.get(status_code)
+        if mapped is not None:
+            return status_code, mapped[0], mapped[1]
+        logger.exception("Unhandled API exception", exc_info=exc)
+        return status_code, "unexpected_error", "An unexpected error occurred."
+
+    logger.exception("Unhandled API exception", exc_info=exc)
+    return 500, "unexpected_error", "An unexpected error occurred."
+
+
 def _details(detail):
     if isinstance(detail, dict):
         return detail
@@ -119,85 +181,7 @@ def custom_exception_handler(exc, context):
 
     drf_response = exception_handler(exc, context)
     headers = dict(drf_response.headers) if drf_response is not None else {}
-
-    if isinstance(exc, InvalidStatusTransition):
-        code = "invalid_status_transition"
-        status_code = 409
-        message = "The purchase order status transition is not allowed."
-    elif isinstance(
-        exc,
-        (InsufficientStock, OverReceipt, DuplicateSerial, IdempotencyConflict),
-    ):
-        code = exc.default_code
-        status_code = 409
-        message = str(exc.default_detail)
-    elif isinstance(exc, (ValidationError, ParseError)):
-        code = "validation_error"
-        status_code = 400
-        message = "Validation error."
-    elif isinstance(exc, (AuthenticationFailed, NotAuthenticated)):
-        code = "not_authenticated"
-        status_code = 401
-        message = "Authentication credentials were not provided or are invalid."
-    elif isinstance(exc, PermissionDenied):
-        code = "permission_denied"
-        status_code = 403
-        message = "You do not have permission to perform this action."
-    elif isinstance(exc, (NotFound, Http404)):
-        code = "not_found"
-        status_code = 404
-        message = "The requested resource was not found."
-    elif isinstance(exc, MethodNotAllowed):
-        code = "method_not_allowed"
-        status_code = 405
-        message = "Method not allowed."
-    elif isinstance(exc, NotAcceptable):
-        code = "not_acceptable"
-        status_code = 406
-        message = "Could not satisfy the request Accept header."
-    elif isinstance(exc, UnsupportedMediaType):
-        code = "unsupported_media_type"
-        status_code = 415
-        message = "Unsupported media type in request."
-    elif isinstance(exc, Throttled):
-        code = "throttled"
-        status_code = 429
-        message = "Request limit exceeded."
-    elif drf_response is not None:
-        status_code = drf_response.status_code
-        if status_code == 400:
-            code = "validation_error"
-            message = "Validation error."
-        elif status_code == 401:
-            code = "not_authenticated"
-            message = "Authentication credentials were not provided or are invalid."
-        elif status_code == 403:
-            code = "permission_denied"
-            message = "You do not have permission to perform this action."
-        elif status_code == 404:
-            code = "not_found"
-            message = "The requested resource was not found."
-        elif status_code == 405:
-            code = "method_not_allowed"
-            message = "Method not allowed."
-        elif status_code == 406:
-            code = "not_acceptable"
-            message = "Could not satisfy the request Accept header."
-        elif status_code == 415:
-            code = "unsupported_media_type"
-            message = "Unsupported media type in request."
-        elif status_code == 429:
-            code = "throttled"
-            message = "Request limit exceeded."
-        else:
-            code = "unexpected_error"
-            message = "An unexpected error occurred."
-            logger.exception("Unhandled API exception", exc_info=exc)
-    else:
-        code = "unexpected_error"
-        status_code = 500
-        message = "An unexpected error occurred."
-        logger.exception("Unhandled API exception", exc_info=exc)
+    status_code, code, message = _resolve_error_metadata(exc, drf_response)
 
     response_detail = getattr(exc, "detail", {})
     return Response(

@@ -4,7 +4,7 @@ from rest_framework import viewsets
 from rest_framework.filters import SearchFilter
 
 from core.mixins import CatalogImageViewMixin
-from core.permissions import IsActiveUser, IsAdmin
+from core.permissions import AdminWriteActiveReadMixin
 
 from .models import Category, Product
 from .serializers import CategorySerializer, ProductSerializer
@@ -12,16 +12,14 @@ from .services import LOW_STOCK_Q, OUT_OF_STOCK_Q
 
 
 @extend_schema(tags=["categories"])
-class CategoryViewSet(CatalogImageViewMixin, viewsets.ModelViewSet):
+class CategoryViewSet(
+    AdminWriteActiveReadMixin,
+    CatalogImageViewMixin,
+    viewsets.ModelViewSet,
+):
     queryset = Category.objects.defer("image").order_by("name", "id")
     serializer_class = CategorySerializer
-    permission_classes = (IsActiveUser,)
     http_method_names = ("get", "post", "patch", "head", "options")
-
-    def get_permissions(self):
-        if self.action in ("create", "update", "partial_update"):
-            return [IsAdmin()]
-        return [IsActiveUser()]
 
     @extend_schema(summary="List categories", description="Permissions: authenticated active user.")
     def list(self, request, *args, **kwargs):
@@ -62,23 +60,21 @@ class CategoryViewSet(CatalogImageViewMixin, viewsets.ModelViewSet):
 
 
 @extend_schema(tags=["products"])
-class ProductViewSet(CatalogImageViewMixin, viewsets.ModelViewSet):
+class ProductViewSet(
+    AdminWriteActiveReadMixin,
+    CatalogImageViewMixin,
+    viewsets.ModelViewSet,
+):
     queryset = (
         Product.objects.select_related("category")
         .defer("image", "category__image")
         .order_by("name", "id")
     )
     serializer_class = ProductSerializer
-    permission_classes = (IsActiveUser,)
     http_method_names = ("get", "post", "patch", "head", "options")
     filter_backends = (DjangoFilterBackend, SearchFilter)
     filterset_fields = ("category", "is_active")
     search_fields = ("sku", "name")
-
-    def get_permissions(self):
-        if self.action in ("create", "update", "partial_update"):
-            return [IsAdmin()]
-        return [IsActiveUser()]
 
     def get_queryset(self):
         queryset = super().get_queryset()

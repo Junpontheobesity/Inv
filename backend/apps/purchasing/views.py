@@ -6,7 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from core.mixins import CatalogImageViewMixin
-from core.permissions import IsActiveUser, IsAdmin
+from core.permissions import AdminWriteActiveReadMixin, IsActiveUser, IsAdmin
 from apps.catalog.models import Product
 
 from .models import Supplier
@@ -21,18 +21,16 @@ from .services import cancel, create_po, mark_ordered, update_po
 
 
 @extend_schema(tags=["suppliers"])
-class SupplierViewSet(CatalogImageViewMixin, viewsets.ModelViewSet):
+class SupplierViewSet(
+    AdminWriteActiveReadMixin,
+    CatalogImageViewMixin,
+    viewsets.ModelViewSet,
+):
     queryset = Supplier.objects.defer("image").order_by("name", "id")
     serializer_class = SupplierSerializer
-    permission_classes = (IsActiveUser,)
     http_method_names = ("get", "post", "patch", "head", "options")
     filter_backends = (DjangoFilterBackend,)
     filterset_fields = ("is_active",)
-
-    def get_permissions(self):
-        if self.action in ("create", "update", "partial_update"):
-            return [IsAdmin()]
-        return [IsActiveUser()]
 
     @extend_schema(
         summary="List suppliers",
