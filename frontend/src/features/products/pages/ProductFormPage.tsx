@@ -20,6 +20,7 @@ import {
   useUpdateProduct,
 } from '../hooks'
 import { productSchema, type ProductFormValues } from '../schemas'
+import type { ProductInput } from '../types'
 import { Spinner } from '@/components/shared/Spinner'
 import { CatalogImageField } from '@/components/shared/CatalogImageField'
 import { PageHeader } from '@/components/shared/PageHeader'
@@ -104,7 +105,7 @@ export function ProductFormPage() {
   }, [firstCategoryId, form, isEdit])
 
   async function submit(values: ProductFormValues) {
-    const input = {
+    const input: ProductInput = {
       sku: values.sku.trim().toUpperCase(),
       name: values.name.trim(),
       category: Number(values.category),
@@ -114,18 +115,6 @@ export function ProductFormPage() {
       reorder_level: values.reorder_level,
       tracks_serial: values.tracks_serial ? 1 : 0,
       is_active: values.is_active,
-    } as {
-      sku: string
-      name: string
-      category: number
-      description: string | null
-      unit_cost: string
-      selling_price: string
-      reorder_level: number
-      tracks_serial: number
-      is_active: boolean
-      image?: File
-      clear_image?: boolean
     }
     if (values.image) input.image = values.image
     if (values.clear_image) input.clear_image = true

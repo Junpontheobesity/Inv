@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { useCategories } from '@/features/categories/hooks'
 import { ApiError } from '@/lib/apiClient'
 import { formatCurrency } from '@/lib/formatters'
-import { cn } from '@/lib/utils'
+import { cn, positivePage } from '@/lib/utils'
 import { exportLowStockCsv, exportStockOnHandCsv } from '../api'
 import {
   useLowStockReport,
@@ -20,15 +20,12 @@ import type { LowStockRow, StockOnHandRow } from '../types'
 
 type ReportTab = 'stock-on-hand' | 'low-stock'
 
-function positivePage(value: string | null): number {
-  const page = Number(value ?? '1')
-  return Number.isInteger(page) && page > 0 ? page : 1
-}
-
 export function ReportsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [exportingStock, setExportingStock] = useState(false)
-  const [exportingLowStock, setExportingLowStock] = useState(false)
+  const [exporting, setExporting] = useState<Record<ReportTab, boolean>>({
+    'stock-on-hand': false,
+    'low-stock': false,
+  })
   const pageSize = 20
   const activeTab: ReportTab =
     searchParams.get('tab') === 'low-stock' ? 'low-stock' : 'stock-on-hand'
@@ -229,11 +226,15 @@ export function ReportsPage() {
     },
   ]
 
-  async function handleExportStock() {
-    if (exportingStock) return
-    setExportingStock(true)
+  async function handleExport(tab: ReportTab) {
+    if (exporting[tab]) return
+    setExporting((current) => ({ ...current, [tab]: true }))
     try {
-      await exportStockOnHandCsv(categoryId)
+      if (tab === 'stock-on-hand') {
+        await exportStockOnHandCsv(categoryId)
+      } else {
+        await exportLowStockCsv(categoryId)
+      }
     } catch (error) {
       toast.error(
         error instanceof ApiError
@@ -241,23 +242,7 @@ export function ReportsPage() {
           : 'Report CSV could not be exported.',
       )
     } finally {
-      setExportingStock(false)
-    }
-  }
-
-  async function handleExportLowStock() {
-    if (exportingLowStock) return
-    setExportingLowStock(true)
-    try {
-      await exportLowStockCsv(categoryId)
-    } catch (error) {
-      toast.error(
-        error instanceof ApiError
-          ? error.message
-          : 'Report CSV could not be exported.',
-      )
-    } finally {
-      setExportingLowStock(false)
+      setExporting((current) => ({ ...current, [tab]: false }))
     }
   }
 
@@ -432,11 +417,11 @@ export function ReportsPage() {
               variant="outline"
               size="sm"
               aria-label="Export stock on hand CSV"
-              aria-busy={exportingStock || undefined}
-              disabled={exportingStock}
-              onClick={() => void handleExportStock()}
+              aria-busy={exporting['stock-on-hand'] || undefined}
+              disabled={exporting['stock-on-hand']}
+              onClick={() => void handleExport('stock-on-hand')}
             >
-              {exportingStock ? (
+              {exporting['stock-on-hand'] ? (
                 <>
                   <Spinner decorative className="size-3.5" />
                   <span>Exporting...</span>
@@ -489,11 +474,11 @@ export function ReportsPage() {
               variant="outline"
               size="sm"
               aria-label="Export low stock CSV"
-              aria-busy={exportingLowStock || undefined}
-              disabled={exportingLowStock}
-              onClick={() => void handleExportLowStock()}
+              aria-busy={exporting['low-stock'] || undefined}
+              disabled={exporting['low-stock']}
+              onClick={() => void handleExport('low-stock')}
             >
-              {exportingLowStock ? (
+              {exporting['low-stock'] ? (
                 <>
                   <Spinner decorative className="size-3.5" />
                   <span>Exporting...</span>

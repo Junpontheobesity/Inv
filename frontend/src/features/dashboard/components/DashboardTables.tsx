@@ -12,8 +12,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import {
-  formatDashboardDate,
-  formatDashboardDateTime,
+  formatDate,
+  formatDateTime,
   formatMoney,
   formatReasonCode,
   getDaysOverdue,
@@ -226,7 +226,7 @@ export function OpenPurchaseOrdersTable({
               </TableCell>
               <TableCell>
                 <span className="flex flex-wrap items-center gap-1.5 whitespace-nowrap text-sm tabular-nums text-foreground">
-                  {formatDashboardDate(purchaseOrder.expected_date)}
+                  {formatDate(purchaseOrder.expected_date)}
                   {purchaseOrder.is_overdue && daysOverdue !== null && (
                     <span className="rounded-sm border border-out-of-stock-border bg-out-of-stock-bg px-1.5 py-0.5 text-xs font-semibold text-out-of-stock">
                       {daysOverdue} {daysOverdue === 1 ? 'day' : 'days'} overdue
@@ -311,7 +311,7 @@ export function RecentActivityTimeline({
                 )}
                 <span>{activity.created_by}</span>
                 <time dateTime={activity.created_at} className="tabular-nums">
-                  {formatDashboardDateTime(activity.created_at)}
+                  {formatDateTime(activity.created_at)}
                 </time>
               </div>
             </div>

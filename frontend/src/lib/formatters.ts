@@ -117,6 +117,3 @@ export function formatDateTime(value: string): string {
         minute: '2-digit',
       })
 }
-
-export const formatDashboardDate = formatDate
-export const formatDashboardDateTime = formatDateTime

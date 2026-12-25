@@ -7,15 +7,11 @@ import { RoleBadge } from '@/components/shared/RoleBadge'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
+import { positivePage } from '@/lib/utils'
 import type { User } from '../types'
 import { useUsers } from '../hooks'
 import { UserDialog } from '../components/UserDialog'
 import { UserRowActions } from '../components/UserRowActions'
-
-function positivePage(value: string | null): number {
-  const page = Number(value ?? '1')
-  return Number.isInteger(page) && page > 0 ? page : 1
-}
 
 export function UsersPage() {
   const { role } = useAuth()

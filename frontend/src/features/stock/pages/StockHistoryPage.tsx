@@ -28,11 +28,7 @@ import type {
   StockTransaction,
 } from '../types'
 import { formatCurrency, formatDateTime, formatDelta } from '@/lib/formatters'
-
-function positivePage(value: string | null): number {
-  const page = Number(value ?? '1')
-  return Number.isInteger(page) && page > 0 ? page : 1
-}
+import { positivePage } from '@/lib/utils'
 
 export function StockHistoryPage() {
   const { role } = useAuth()

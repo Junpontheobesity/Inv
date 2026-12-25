@@ -1,5 +1,5 @@
 export function buildCatalogFormData(
-  input: object,
+  input: { image?: File | null; clear_image?: boolean },
 ): FormData {
   const formData = new FormData()
 
@@ -9,14 +9,11 @@ export function buildCatalogFormData(
       formData.append(key, value === true ? 'true' : 'false')
       continue
     }
-    formData.append(key, typeof value === 'boolean' || typeof value === 'number'
-      ? String(value)
-      : String(value))
+    formData.append(key, String(value))
   }
 
-  const image = (input as { image?: unknown }).image
-  if (image instanceof File) {
-    formData.append('image', image)
+  if (input.image instanceof File) {
+    formData.append('image', input.image)
   }
 
   return formData
