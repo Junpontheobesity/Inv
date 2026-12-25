@@ -57,7 +57,7 @@ export function InventoryValueByCategoryChart({
                   </span>
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-xs bg-surface-subtle">
+              <div className="h-2 w-full overflow-hidden rounded-xs bg-surface-muted">
                 <div
                   className="h-full rounded-xs bg-primary transition-[width] duration-200 motion-reduce:transition-none"
                   style={{

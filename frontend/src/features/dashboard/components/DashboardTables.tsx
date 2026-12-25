@@ -257,7 +257,7 @@ export function RecentActivityTimeline({
         return (
           <li
             key={activity.id}
-            className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-background"
+            className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-surface-subtle"
           >
             <div className="min-w-0 flex-1">
               <Link

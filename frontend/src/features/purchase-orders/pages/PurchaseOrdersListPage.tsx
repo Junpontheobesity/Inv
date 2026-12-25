@@ -180,7 +180,7 @@ export function PurchaseOrdersListPage() {
           <div
             role="group"
             aria-label="Filter by status"
-            className="inline-flex flex-wrap gap-0.5 rounded-md border border-border bg-surface-subtle p-0.5"
+            className="inline-flex flex-wrap gap-0.5 rounded-md border border-border bg-surface-muted p-0.5"
           >
             <button
               type="button"

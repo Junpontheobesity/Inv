@@ -171,7 +171,7 @@ export function SupplierDialog({
             onClear={(clear) => form.setValue('clear_image', clear)}
             disabled={pending}
           />
-          <label className="flex items-center justify-between gap-3 rounded-md border border-border bg-background px-3 py-2.5 text-sm font-medium text-foreground">
+          <label className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-sm font-medium text-foreground">
             <span>Active</span>
             <input
               type="checkbox"

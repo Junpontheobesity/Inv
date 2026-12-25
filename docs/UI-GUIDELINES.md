@@ -46,7 +46,7 @@ Keep Inv looking like an intentional, compact enterprise inventory application. 
 
 8. **Avoid excessive bordered containers**
    - Not every form group or metric row needs its own bordered card.
-   - Use spacing, alignment, and subtle canvas-to-surface contrast (`#F8FAFC` vs `#FFFFFF`) to separate sections; avoid nested cards inside cards.
+   - Use spacing, alignment, and subtle canvas-to-surface contrast (`#F1F5F9` canvas vs `#FFFFFF` cards with `#E2E8F0` borders and `#F8FAFC` table headers) to separate sections; avoid nested cards inside cards.
 
 9. **Avoid overly detailed diagrams**
    - Keep dashboard charts (stock movement, value by category) simple and task-focused using clean axes and direct labels.

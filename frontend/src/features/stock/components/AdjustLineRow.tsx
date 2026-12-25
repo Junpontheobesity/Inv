@@ -60,7 +60,7 @@ export function AdjustLineRow({
     <div
       role="group"
       aria-label={`Adjustment line ${index + 1}`}
-      className="grid gap-3 rounded-lg border border-border bg-background p-3 sm:grid-cols-[minmax(0,2fr)_7rem_9rem_7rem_auto] sm:items-start"
+      className="grid gap-3 rounded-lg border border-border bg-surface-subtle p-3 sm:grid-cols-[minmax(0,2fr)_7rem_9rem_7rem_auto] sm:items-start"
     >
       <div className="space-y-1.5">
         <label
@@ -90,7 +90,7 @@ export function AdjustLineRow({
 
       <div className="space-y-1.5">
         <p className="text-xs font-medium text-secondary">On hand</p>
-        <div className="flex h-10 items-center rounded-md border border-border bg-surface-subtle px-3 text-sm font-medium tabular-nums text-foreground">
+        <div className="flex h-10 items-center rounded-md border border-border bg-surface-muted px-3 text-sm font-medium tabular-nums text-foreground">
           {product ? product.quantity_on_hand : '—'}
         </div>
       </div>
@@ -128,12 +128,12 @@ export function AdjustLineRow({
           aria-label={`Delta for line ${index + 1}`}
           className={`flex h-10 items-center rounded-md border px-3 font-mono text-sm font-semibold tabular-nums ${
             delta === null
-              ? 'border-border bg-surface-subtle text-muted'
+              ? 'border-border bg-surface-muted text-muted'
               : delta > 0
                 ? 'border-in-stock-border bg-in-stock-bg text-in-stock'
                 : delta < 0
                   ? 'border-out-of-stock-border bg-out-of-stock-bg text-out-of-stock'
-                  : 'border-border bg-surface-subtle text-secondary'
+                  : 'border-border bg-surface-muted text-secondary'
           }`}
         >
           {delta === null ? '—' : delta > 0 ? `+${delta}` : String(delta)}

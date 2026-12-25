@@ -269,9 +269,9 @@ export function TopBar({
                 setGlobalSearch(event.currentTarget.value)
               }
               placeholder="Search SKU or product..."
-              className="h-10 w-full rounded-md border border-border-strong bg-background pl-8 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted hover:border-border-hover focus-visible:border-accent focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-ring/20 lg:pr-20"
+              className="h-10 w-full rounded-md border border-border-strong bg-surface-subtle pl-8 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted hover:border-border-hover focus-visible:border-accent focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-ring/20 lg:pr-20"
             />
-            <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-xs leading-none text-muted lg:inline">
+            <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-xs leading-none text-muted lg:inline">
               {shortcutLabel}
             </kbd>
           </div>
@@ -362,7 +362,7 @@ export function TopBar({
             >
               <span
                 aria-hidden="true"
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm bg-surface-subtle text-xs font-bold text-foreground"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm bg-surface-muted text-xs font-bold text-foreground"
               >
                 {getUserInitials(user?.full_name, user?.username)}
               </span>

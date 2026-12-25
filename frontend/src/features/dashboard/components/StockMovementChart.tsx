@@ -117,7 +117,7 @@ export function StockMovementChart({ movement }: StockMovementChartProps) {
             }}
           />
           <ChartTooltip
-            cursor={{ fill: 'var(--color-surface-subtle)', opacity: 0.7 }}
+            cursor={{ fill: 'var(--color-surface-muted)', opacity: 0.45 }}
             content={
               <ChartTooltipContent className="border border-border bg-surface shadow-md" />
             }

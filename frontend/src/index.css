@@ -5,11 +5,11 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Core cool-slate workspace & blue brand tokens */
-  --color-background: #f8fafc;
+  --color-background: #f1f5f9;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f1f5f9;
-  --color-surface-muted: #f1f5f9;
-  --color-surface-hover: #f1f5f9;
+  --color-surface-subtle: #f8fafc;
+  --color-surface-muted: #e2e8f0;
+  --color-surface-hover: #e2e8f0;
   --color-glass-surface: #ffffff;
   --color-glass-popover: #ffffff;
   --color-glass-border: #e2e8f0;
@@ -62,7 +62,7 @@
 
   /* Semantic PO-status tokens */
   --color-po-draft: #334155;
-  --color-po-draft-bg: #f1f5f9;
+  --color-po-draft-bg: #e2e8f0;
   --color-po-draft-border: #cbd5e1;
   --color-po-ordered: #1e40af;
   --color-po-ordered-bg: #eff6ff;

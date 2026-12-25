@@ -86,7 +86,7 @@ export function ProfilePage() {
 
       <div className="grid items-start gap-4 lg:grid-cols-12">
         <section className="overflow-hidden rounded-lg border border-border bg-surface lg:col-span-5">
-          <div className="border-b border-border bg-background px-4 py-3">
+          <div className="border-b border-border bg-surface-subtle px-4 py-3">
             <h2 className="text-[0.9375rem] font-semibold text-foreground">
               Account details
             </h2>
@@ -129,7 +129,7 @@ export function ProfilePage() {
         </section>
 
         <section className="overflow-hidden rounded-lg border border-border bg-surface lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
             <h2 className="text-[0.9375rem] font-semibold text-foreground">
               Change password
             </h2>

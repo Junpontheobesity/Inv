@@ -206,7 +206,7 @@ export function ProductsListPage() {
           <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
             <span
               aria-hidden="true"
-              className="h-1.5 w-12 shrink-0 overflow-hidden rounded-full border border-border bg-surface-subtle"
+              className="h-1.5 w-12 shrink-0 overflow-hidden rounded-full border border-border bg-surface-muted"
             >
               <span
                 className={cn('block h-full rounded-full', gauge.barClass)}

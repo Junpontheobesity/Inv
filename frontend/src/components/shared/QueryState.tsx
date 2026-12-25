@@ -64,7 +64,7 @@ export function EmptyState({ message, action, icon }: EmptyStateProps) {
   return (
     <div
       role="status"
-      className="rounded-lg border border-dashed border-border-strong bg-surface-subtle/60 px-4 py-8 text-center text-sm text-muted"
+      className="rounded-lg border border-dashed border-border-strong bg-surface-subtle px-4 py-8 text-center text-sm text-muted"
     >
       {icon && (
         <div aria-hidden="true" className="mb-2.5 flex justify-center">

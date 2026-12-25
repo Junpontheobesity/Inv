@@ -86,7 +86,7 @@ export function DashboardPeriodSwitcher({
     <div
       role="group"
       aria-label="Stock movement period"
-      className="inline-flex rounded-md border border-border bg-surface-subtle p-0.5"
+      className="inline-flex rounded-md border border-border bg-surface-muted p-0.5"
     >
       {periods.map((option) => (
         <button

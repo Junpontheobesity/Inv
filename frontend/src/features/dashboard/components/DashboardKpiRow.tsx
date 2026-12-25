@@ -45,7 +45,7 @@ function KpiCell({
   isError,
 }: KpiCellProps) {
   const card = (
-    <article className="flex h-full min-w-0 flex-col justify-between rounded-lg border border-border bg-surface px-3.5 py-2.5 shadow-xs transition-colors hover:bg-background">
+    <article className="flex h-full min-w-0 flex-col justify-between rounded-lg border border-border bg-surface px-3.5 py-2.5 shadow-xs transition-colors hover:bg-surface-subtle">
       <div>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">

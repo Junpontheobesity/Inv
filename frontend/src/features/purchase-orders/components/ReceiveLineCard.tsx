@@ -82,7 +82,7 @@ export function ReceiveLineCard({
             </span>
           )}
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full border border-border bg-surface-subtle">
+        <div className="h-1.5 overflow-hidden rounded-full border border-border bg-surface-muted">
           <div
             className={cn(
               'h-full rounded-full transition-all',

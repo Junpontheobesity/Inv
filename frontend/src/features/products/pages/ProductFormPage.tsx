@@ -205,7 +205,7 @@ export function ProductFormPage() {
       >
         <div className="space-y-4 lg:col-span-8">
           <section className="overflow-hidden rounded-lg border border-border bg-surface">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
               <h2 className="flex items-center text-[0.9375rem] font-semibold text-foreground">
                 <span className="mr-2 rounded border border-po-ordered-border bg-accent-subtle px-1.5 py-0.5 font-mono text-xs font-semibold text-primary">
                   01
@@ -252,7 +252,7 @@ export function ProductFormPage() {
           </section>
 
           <section className="overflow-hidden rounded-lg border border-border bg-surface">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
               <h2 className="flex items-center text-[0.9375rem] font-semibold text-foreground">
                 <span className="mr-2 rounded border border-po-ordered-border bg-accent-subtle px-1.5 py-0.5 font-mono text-xs font-semibold text-primary">
                   02
@@ -296,7 +296,7 @@ export function ProductFormPage() {
           </section>
 
           <section className="overflow-hidden rounded-lg border border-border bg-surface">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
               <h2 className="flex items-center text-[0.9375rem] font-semibold text-foreground">
                 <span className="mr-2 rounded border border-po-ordered-border bg-accent-subtle px-1.5 py-0.5 font-mono text-xs font-semibold text-primary">
                   03
@@ -306,7 +306,7 @@ export function ProductFormPage() {
               <span className="text-xs text-muted">Ledger &amp; serialization behavior</span>
             </div>
             <div className="space-y-2.5 p-4">
-              <div className="rounded-md border border-border bg-background px-3.5 py-3">
+              <div className="rounded-md border border-border bg-surface-subtle px-3.5 py-3">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <label
@@ -351,7 +351,7 @@ export function ProductFormPage() {
                 )}
               </div>
 
-              <div className="rounded-md border border-border bg-background px-3.5 py-3">
+              <div className="rounded-md border border-border bg-surface-subtle px-3.5 py-3">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <label
@@ -444,7 +444,7 @@ export function ProductFormPage() {
 
         <aside className="space-y-4 lg:sticky lg:top-[68px] lg:col-span-4">
           <section className="overflow-hidden rounded-lg border border-border bg-surface">
-            <div className="border-b border-border bg-background px-4 py-3">
+            <div className="border-b border-border bg-surface-subtle px-4 py-3">
               <h2 className="text-[0.9375rem] font-semibold text-foreground">
                 Product image
               </h2>
@@ -466,7 +466,7 @@ export function ProductFormPage() {
             aria-label="Spec sheet summary"
             className="overflow-hidden rounded-lg border border-border bg-surface"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
               <h2 className="text-[0.9375rem] font-semibold text-foreground">
                 Spec sheet summary
               </h2>

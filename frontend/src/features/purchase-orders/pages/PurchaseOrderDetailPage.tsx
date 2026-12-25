@@ -118,7 +118,7 @@ export function PurchaseOrderDetailPage() {
       />
 
       <div className="overflow-hidden rounded-lg border border-border bg-surface">
-        <dl className="grid grid-cols-2 divide-y divide-border bg-background sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <dl className="grid grid-cols-2 divide-y divide-border bg-surface-subtle sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           <div className="px-4 py-3">
             <dt className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
               Total cost

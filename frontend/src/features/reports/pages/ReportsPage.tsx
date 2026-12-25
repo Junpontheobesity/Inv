@@ -330,7 +330,7 @@ export function ReportsPage() {
           <select
             id="report-category"
             aria-label="Category"
-            className="h-9 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
+            className="h-9 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-muted disabled:text-secondary"
             value={categoryId ? String(categoryId) : ''}
             disabled={categories.isLoading}
             onChange={(event) => changeCategory(event.currentTarget.value)}
@@ -352,7 +352,7 @@ export function ReportsPage() {
         <div
           role="tablist"
           aria-label="Inventory reports"
-          className="inline-flex flex-wrap gap-0.5 rounded-md border border-border bg-surface-subtle p-0.5"
+          className="inline-flex flex-wrap gap-0.5 rounded-md border border-border bg-surface-muted p-0.5"
         >
           <button
             type="button"

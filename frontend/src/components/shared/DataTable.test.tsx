@@ -248,7 +248,7 @@ describe('DataTable', () => {
       'sticky',
       'right-0',
       'bg-surface',
-      'group-hover/row:bg-background',
+      'group-hover/row:bg-surface-subtle',
       'px-3',
       'py-2',
     )

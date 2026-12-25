@@ -114,7 +114,7 @@ export function ProductSerialsTab({ productId }: { productId: number }) {
       <div
         role="group"
         aria-label="Filter serials by status"
-        className="inline-flex rounded-lg border border-border bg-surface-subtle p-1"
+        className="inline-flex rounded-lg border border-border bg-surface-muted p-1"
       >
         {statusFilters.map((filter) => (
           <button
@@ -125,7 +125,7 @@ export function ProductSerialsTab({ productId }: { productId: number }) {
             className={`min-h-8 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
               selectedStatus === filter.value
                 ? 'border border-border bg-surface text-foreground shadow-xs'
-                : 'border border-transparent text-muted hover:text-foreground'
+                : 'border border-transparent text-secondary hover:text-foreground'
             }`}
           >
             {filter.label}

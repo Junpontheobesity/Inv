@@ -88,7 +88,7 @@ export function PurchaseOrderPipeline({
                 ? step.activeClass
                 : isComplete
                   ? 'border-in-stock-border bg-in-stock-bg/50 text-in-stock'
-                  : 'border-transparent bg-surface-subtle text-muted',
+                  : 'border-transparent bg-surface-muted text-muted',
             )}
           >
             <span

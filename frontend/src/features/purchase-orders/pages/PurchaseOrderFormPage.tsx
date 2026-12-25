@@ -283,7 +283,7 @@ export function PurchaseOrderFormPage() {
       >
         <div className="space-y-4 lg:col-span-8">
           <section className="overflow-hidden rounded-lg border border-border bg-surface">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
               <h2 className="flex items-center text-[0.9375rem] font-semibold text-foreground">
                 <span className="mr-2 rounded border border-po-ordered-border bg-accent-subtle px-1.5 py-0.5 font-mono text-xs font-semibold text-primary">
                   01
@@ -309,7 +309,7 @@ export function PurchaseOrderFormPage() {
           </section>
 
           <section className="overflow-hidden rounded-lg border border-border bg-surface">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
               <h2
                 id="line-items-heading"
                 className="flex items-center text-[0.9375rem] font-semibold text-foreground"
@@ -394,7 +394,7 @@ export function PurchaseOrderFormPage() {
             aria-label="Purchase order summary"
             className="overflow-hidden rounded-lg border border-border bg-surface"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
               <h2 className="text-[0.9375rem] font-semibold text-foreground">
                 Order summary
               </h2>

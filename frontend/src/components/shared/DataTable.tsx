@@ -292,7 +292,7 @@ export function DataTable<T>({
                         compact && 'px-3 py-2',
                         column.align === 'right' && 'text-right tabular-nums',
                         column.stickyRight &&
-                          'sticky right-0 z-10 bg-surface shadow-[-1px_0_0_var(--color-border)] group-hover/row:bg-background',
+                          'sticky right-0 z-10 bg-surface shadow-[-1px_0_0_var(--color-border)] group-hover/row:bg-surface-subtle',
                         column.cellClassName,
                       )}
                     >

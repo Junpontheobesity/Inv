@@ -59,7 +59,7 @@ export function PurchaseOrderReceiptsSection({
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-surface">
-      <div className="border-b border-border bg-background px-4 py-3">
+      <div className="border-b border-border bg-surface-subtle px-4 py-3">
         <h2 className="text-[0.9375rem] font-semibold text-foreground">
           Receipts
         </h2>

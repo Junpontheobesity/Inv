@@ -20,7 +20,7 @@ export function PurchaseOrderLinesTable({
   return (
     <div className="space-y-2">
       <div className="overflow-hidden rounded-lg border border-border bg-surface">
-        <div className="flex items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
+        <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-3">
           <h2 className="text-[0.9375rem] font-semibold text-foreground">
             Order lines
           </h2>
@@ -47,12 +47,12 @@ export function PurchaseOrderLinesTable({
                     ? Math.min(100, (line.quantity_received / line.quantity_ordered) * 100)
                     : 0
                 return (
-                  <tr key={line.id} className="border-b border-border last:border-0 hover:bg-background">
+                  <tr key={line.id} className="border-b border-border last:border-0 hover:bg-surface-subtle">
                     <td className="px-4 py-3">
                       <div className="font-medium text-foreground">
                         Product {line.product}
                       </div>
-                      <div className="mt-1.5 h-1.5 w-36 overflow-hidden rounded-full border border-border bg-surface-subtle">
+                      <div className="mt-1.5 h-1.5 w-36 overflow-hidden rounded-full border border-border bg-surface-muted">
                         <div
                           className={`h-full rounded-full ${
                             remaining === 0

@@ -520,14 +520,15 @@ Low stock is not its own page: it is the products list filtered by `low_stock`, 
 Readability-first Operate system with zero runtime external font requests, zero frosted-glass blur haze, and WCAG 2.1 AA/AAA verified contrast.
 
 - **Typography:** Self-hosted `IBM Plex Sans` (`@fontsource/ibm-plex-sans`, weights 400/500/600/700) for UI, money, and counts (`tabular-nums`), and `IBM Plex Mono` (`@fontsource/ibm-plex-mono`, weights 400/500/600) strictly for SKUs, PO/document numbers, and serials. Root `:root { font-size: 80%; }` (`12.8px` base; minimum label size `11px`).
+- **Surface hierarchy:** Page canvas `--color-background` (`#F1F5F9`) behind crisp white cards `--color-surface` (`#FFFFFF`) with `--color-border` (`#E2E8F0`) borders; table headers, card header/footer strips, and white-surface row hovers use `--color-surface-subtle` (`#F8FAFC`); skeletons, segmented control tracks, solid disabled/read-only fields, progress tracks, draft badges, and canvas/surface hover states use `--color-surface-muted` / `--color-surface-hover` / `--color-po-draft-bg` (`#E2E8F0`) so nothing blends into the `#F1F5F9` canvas.
 - **Palette & verified WCAG 2.1 contrast:**
 
 | Token / role | Foreground | Background | Contrast | Grade |
 |---|---|---|---|---|
-| Primary text on page canvas (`--color-background`) | `#0F172A` | `#F8FAFC` | 17.06:1 | AAA |
+| Primary text on page canvas (`--color-background`) | `#0F172A` | `#F1F5F9` | 16.30:1 | AAA |
 | Primary text on card surface (`--color-surface`) | `#0F172A` | `#FFFFFF` | 17.85:1 | AAA |
-| Secondary text (`--color-secondary`) | `#334155` | `#FFFFFF` | 10.35:1 | AAA |
-| Muted text (`--color-muted`) on white / subtle (`#F1F5F9`) | `#526071` | `#FFFFFF` / `#F1F5F9` | 6.42:1 / 5.86:1 | AA |
+| Secondary text (`--color-secondary`) on white / muted (`#E2E8F0`) | `#334155` | `#FFFFFF` / `#E2E8F0` | 10.35:1 / 8.40:1 | AAA |
+| Muted text (`--color-muted`) on white / table header (`#F8FAFC`) / canvas (`#F1F5F9`) / muted (`#E2E8F0`) | `#526071` | `#FFFFFF` / `#F8FAFC` / `#F1F5F9` / `#E2E8F0` | 6.42:1 / 6.14:1 / 5.86:1 / 5.21:1 | AA |
 | Sidebar idle text/icons (`--color-sidebar-secondary` / `--color-sidebar-muted`) | `#A1A1AA` | `#0F172A` | 7.39:1 | AAA |
 | Sidebar active text/icon (`--color-sidebar-active-foreground`) | `#FFFFFF` | `rgb(255 255 255 / 0.1)` over `#0F172A` | 13.40:1 | AAA |
 | Sidebar focus ring (`--color-sidebar-ring`) | `#1D4ED8` | `#0F172A` | 3.55:1 | AA UI |
@@ -538,7 +539,7 @@ Readability-first Operate system with zero runtime external font requests, zero 
 | Low Stock / Partial (`--color-low-stock`) badge / inline (`#B45309`) | `#B45309` / `#B45309` | `#FFFBEB` / `#FFFFFF` | 4.77:1 / 5.02:1 | AA |
 | Out of Stock / Cancelled (`--color-out-of-stock`) badge / inline (`#B91C1C`) | `#991B1B` / `#B91C1C` | `#FEE2E2` / `#FFFFFF` | 6.80:1 / 6.47:1 | AA |
 | Ordered / Info (`--color-po-ordered`) | `#1E40AF` | `#EFF6FF` | 8.01:1 | AAA |
-| Draft / Neutral (`--color-po-draft`) | `#334155` | `#F1F5F9` | 9.45:1 | AAA |
+| Draft / Neutral (`--color-po-draft` / `--color-po-draft-bg`) | `#334155` | `#E2E8F0` | 8.40:1 | AAA |
 
 - **Motion:** Crisp 120–180ms state transitions only; `prefers-reduced-motion: reduce` disables all animations.
 
@@ -923,4 +924,4 @@ The following implementation choices are different from or additional to the ori
 | Zero-to-running setup | The design required README portability but did not specify a seed command or export script location. | README includes Oracle SQL, environment setup, migration, admin creation, seed, server, test, and troubleshooting commands. | Makes the repository reproducible on a clean Windows machine with Oracle installed. | Approved implementation choice |
 | Dashboard KPI strip | Section 7 listed 4 KPI cards including `losses (period)` with combined `low / out of stock`. | `DashboardKpiRow` renders a unified 4-cell strip: `Out of stock`, `Low stock`, `Open purchase orders`, and `Inventory value` (at cost with retail sub-line). | Gives immediate separation between critical zero-stock items and low-stock watch items without adding extra endpoints. | Approved implementation choice |
 | Report CSV export | Section 1 marked CSV export as deferred. | Streamed UTF-8 BOM CSV exports are implemented for Stock on Hand and Low Stock reports (`reports/stock-on-hand/?export=csv`, `reports/low-stock/?export=csv`). | Added in Phases 2c/8 for practical warehouse handoff with formula-injection escaping (`_safe_csv_cell`). | Implemented in Phases 2c and 8 |
-| Visual design system (v3) | Original spec defined architecture and rules only, with no color/typography tokens. | Section 6 now documents the Hybrid Slate & Green v3 design system (`#18181B` sidebar with a `#F4F4F5` active pill and contrast-safe green focus ring, `#F8FAFC` canvas, `#166534` primary accent, red/amber/green statuses, self-hosted `IBM Plex Sans` + `IBM Plex Mono`). | Retargets brand accents while preserving semantic warning colors and layout. | Updated for the sidebar theme |
+| Visual design system (v3) | Original spec defined architecture and rules only, with no color/typography tokens. | Section 6 now documents the Hybrid Slate & Green v3 design system (`#0F172A` sidebar with `white/10` active state, `#F1F5F9` canvas, `#FFFFFF` cards with `#E2E8F0` borders, `#F8FAFC` table headers, `#E2E8F0` muted/hover controls, `#1D4ED8` primary accent, red/amber/green statuses, self-hosted `IBM Plex Sans` + `IBM Plex Mono`). | Retargets brand accents and surface contrast while preserving semantic warning colors and layout. | Updated for v3 surface hierarchy |
