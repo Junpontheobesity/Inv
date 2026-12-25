@@ -83,8 +83,8 @@ Keep Inv looking like an intentional, compact enterprise inventory application. 
     - Avoid heavily rounded pill shapes on large containers or data cards.
 
 17. **Avoid excessive monospace fonts**
-    - Reserve `IBM Plex Mono` (`tabular-nums`) for SKUs, PO/document numbers, quantities, serials, and currency amounts as specified in `docs/DESIGN.md`.
-    - Use `IBM Plex Sans` for labels, navigation, descriptions, and body copy.
+    - Reserve `IBM Plex Mono` for SKUs, PO/document numbers, and serials as specified in `docs/DESIGN.md`.
+    - Use `IBM Plex Sans` with `tabular-nums` for money, counts, labels, navigation, descriptions, and body copy.
 
 18. **Avoid excessive ALL-CAPS subtitles**
     - Prefer sentence case or title case for headings, descriptions, and button labels.
@@ -203,7 +203,7 @@ Apply these 20 principles to make Inv fast, predictable, and error-resistant for
    - Keep layouts and dashboard charts simple and easy to parse at a glance—avoid ornamental shapes or unnecessary multi-axis visuals.
 
 7. **Serial position effect**
-   - Place the most important items at the start and end of groups (e.g., primary workflow links in the top sidebar groups, user profile/logout at the bottom; primary submit button consistently anchored in forms).
+   - Place the most important items at the start and end of groups (e.g., primary workflow links in the top sidebar groups, account menu and logout anchored at the top-right utility bar; primary submit button consistently anchored in forms).
 
 8. **Progressive disclosure**
    - Keep list views compact and scannable; reveal detailed history, notes, line breakdowns, and serial inputs on detail pages, drawers, or when a product has `tracks_serial` enabled.

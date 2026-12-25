@@ -505,7 +505,7 @@ Low stock is not its own page: it is the products list filtered by `low_stock`, 
 ### Layouts and guards
 
 - `AuthLayout`: split login view retaining `/san.gif` alongside the sign-in card in v3 cool-slate/green tokens.
-- `AppLayout`: charcoal left sidebar (`#18181B`, grouped as Overview, Inventory, Operations, Insights, Admin) with bottom-anchored user identity, a light active pill (`#F4F4F5` with `#18181B` contents), and a contrast-safe green focus ring; collapses to an icon rail on desktop (keeping all permitted routes 1-click reachable with tooltips) and to a drawer on tablet/mobile (`< 1024px`); paired with a crisp `#FFFFFF` top utility bar holding clickable breadcrumbs, SKU search, and role badge.
+- `AppLayout`: dark slate left sidebar (`#0F172A`, grouped as Overview, Inventory, Operations, Insights, Admin) with a subtle `white/10` active state (`rgb(255 255 255 / 0.1)` with `#FFFFFF` text and icon) and a contrast-safe focus ring; collapses to an icon rail on desktop (keeping all permitted routes 1-click reachable with tooltips) and to a drawer on tablet/mobile (`< 1024px`); paired with a crisp `#FFFFFF` top utility bar holding clickable breadcrumbs, SKU search, notification alerts, and the account menu (profile, role badge, and logout).
 - Two route guards: logged in, and admin only. Hiding menu items is cosmetic; the backend is the enforcement.
 
 ### Reusable components
@@ -519,7 +519,7 @@ Low stock is not its own page: it is the products list filtered by `low_stock`, 
 
 Readability-first Operate system with zero runtime external font requests, zero frosted-glass blur haze, and WCAG 2.1 AA/AAA verified contrast.
 
-- **Typography:** Self-hosted `IBM Plex Sans` (`@fontsource/ibm-plex-sans`, weights 400/500/600/700) for UI and `IBM Plex Mono` (`@fontsource/ibm-plex-mono`, weights 400/500/600) for SKUs, PO/document numbers, quantities, and currency (`tabular-nums`). Root `:root { font-size: 100%; }` (`16px` base; `14px` / `0.875rem` body; minimum label size `11px` / `0.6875rem`).
+- **Typography:** Self-hosted `IBM Plex Sans` (`@fontsource/ibm-plex-sans`, weights 400/500/600/700) for UI, money, and counts (`tabular-nums`), and `IBM Plex Mono` (`@fontsource/ibm-plex-mono`, weights 400/500/600) strictly for SKUs, PO/document numbers, and serials. Root `:root { font-size: 80%; }` (`12.8px` base; minimum label size `11px`).
 - **Palette & verified WCAG 2.1 contrast:**
 
 | Token / role | Foreground | Background | Contrast | Grade |
@@ -528,14 +528,14 @@ Readability-first Operate system with zero runtime external font requests, zero 
 | Primary text on card surface (`--color-surface`) | `#0F172A` | `#FFFFFF` | 17.85:1 | AAA |
 | Secondary text (`--color-secondary`) | `#334155` | `#FFFFFF` | 10.35:1 | AAA |
 | Muted text (`--color-muted`) on white / subtle (`#F1F5F9`) | `#526071` | `#FFFFFF` / `#F1F5F9` | 6.42:1 / 5.86:1 | AA |
-| Sidebar idle text/icons (`--color-sidebar-secondary` / `--color-sidebar-muted`) | `#A1A1AA` | `#18181B` | 6.91:1 | AA |
-| Sidebar active text/icon (`--color-sidebar-active-foreground`) | `#18181B` | `#F4F4F5` | 16.12:1 | AAA |
-| Sidebar focus ring (`--color-sidebar-ring`) | `#22C55E` | `#18181B` | 7.78:1 | AAA |
-| Primary CTA (`--color-primary` / hover `--color-primary-hover`) | `#FFFFFF` | `#166534` / `#14532D` | 7.13:1 / 9.11:1 | AAA |
-| General focus (`--color-ring`) | `#166534` | `#FFFFFF` | 7.13:1 | AAA |
+| Sidebar idle text/icons (`--color-sidebar-secondary` / `--color-sidebar-muted`) | `#A1A1AA` | `#0F172A` | 7.39:1 | AAA |
+| Sidebar active text/icon (`--color-sidebar-active-foreground`) | `#FFFFFF` | `rgb(255 255 255 / 0.1)` over `#0F172A` | 13.40:1 | AAA |
+| Sidebar focus ring (`--color-sidebar-ring`) | `#1D4ED8` | `#0F172A` | 3.55:1 | AA UI |
+| Primary CTA (`--color-primary` / hover `--color-primary-hover`) | `#FFFFFF` | `#1D4ED8` / `#1E40AF` | 6.70:1 / 8.72:1 | AA / AAA |
+| General focus (`--color-ring`) | `#1D4ED8` | `#FFFFFF` | 6.70:1 | AA |
 | Interactive input/control border (`--color-border-strong`) | `#8594A7` | `#FFFFFF` | 3.09:1 | AA UI |
-| In Stock / Received (`--color-in-stock`) badge / inline (`#15803D`) | `#166534` / `#15803D` | `#ECFDF3` / `#FFFFFF` | 6.76:1 / 5.02:1 | AA |
-| Low Stock / Partial (`--color-low-stock`) badge / inline (`#B45309`) | `#92400E` / `#B45309` | `#FEF3C7` / `#FFFFFF` | 6.37:1 / 5.02:1 | AA |
+| In Stock / Received (`--color-in-stock`) badge / inline (`#15803D`) | `#047857` / `#15803D` | `#ECFDF3` / `#FFFFFF` | 5.01:1 / 5.02:1 | AA |
+| Low Stock / Partial (`--color-low-stock`) badge / inline (`#B45309`) | `#B45309` / `#B45309` | `#FFFBEB` / `#FFFFFF` | 4.77:1 / 5.02:1 | AA |
 | Out of Stock / Cancelled (`--color-out-of-stock`) badge / inline (`#B91C1C`) | `#991B1B` / `#B91C1C` | `#FEE2E2` / `#FFFFFF` | 6.80:1 / 6.47:1 | AA |
 | Ordered / Info (`--color-po-ordered`) | `#1E40AF` | `#EFF6FF` | 8.01:1 | AAA |
 | Draft / Neutral (`--color-po-draft`) | `#334155` | `#F1F5F9` | 9.45:1 | AAA |
@@ -593,7 +593,7 @@ The page is a grid of independent widgets, each with its own query, loading stat
 
 ### Layout, top to bottom
 
-alerts, 4 KPI cards, movement chart + value by category, low-stock + open POs, recent activity. A single range selector (7 / 30 / 90 days) drives the period widgets.
+4 KPI cards, grouped-bar movement chart + top-5 (+ Other) value by category (7/5 split), low-stock + recent activity (7/5 split), and open POs. A range selector (7 / 30 / 90 days) lives inside the Stock movement card header.
 
 ### Endpoints
 
