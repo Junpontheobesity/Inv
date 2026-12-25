@@ -39,11 +39,27 @@ const mocks = vi.hoisted(() => ({
   imageGet: vi.fn(),
   createMutate: vi.fn(),
   updateMutate: vi.fn(),
+  deleteMutate: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
 }))
 
-vi.mock('@/lib/apiClient', () => ({
-  apiClient: { get: mocks.imageGet },
+vi.mock('sonner', () => ({
+  toast: {
+    success: mocks.toastSuccess,
+    error: mocks.toastError,
+  },
 }))
+
+vi.mock('@/lib/apiClient', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/apiClient')>(
+    '@/lib/apiClient',
+  )
+  return {
+    ...actual,
+    apiClient: { get: mocks.imageGet },
+  }
+})
 
 vi.mock('@/features/auth/useAuth', () => ({
   useAuth: () => ({ role: mocks.role }),
@@ -66,7 +82,13 @@ vi.mock('@/features/suppliers/hooks', () => ({
     mutateAsync: mocks.updateMutate,
     isPending: false,
   }),
+  useDeleteSupplier: () => ({
+    mutateAsync: mocks.deleteMutate,
+    isPending: false,
+  }),
 }))
+
+import { ApiError } from '@/lib/apiClient'
 
 import { SuppliersPage } from './SuppliersPage'
 
@@ -94,6 +116,9 @@ describe('SuppliersPage', () => {
     mocks.supplierQueryParams.length = 0
     mocks.imageGet.mockReset()
     mocks.updateMutate.mockReset()
+    mocks.deleteMutate.mockReset()
+    mocks.toastSuccess.mockReset()
+    mocks.toastError.mockReset()
   })
 
   afterEach(() => {
@@ -156,6 +181,9 @@ describe('SuppliersPage', () => {
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Edit SHARK Vendor' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Delete SHARK Vendor' }),
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: /Deactivate|Reactivate/ }),
@@ -344,5 +372,130 @@ describe('SuppliersPage', () => {
       screen.getByRole('img', { name: 'SHARK Vendor image placeholder' }),
     ).toBeInTheDocument()
     expect(mocks.imageGet).not.toHaveBeenCalled()
+  })
+
+  it('supports canceling delete without calling the API', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <SuppliersPage />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Delete SHARK Vendor' }),
+    )
+    expect(
+      screen.getByRole('heading', { name: 'Delete SHARK Vendor?' }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(mocks.deleteMutate).not.toHaveBeenCalled()
+    expect(
+      screen.queryByRole('heading', { name: 'Delete SHARK Vendor?' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('deletes the last row on page 2, shows a toast, and steps back to page 1', async () => {
+    mocks.deleteMutate.mockResolvedValue(undefined)
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/suppliers?page=2']}>
+        <SuppliersPage />
+        <LocationOutput />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Delete SHARK Vendor' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    await waitFor(() => {
+      expect(mocks.deleteMutate).toHaveBeenCalledWith(8)
+      expect(mocks.toastSuccess).toHaveBeenCalledWith('SHARK Vendor deleted.')
+      expect(screen.getByTestId('location-search')).toHaveTextContent('?page=1')
+    })
+  })
+
+  it('shows the backend 409 reason and Deactivate instead for an active referenced supplier', async () => {
+    mocks.deleteMutate.mockRejectedValue(
+      new ApiError({
+        code: 'resource_in_use',
+        message:
+          "Cannot delete supplier 'SHARK Vendor' because it is referenced by existing purchase orders.",
+        details: {},
+        status: 409,
+      }),
+    )
+    mocks.updateMutate.mockResolvedValue({
+      ...mocks.suppliers.data.results[0],
+      is_active: false,
+    })
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <SuppliersPage />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Delete SHARK Vendor' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Cannot delete SHARK Vendor',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "Cannot delete supplier 'SHARK Vendor' because it is referenced by existing purchase orders.",
+      ),
+    ).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Deactivate instead' }),
+    )
+    await waitFor(() => {
+      expect(mocks.updateMutate).toHaveBeenCalledWith({ is_active: false })
+    })
+    expect(mocks.toastSuccess).toHaveBeenCalledWith(
+      'SHARK Vendor deactivated.',
+    )
+  })
+
+  it('hides Deactivate instead when a referenced supplier is already inactive', async () => {
+    mocks.suppliers.data.results[0].is_active = false
+    mocks.deleteMutate.mockRejectedValue(
+      new ApiError({
+        code: 'resource_in_use',
+        message:
+          "Cannot delete supplier 'SHARK Vendor' because it is referenced by existing purchase orders.",
+        details: {},
+        status: 409,
+      }),
+    )
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <SuppliersPage />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Delete SHARK Vendor' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Cannot delete SHARK Vendor',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Deactivate instead' }),
+    ).not.toBeInTheDocument()
   })
 })

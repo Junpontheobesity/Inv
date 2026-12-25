@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
   patch: vi.fn(),
+  delete: vi.fn(),
 }))
 
 vi.mock('@/lib/apiClient', () => ({
@@ -11,11 +12,13 @@ vi.mock('@/lib/apiClient', () => ({
     get: mocks.get,
     post: mocks.post,
     patch: mocks.patch,
+    delete: mocks.delete,
   },
 }))
 
 import {
   createSupplier,
+  deleteSupplier,
   getAllSuppliers,
   getSuppliers,
   updateSupplier,
@@ -91,5 +94,13 @@ describe('suppliers API', () => {
       params: { is_active: true, page: 2, page_size: 100 },
     })
     expect(all.map((supplier) => supplier.id)).toEqual([8, 142])
+  })
+
+  it('deletes a supplier', async () => {
+    mocks.delete.mockResolvedValue({ data: undefined })
+
+    await deleteSupplier(8)
+
+    expect(mocks.delete).toHaveBeenCalledWith('/suppliers/8/')
   })
 })

@@ -18,7 +18,11 @@ import {
   productKeys,
   reportKeys,
 } from '@/lib/queryKeys'
-import { useCreateCategory, useUpdateCategory } from './hooks'
+import {
+  useCreateCategory,
+  useDeleteCategory,
+  useUpdateCategory,
+} from './hooks'
 
 describe('category mutation invalidation', () => {
   beforeEach(() => {
@@ -43,6 +47,29 @@ describe('category mutation invalidation', () => {
   it('invalidates categories, products list, dashboard, and reports on update', () => {
     const mutation = useUpdateCategory(3) as unknown as { onSuccess: () => void }
     mutation.onSuccess()
+
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: categoryKeys.lists(),
+    })
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: categoryKeys.detail(3),
+    })
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: productKeys.lists(),
+    })
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: dashboardKeys.all,
+    })
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: reportKeys.all,
+    })
+  })
+
+  it('invalidates categories, products list, dashboard, and reports on delete', () => {
+    const mutation = useDeleteCategory() as unknown as {
+      onSuccess: (data: void, id: number) => void
+    }
+    mutation.onSuccess(undefined, 3)
 
     expect(mocks.invalidateQueries).toHaveBeenCalledWith({
       queryKey: categoryKeys.lists(),

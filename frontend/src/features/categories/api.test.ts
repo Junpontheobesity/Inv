@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
   patch: vi.fn(),
+  delete: vi.fn(),
 }))
 
 vi.mock('@/lib/apiClient', () => ({
@@ -11,10 +12,16 @@ vi.mock('@/lib/apiClient', () => ({
     get: mocks.get,
     post: mocks.post,
     patch: mocks.patch,
+    delete: mocks.delete,
   },
 }))
 
-import { createCategory, getCategories, updateCategory } from './api'
+import {
+  createCategory,
+  deleteCategory,
+  getCategories,
+  updateCategory,
+} from './api'
 import type { CategoryInput } from './types'
 
 describe('categories API', () => {
@@ -61,5 +68,13 @@ describe('categories API', () => {
     const clearBody = mocks.patch.mock.calls[0][1]
     expect(clearBody).toBeInstanceOf(FormData)
     expect(clearBody.get('clear_image')).toBe('true')
+  })
+
+  it('deletes a category', async () => {
+    mocks.delete.mockResolvedValue({ data: undefined })
+
+    await deleteCategory(4)
+
+    expect(mocks.delete).toHaveBeenCalledWith('/categories/4/')
   })
 })

@@ -72,3 +72,7 @@ export async function updateSupplier(
   )
   return response.data
 }
+
+export async function deleteSupplier(id: number): Promise<void> {
+  await apiClient.delete(`/suppliers/${id}/`)
+}

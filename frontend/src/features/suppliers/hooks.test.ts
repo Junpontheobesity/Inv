@@ -13,7 +13,11 @@ vi.mock('@tanstack/react-query', () => ({
 }))
 
 import { dashboardKeys, reportKeys, supplierKeys } from '@/lib/queryKeys'
-import { useCreateSupplier, useUpdateSupplier } from './hooks'
+import {
+  useCreateSupplier,
+  useDeleteSupplier,
+  useUpdateSupplier,
+} from './hooks'
 
 describe('supplier mutation invalidation', () => {
   beforeEach(() => {
@@ -38,6 +42,26 @@ describe('supplier mutation invalidation', () => {
   it('invalidates suppliers list, detail, dashboard, and reports on update', () => {
     const mutation = useUpdateSupplier(8) as unknown as { onSuccess: () => void }
     mutation.onSuccess()
+
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: supplierKeys.lists(),
+    })
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: supplierKeys.detail(8),
+    })
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: dashboardKeys.all,
+    })
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: reportKeys.all,
+    })
+  })
+
+  it('invalidates suppliers list, detail, dashboard, and reports on delete', () => {
+    const mutation = useDeleteSupplier() as unknown as {
+      onSuccess: (data: void, id: number) => void
+    }
+    mutation.onSuccess(undefined, 8)
 
     expect(mocks.invalidateQueries).toHaveBeenCalledWith({
       queryKey: supplierKeys.lists(),

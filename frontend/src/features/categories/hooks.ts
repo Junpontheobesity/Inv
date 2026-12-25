@@ -8,6 +8,7 @@ import {
 import type { CategoryInput } from './types'
 import {
   createCategory,
+  deleteCategory,
   getCategories,
   getCategory,
   updateCategory,
@@ -47,6 +48,22 @@ export function useUpdateCategory(id: number) {
   return useMutation({
     mutationFn: (input: CategoryInput) => updateCategory(id, input),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: categoryKeys.lists() })
+      void queryClient.invalidateQueries({
+        queryKey: categoryKeys.detail(id),
+      })
+      void queryClient.invalidateQueries({ queryKey: productKeys.lists() })
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
+      void queryClient.invalidateQueries({ queryKey: reportKeys.all })
+    },
+  })
+}
+
+export function useDeleteCategory() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => deleteCategory(id),
+    onSuccess: (_data, id) => {
       void queryClient.invalidateQueries({ queryKey: categoryKeys.lists() })
       void queryClient.invalidateQueries({
         queryKey: categoryKeys.detail(id),

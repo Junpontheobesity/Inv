@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Pencil, Plus } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { CatalogDeleteDialog } from '@/components/shared/CatalogDeleteDialog'
 import { CatalogImage } from '@/components/shared/CatalogImage'
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { FilterBar } from '@/components/shared/FilterBar'
@@ -8,8 +10,9 @@ import { PageHeader } from '@/components/shared/PageHeader'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
+import { ApiError } from '@/lib/apiClient'
 import type { Supplier } from '../types'
-import { useSuppliers } from '../hooks'
+import { useDeleteSupplier, useSuppliers, useUpdateSupplier } from '../hooks'
 import { SupplierDialog } from '../components/SupplierDialog'
 
 function parsePositivePage(value: string | null): number {
@@ -33,6 +36,10 @@ export function SuppliersPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [selectedSupplier, setSelectedSupplier] =
     useState<Supplier | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<Supplier | null>(null)
+  const [conflictMessage, setConflictMessage] = useState<string | null>(null)
+  const deleteSupplier = useDeleteSupplier()
+  const updateSupplier = useUpdateSupplier(deleteTarget?.id ?? 0)
 
   function changePage(nextPage: number) {
     setSearchParams(
@@ -53,6 +60,61 @@ export function SuppliersPage() {
   function openEdit(supplier: Supplier) {
     setSelectedSupplier(supplier)
     setDialogOpen(true)
+  }
+
+  function openDelete(supplier: Supplier) {
+    setDeleteTarget(supplier)
+    setConflictMessage(null)
+  }
+
+  function closeDeleteDialog(open: boolean) {
+    if (!open) {
+      setDeleteTarget(null)
+      setConflictMessage(null)
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget || deleteSupplier.isPending) return
+    const target = deleteTarget
+    const rowCount = suppliers.data?.results.length ?? 0
+    try {
+      await deleteSupplier.mutateAsync(target.id)
+      closeDeleteDialog(false)
+      if (page > 1 && rowCount === 1) {
+        changePage(page - 1)
+      }
+      toast.success(`${target.name} deleted.`)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setConflictMessage(error.message)
+      } else {
+        closeDeleteDialog(false)
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : `Could not delete ${target.name}.`,
+        )
+      }
+    }
+  }
+
+  async function handleDeactivate() {
+    if (!deleteTarget || !deleteTarget.is_active || updateSupplier.isPending) {
+      return
+    }
+    const target = deleteTarget
+    try {
+      await updateSupplier.mutateAsync({ is_active: false })
+      closeDeleteDialog(false)
+      toast.success(`${target.name} deactivated.`)
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : `Could not deactivate ${target.name}.`,
+      )
+    }
   }
 
   const columns: readonly DataTableColumn<Supplier>[] = [
@@ -136,7 +198,7 @@ export function SuppliersPage() {
             stickyRight: true,
             cellClassName: 'whitespace-nowrap',
             cell: (supplier: Supplier) => (
-              <div className="flex justify-end">
+              <div className="flex items-center justify-end gap-1">
                 <button
                   type="button"
                   aria-label={`Edit ${supplier.name}`}
@@ -145,6 +207,15 @@ export function SuppliersPage() {
                   className="inline-flex size-8 items-center justify-center rounded-md border border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Pencil aria-hidden="true" className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Delete ${supplier.name}`}
+                  title={`Delete ${supplier.name}`}
+                  onClick={() => openDelete(supplier)}
+                  className="inline-flex size-8 items-center justify-center rounded-md border border-out-of-stock-border bg-out-of-stock-bg text-out-of-stock transition-colors hover:bg-out-of-stock-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <Trash2 aria-hidden="true" className="size-3.5" />
                 </button>
               </div>
             ),
@@ -199,11 +270,26 @@ export function SuppliersPage() {
         emptyMessage="No suppliers found."
       />
       {role === 'admin' && (
-        <SupplierDialog
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-          supplier={selectedSupplier}
-        />
+        <>
+          <SupplierDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            supplier={selectedSupplier}
+          />
+          <CatalogDeleteDialog
+            open={deleteTarget !== null}
+            onOpenChange={closeDeleteDialog}
+            entityLabel="supplier"
+            recordName={deleteTarget?.name ?? ''}
+            isDeleting={deleteSupplier.isPending}
+            onConfirmDelete={() => void confirmDelete()}
+            conflictMessage={conflictMessage}
+            onDeactivate={
+              deleteTarget?.is_active ? () => void handleDeactivate() : undefined
+            }
+            isDeactivating={updateSupplier.isPending}
+          />
+        </>
       )}
     </section>
   )

@@ -3,6 +3,7 @@ import { dashboardKeys, reportKeys, supplierKeys } from '@/lib/queryKeys'
 import type { SupplierInput, SupplierUpdateInput } from './types'
 import {
   createSupplier,
+  deleteSupplier,
   getAllSuppliers,
   getSupplier,
   getSuppliers,
@@ -52,6 +53,21 @@ export function useUpdateSupplier(id: number) {
   return useMutation({
     mutationFn: (input: SupplierUpdateInput) => updateSupplier(id, input),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: supplierKeys.lists() })
+      void queryClient.invalidateQueries({
+        queryKey: supplierKeys.detail(id),
+      })
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
+      void queryClient.invalidateQueries({ queryKey: reportKeys.all })
+    },
+  })
+}
+
+export function useDeleteSupplier() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => deleteSupplier(id),
+    onSuccess: (_data, id) => {
       void queryClient.invalidateQueries({ queryKey: supplierKeys.lists() })
       void queryClient.invalidateQueries({
         queryKey: supplierKeys.detail(id),

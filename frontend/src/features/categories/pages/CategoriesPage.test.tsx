@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -34,11 +34,27 @@ const mocks = vi.hoisted(() => ({
   imageGet: vi.fn(),
   createMutate: vi.fn(),
   updateMutate: vi.fn(),
+  deleteMutate: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
 }))
 
-vi.mock('@/lib/apiClient', () => ({
-  apiClient: { get: mocks.imageGet },
+vi.mock('sonner', () => ({
+  toast: {
+    success: mocks.toastSuccess,
+    error: mocks.toastError,
+  },
 }))
+
+vi.mock('@/lib/apiClient', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/apiClient')>(
+    '@/lib/apiClient',
+  )
+  return {
+    ...actual,
+    apiClient: { get: mocks.imageGet },
+  }
+})
 
 vi.mock('@/features/auth/useAuth', () => ({
   useAuth: () => ({ role: mocks.role }),
@@ -57,7 +73,13 @@ vi.mock('@/features/categories/hooks', () => ({
     mutateAsync: mocks.updateMutate,
     isPending: false,
   }),
+  useDeleteCategory: () => ({
+    mutateAsync: mocks.deleteMutate,
+    isPending: false,
+  }),
 }))
+
+import { ApiError } from '@/lib/apiClient'
 
 import { CategoriesPage } from './CategoriesPage'
 
@@ -74,6 +96,9 @@ describe('CategoriesPage', () => {
     mocks.categories.data.results[0].image_url = null
     mocks.categoryQueryParams.length = 0
     mocks.imageGet.mockReset()
+    mocks.deleteMutate.mockReset()
+    mocks.toastSuccess.mockReset()
+    mocks.toastError.mockReset()
   })
 
   afterEach(() => {
@@ -129,6 +154,9 @@ describe('CategoriesPage', () => {
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Edit Audio' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Delete Audio' }),
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('columnheader', { name: 'Actions' }),
@@ -270,5 +298,78 @@ describe('CategoriesPage', () => {
       screen.getByRole('img', { name: 'Audio image placeholder' }),
     ).toBeInTheDocument()
     expect(mocks.imageGet).not.toHaveBeenCalled()
+  })
+
+  it('supports canceling delete without calling the API', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <CategoriesPage />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Delete Audio' }))
+    expect(
+      screen.getByRole('heading', { name: 'Delete Audio?' }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(mocks.deleteMutate).not.toHaveBeenCalled()
+    expect(
+      screen.queryByRole('heading', { name: 'Delete Audio?' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('deletes the last row on page 2, shows a toast, and steps back to page 1', async () => {
+    mocks.deleteMutate.mockResolvedValue(undefined)
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/categories?page=2']}>
+        <CategoriesPage />
+        <LocationOutput />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Delete Audio' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    await waitFor(() => {
+      expect(mocks.deleteMutate).toHaveBeenCalledWith(3)
+      expect(mocks.toastSuccess).toHaveBeenCalledWith('Audio deleted.')
+      expect(screen.getByTestId('location-search')).toHaveTextContent('?page=1')
+    })
+  })
+
+  it('shows the backend 409 reason without a deactivate button for referenced categories', async () => {
+    mocks.deleteMutate.mockRejectedValue(
+      new ApiError({
+        code: 'resource_in_use',
+        message:
+          "Cannot delete category 'Audio' because it is referenced by existing products.",
+        details: {},
+        status: 409,
+      }),
+    )
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <CategoriesPage />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Delete Audio' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Cannot delete Audio' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "Cannot delete category 'Audio' because it is referenced by existing products.",
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Deactivate instead' }),
+    ).not.toBeInTheDocument()
   })
 })
