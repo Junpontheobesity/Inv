@@ -4,7 +4,7 @@ import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { formatCurrency } from '@/lib/formatters'
-import { cn } from '@/lib/utils'
+import { cn, positivePage } from '@/lib/utils'
 import { useAuth } from '@/features/auth/useAuth'
 import { useAllSuppliers } from '@/features/suppliers/hooks'
 import { usePurchaseOrders } from '../hooks'
@@ -29,7 +29,7 @@ const statusLabels: Record<PurchaseOrderStatus, string> = {
 export function PurchaseOrdersListPage() {
   const { role } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
-  const page = Math.max(1, Number(searchParams.get('page') || 1))
+  const page = positivePage(searchParams.get('page'))
   const pageSize = 20
   const statusParam = searchParams.get('status')
   const status = statuses.includes(statusParam as PurchaseOrderStatus)

@@ -10,7 +10,7 @@ import { StatusBadge } from '@/components/shared/StatusBadge'
 import { CatalogImage } from '@/components/shared/CatalogImage'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency } from '@/lib/formatters'
-import { cn } from '@/lib/utils'
+import { cn, positivePage } from '@/lib/utils'
 import { useUpdateProduct } from '@/features/products/hooks'
 import { useAuth } from '@/features/auth/useAuth'
 import { useCategories } from '@/features/categories/hooks'
@@ -128,7 +128,7 @@ export function ProductsListPage() {
   const lowStock = parseBoolean(searchParams.get('low_stock'))
   const outOfStock = parseBoolean(searchParams.get('out_of_stock'))
   const isActive = parseBoolean(searchParams.get('is_active'))
-  const page = Math.max(1, Number(searchParams.get('page') ?? '1') || 1)
+  const page = positivePage(searchParams.get('page'))
   const pageSize = 20
 
   const products = useProducts({
