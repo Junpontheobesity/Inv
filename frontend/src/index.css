@@ -29,8 +29,8 @@
   /* Charcoal sidebar rail tokens */
   --color-sidebar: #0f172a;
   --color-sidebar-hover: #1e293b;
-  --color-sidebar-active: #f4f4f5;
-  --color-sidebar-active-foreground: #0f172a;
+  --color-sidebar-active: rgb(255 255 255 / 0.1);
+  --color-sidebar-active-foreground: #ffffff;
   --color-sidebar-border: #1e293b;
   --color-sidebar-control-border: #334155;
   --color-sidebar-foreground: #f4f4f5;
@@ -44,15 +44,15 @@
   --color-auth-dark-elevated: #1e293b;
   --color-auth-dark-muted: #cbd5e1;
 
-  /* Semantic stock-status tokens (green / amber / red) */
-  --color-in-stock: #166534;
+  /* Semantic stock-status tokens (emerald / amber / red) */
+  --color-in-stock: #047857;
   --color-in-stock-inline: #15803d;
   --color-in-stock-bg: #ecfdf3;
   --color-in-stock-border: #bbf7d0;
   --color-in-stock-hover: #dcfce7;
-  --color-low-stock: #92400e;
+  --color-low-stock: #b45309;
   --color-low-stock-inline: #b45309;
-  --color-low-stock-bg: #fef3c7;
+  --color-low-stock-bg: #fffbeb;
   --color-low-stock-border: #fde68a;
   --color-out-of-stock: #991b1b;
   --color-out-of-stock-inline: #b91c1c;
@@ -67,10 +67,10 @@
   --color-po-ordered: #1e40af;
   --color-po-ordered-bg: #eff6ff;
   --color-po-ordered-border: #bfdbfe;
-  --color-po-partial: #92400e;
-  --color-po-partial-bg: #fef3c7;
+  --color-po-partial: #b45309;
+  --color-po-partial-bg: #fffbeb;
   --color-po-partial-border: #fde68a;
-  --color-po-received: #166534;
+  --color-po-received: #047857;
   --color-po-received-bg: #ecfdf3;
   --color-po-received-border: #bbf7d0;
   --color-po-cancelled: #991b1b;
@@ -78,8 +78,8 @@
   --color-po-cancelled-border: #fecaca;
 
   /* Legacy semantic aliases */
-  --color-success: #166534;
-  --color-warning: #92400e;
+  --color-success: #047857;
+  --color-warning: #b45309;
   --color-destructive: #b91c1c;
   --color-destructive-hover: #991b1b;
   --color-info: #1e40af;

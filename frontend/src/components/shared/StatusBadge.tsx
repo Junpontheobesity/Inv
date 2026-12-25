@@ -86,7 +86,7 @@ export function StatusBadge({ status, showDot = false }: StatusBadgeProps) {
           className="mr-1 size-3 shrink-0"
         />
       )}
-      {showDot && (
+      {showDot && !StatusIcon && (
         <span
           aria-hidden="true"
           className="mr-1 size-1.5 shrink-0 rounded-full bg-current"

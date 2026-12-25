@@ -154,7 +154,7 @@ export function ChartTooltipContent({
                 />
                 <span className="truncate">{itemLabel}</span>
               </span>
-              <span className="font-mono font-medium tabular-nums text-foreground">
+              <span className="font-medium tabular-nums text-foreground">
                 {displayValue}
               </span>
             </div>

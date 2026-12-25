@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { ChevronRight, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { RoleBadge } from '@/components/shared/RoleBadge'
-import type { AuthRole, AuthUser } from '@/features/auth/types'
+import type { AuthRole } from '@/features/auth/types'
 import {
   getNavigationGroups,
   getNavigationItems,
@@ -14,7 +14,6 @@ import { DESKTOP_SIDEBAR_WIDTHS } from './sidebarSizing'
 
 interface SidebarProps {
   role: AuthRole | null
-  user?: AuthUser | null
   collapsed: boolean
   drawerOpen: boolean
   onCloseDrawer: () => void
@@ -25,19 +24,6 @@ interface FloatingTooltipState {
   label: string
   top: number
   left: number
-}
-
-function getUserInitials(
-  fullName: string | null | undefined,
-  username: string | undefined,
-): string {
-  const parts = (fullName?.trim() || username?.trim() || '')
-    .split(/\s+/)
-    .filter(Boolean)
-  if (parts.length === 0) return '?'
-  const first = parts[0][0]
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : ''
-  return `${first}${last}`.toUpperCase()
 }
 
 function DrawerNavigationLinks({
@@ -109,7 +95,6 @@ function DrawerNavigationLinks({
 
 export function Sidebar({
   role,
-  user = null,
   collapsed,
   drawerOpen,
   onCloseDrawer,
@@ -178,10 +163,6 @@ export function Sidebar({
       menuButton?.focus()
     }
   }, [drawerOpen, menuButtonRef, onCloseDrawer])
-
-  const displayName = user?.full_name || user?.username || 'Account'
-  const roleLabel =
-    role === 'admin' ? 'Admin' : role === 'storekeeper' ? 'Storekeeper' : ''
 
   return (
     <>
@@ -321,48 +302,6 @@ export function Sidebar({
               )
             })}
           </nav>
-        )}
-
-        {user && (
-          <div className="shrink-0 border-t border-sidebar-border p-2">
-            <Link
-              to="/profile"
-              aria-label={collapsed ? `${displayName} profile` : undefined}
-              onMouseEnter={
-                collapsed
-                  ? (event) => showTooltip(displayName, event.currentTarget)
-                  : undefined
-              }
-              onMouseLeave={collapsed ? clearTooltip : undefined}
-              onFocus={
-                collapsed
-                  ? (event) => showTooltip(displayName, event.currentTarget)
-                  : undefined
-              }
-              onBlur={collapsed ? clearTooltip : undefined}
-              className={`group relative flex items-center gap-2.5 rounded-md p-1.5 outline-none transition-colors hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring ${
-                collapsed ? 'justify-center' : ''
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-md border border-sidebar-control-border bg-sidebar-hover text-xs font-bold text-sidebar-accent"
-              >
-                {getUserInitials(user.full_name, user.username)}
-              </span>
-              {!collapsed && (
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold leading-tight text-sidebar-foreground">
-                    {displayName}
-                  </p>
-                  <p className="mt-0.5 truncate font-mono text-xs leading-tight text-sidebar-muted">
-                    {user.username}
-                    {roleLabel ? ` · ${roleLabel}` : ''}
-                  </p>
-                </div>
-              )}
-            </Link>
-          </div>
         )}
       </aside>
 

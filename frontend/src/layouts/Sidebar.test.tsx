@@ -28,7 +28,7 @@ function renderSidebar({
   )
 }
 
-function expectLightActivePill(link: HTMLElement) {
+function expectActiveNavItem(link: HTMLElement) {
   expect(link).toHaveAttribute('aria-current', 'page')
   expect(link).toHaveClass(
     'bg-sidebar-active',
@@ -77,7 +77,7 @@ describe('Sidebar navigation styles', () => {
     expect(within(sidebar).queryByText('Inv')).toBeNull()
   })
 
-  it('uses a light active pill and subtle idle hover in expanded desktop navigation', () => {
+  it('uses the subtle active state and idle hover in expanded desktop navigation without a bottom avatar', () => {
     renderSidebar()
 
     const sidebar = screen.getByLabelText('Desktop navigation')
@@ -91,14 +91,15 @@ describe('Sidebar navigation styles', () => {
       hidden: true,
     })
 
-    expectLightActivePill(dashboardLink)
+    expectActiveNavItem(dashboardLink)
     expect(productsLink).toHaveClass(
       'text-sidebar-secondary',
       'hover:bg-sidebar-hover',
     )
+    expect(sidebar.querySelector('a[href="/profile"]')).toBeNull()
   })
 
-  it('uses the same light active pill in collapsed desktop navigation', () => {
+  it('uses the same active state in collapsed desktop navigation', () => {
     renderSidebar({ collapsed: true })
 
     const sidebar = screen.getByLabelText('Desktop navigation')
@@ -107,17 +108,17 @@ describe('Sidebar navigation styles', () => {
       hidden: true,
     })
 
-    expectLightActivePill(dashboardLink)
+    expectActiveNavItem(dashboardLink)
   })
 
-  it('uses the light active pill and sentence-case headings in the mobile drawer', () => {
+  it('uses the active state and sentence-case headings in the mobile drawer', () => {
     renderSidebar({ drawerOpen: true })
 
     const drawer = screen.getByRole('dialog', { name: 'Navigation' })
     const navigation = within(drawer)
     const dashboardLink = navigation.getByRole('link', { name: 'Dashboard' })
 
-    expectLightActivePill(dashboardLink)
+    expectActiveNavItem(dashboardLink)
     expect(navigation.getByText('Overview')).not.toHaveClass('uppercase')
   })
 

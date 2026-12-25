@@ -89,7 +89,6 @@ export function AppLayout() {
 
       <Sidebar
         role={role}
-        user={user}
         collapsed={desktopSidebarCollapsed}
         drawerOpen={drawerOpen}
         onCloseDrawer={closeDrawer}

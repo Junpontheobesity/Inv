@@ -254,7 +254,7 @@ export function TopBar({
           <label htmlFor="global-search" className="sr-only">
             Global search
           </label>
-          <div className="relative w-44 lg:w-64">
+          <div className="relative w-48 lg:w-72">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted"
@@ -268,8 +268,8 @@ export function TopBar({
               onChange={(event) =>
                 setGlobalSearch(event.currentTarget.value)
               }
-              placeholder="Jump to SKU or product..."
-              className="h-10 w-full rounded-md border border-border-strong bg-background pl-8 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted hover:border-border-hover focus-visible:border-accent focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-ring/20 lg:pr-14"
+              placeholder="Search SKU or product..."
+              className="h-10 w-full rounded-md border border-border-strong bg-background pl-8 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted hover:border-border-hover focus-visible:border-accent focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-ring/20 lg:pr-20"
             />
             <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-xs leading-none text-muted lg:inline">
               {shortcutLabel}
