@@ -1,24 +1,12 @@
-import type { ChartConfig } from '@/components/ui/chart'
 import type { DashboardCategoryValue } from '../types'
 
-const categoryPalette = [
-  '#1d4ed8',
-  '#15803d',
-  '#b45309',
-  '#475569',
-  '#4338ca',
-  '#0369a1',
-  '#b91c1c',
-  '#334155',
-  '#2563eb',
-  '#166534',
-  '#92400e',
-  '#64748b',
-]
+export const TOP_CATEGORY_LIMIT = 5
 
-export const categoryChartConfig = {
-  value: { label: 'Inventory value (USD)', color: 'var(--color-primary)' },
-} satisfies ChartConfig
+export interface CategoryDisplayRow extends DashboardCategoryValue {
+  share: number
+  percentage: number
+  otherCount?: number
+}
 
 export function getInventoryValueTotal(
   categories: readonly DashboardCategoryValue[],
@@ -29,10 +17,10 @@ export function getInventoryValueTotal(
   )
 }
 
-export function calculateCategoryShares(
-  categories: readonly DashboardCategoryValue[],
+export function calculateCategoryShares<T extends DashboardCategoryValue>(
+  categories: readonly T[],
 ): Array<
-  DashboardCategoryValue & {
+  T & {
     share: number
     percentage: number
   }
@@ -84,24 +72,6 @@ export function calculateCategoryShares(
   }))
 }
 
-export function buildCategoryColorMap(
-  categories: readonly DashboardCategoryValue[],
-): Map<string, string> {
-  const names = [
-    ...new Set(categories.map((category) => category.category_name)),
-  ].sort((left, right) => left.localeCompare(right))
-
-  return new Map(
-    names.map((name, index) => {
-      if (index < categoryPalette.length) {
-        return [name, categoryPalette[index]]
-      }
-      const hue = (index * 137.508) % 360
-      return [name, `hsl(${hue} 65% 40%)`]
-    }),
-  )
-}
-
 export function getCategoryChartRows(
   categories: readonly DashboardCategoryValue[],
 ): DashboardCategoryValue[] {
@@ -110,4 +80,29 @@ export function getCategoryChartRows(
       Number(right.value) - Number(left.value) ||
       left.category_name.localeCompare(right.category_name),
   )
+}
+
+export function getDisplayCategoryRows(
+  categories: readonly DashboardCategoryValue[],
+  showAll: boolean,
+): CategoryDisplayRow[] {
+  const sorted = getCategoryChartRows(categories)
+  if (showAll || sorted.length <= TOP_CATEGORY_LIMIT) {
+    return calculateCategoryShares(sorted)
+  }
+
+  const topCategories = sorted.slice(0, TOP_CATEGORY_LIMIT)
+  const remainder = sorted.slice(TOP_CATEGORY_LIMIT)
+  const otherTotal = getInventoryValueTotal(remainder)
+  const grouped: Array<DashboardCategoryValue & { otherCount?: number }> = [
+    ...topCategories,
+    {
+      category_id: -1,
+      category_name: 'Other',
+      value: otherTotal.toFixed(2),
+      otherCount: remainder.length,
+    },
+  ]
+
+  return calculateCategoryShares(grouped)
 }

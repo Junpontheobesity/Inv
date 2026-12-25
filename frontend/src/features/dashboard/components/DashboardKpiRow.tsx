@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { SkeletonLines } from '@/components/shared/Skeleton'
 import { Badge } from '@/components/ui/badge'
-import { formatMoney, formatWholeDollar } from '@/lib/formatters'
+import { formatCurrency } from '@/lib/formatters'
 import { cn } from '@/lib/utils'
 import type { DashboardSummary } from '../types'
 
@@ -14,23 +14,11 @@ interface DashboardKpiRowProps {
 
 type KpiTone = 'neutral' | 'destructive' | 'warning' | 'success'
 
-const toneAccent: Record<KpiTone, { border: string; value: string }> = {
-  neutral: {
-    border: 'border-t-primary',
-    value: 'text-foreground',
-  },
-  destructive: {
-    border: 'border-t-out-of-stock',
-    value: 'text-out-of-stock-inline',
-  },
-  warning: {
-    border: 'border-t-low-stock',
-    value: 'text-low-stock-inline',
-  },
-  success: {
-    border: 'border-t-in-stock',
-    value: 'text-in-stock-inline',
-  },
+const toneValueClass: Record<KpiTone, string> = {
+  neutral: 'text-foreground',
+  destructive: 'text-out-of-stock-inline',
+  warning: 'text-low-stock',
+  success: 'text-in-stock',
 }
 
 interface KpiCellProps {
@@ -56,14 +44,8 @@ function KpiCell({
   isLoading,
   isError,
 }: KpiCellProps) {
-  const styles = toneAccent[tone]
   const card = (
-    <article
-      className={cn(
-        'flex h-full min-w-0 flex-col justify-between rounded-lg border border-border border-t-[3px] bg-surface px-3.5 py-3 transition-colors hover:bg-background',
-        styles.border,
-      )}
-    >
+    <article className="flex h-full min-w-0 flex-col justify-between rounded-lg border border-border bg-surface px-3.5 py-2.5 shadow-xs transition-colors hover:bg-background">
       <div>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-[0.05em] text-muted">
@@ -79,7 +61,7 @@ function KpiCell({
             role="status"
             aria-busy="true"
             aria-label={`Loading ${title}`}
-            className="mt-2 h-8"
+            className="mt-1.5 h-7"
           >
             <SkeletonLines
               label={`Loading ${title}`}
@@ -90,8 +72,8 @@ function KpiCell({
         ) : (
           <p
             className={cn(
-              'content-fade mt-1.5 font-mono text-[1.75rem] font-semibold leading-none tracking-tight tabular-nums',
-              isError ? 'text-muted text-xl' : styles.value,
+              'content-fade mt-1 text-[1.65rem] font-semibold leading-none tracking-tight tabular-nums',
+              isError ? 'text-xl text-muted' : toneValueClass[tone],
             )}
           >
             {isError ? 'Unavailable' : value ?? '—'}
@@ -100,11 +82,9 @@ function KpiCell({
       </div>
 
       {!isLoading && !isError && (subValue || footer) && (
-        <div className="content-fade mt-2 space-y-1.5">
+        <div className="content-fade mt-1.5 space-y-0.5">
           {subValue && (
-            <p className="text-sm tabular-nums text-secondary">
-              {subValue}
-            </p>
+            <p className="text-sm tabular-nums text-secondary">{subValue}</p>
           )}
           {footer}
         </div>
@@ -116,7 +96,7 @@ function KpiCell({
     return (
       <Link
         to={to}
-        className="block h-full focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className="block h-full min-w-0 rounded-lg focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         {card}
       </Link>
@@ -137,111 +117,81 @@ export function DashboardKpiRow({
     <div
       role="group"
       aria-label="Inventory key performance indicators"
-      className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12"
+      className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4"
     >
-      <div className="min-w-0 xl:col-span-3">
-        <KpiCell
-          title="Out of stock"
-          value={data ? String(data.out_of_stock_count) : undefined}
-          subValue={
-            data
-              ? data.out_of_stock_count > 0
-                ? 'needs reorder'
-                : 'All stocked'
-              : undefined
-          }
-          tone={data?.out_of_stock_count === 0 ? 'success' : 'destructive'}
-          to={data ? '/products?out_of_stock=true' : undefined}
-          isLoading={isLoading}
-          isError={isError}
-        />
-      </div>
+      <KpiCell
+        title="Out of stock"
+        value={data ? data.out_of_stock_count.toLocaleString() : undefined}
+        subValue={
+          data
+            ? data.out_of_stock_count > 0
+              ? 'needs reorder'
+              : 'All stocked'
+            : undefined
+        }
+        tone={data?.out_of_stock_count === 0 ? 'success' : 'destructive'}
+        to={data ? '/products?out_of_stock=true' : undefined}
+        isLoading={isLoading}
+        isError={isError}
+      />
 
-      <div className="min-w-0 xl:col-span-3">
-        <KpiCell
-          title="Low stock"
-          value={data ? String(data.low_stock_count) : undefined}
-          subValue={
-            data
-              ? data.low_stock_count > 0
-                ? 'at or below reorder level'
-                : 'All stocked'
-              : undefined
-          }
-          tone={data?.low_stock_count === 0 ? 'success' : 'warning'}
-          to={data ? '/products?low_stock=true' : undefined}
-          isLoading={isLoading}
-          isError={isError}
-        />
-      </div>
+      <KpiCell
+        title="Low stock"
+        value={data ? data.low_stock_count.toLocaleString() : undefined}
+        subValue={
+          data
+            ? data.low_stock_count > 0
+              ? 'at or below reorder level'
+              : 'All stocked'
+            : undefined
+        }
+        tone={data?.low_stock_count === 0 ? 'success' : 'warning'}
+        to={data ? '/products?low_stock=true' : undefined}
+        isLoading={isLoading}
+        isError={isError}
+      />
 
-      <div className="min-w-0 xl:col-span-3">
-        <KpiCell
-          title="Open purchase orders"
-          value={data ? String(data.open_purchase_orders.count) : undefined}
-          subValue={
-            data
-              ? `${formatMoney(data.open_purchase_orders.outstanding_value)} outstanding`
-              : undefined
-          }
-          tone="neutral"
-          to={data ? '/purchase-orders' : undefined}
-          badge={
-            data && overdueCount > 0 ? (
-              <Badge variant="out-of-stock">{overdueCount} overdue</Badge>
-            ) : undefined
-          }
-          footer={
-            data && data.open_purchase_orders.count > 0 ? (
-              <div className="flex items-center gap-2 text-xs">
-                <div
-                  role="progressbar"
-                  aria-label={`${overdueCount} of ${data.open_purchase_orders.count} overdue purchase orders`}
-                  aria-valuemin={0}
-                  aria-valuemax={data.open_purchase_orders.count}
-                  aria-valuenow={Math.min(
-                    overdueCount,
-                    data.open_purchase_orders.count,
-                  )}
-                  aria-valuetext={`${overdueCount} of ${data.open_purchase_orders.count} overdue`}
-                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-subtle"
-                >
-                  <div
-                    className="h-full rounded-full bg-out-of-stock-inline transition-[width] duration-300 ease-out motion-reduce:transition-none"
-                    style={{
-                      width: `${Math.min(
-                        (overdueCount / data.open_purchase_orders.count) * 100,
-                        100,
-                      )}%`,
-                    }}
-                  />
-                </div>
-                <span className="shrink-0 tabular-nums text-muted">
-                  {overdueCount} of {data.open_purchase_orders.count} overdue
-                </span>
-              </div>
-            ) : undefined
-          }
-          isLoading={isLoading}
-          isError={isError}
-        />
-      </div>
+      <KpiCell
+        title="Open purchase orders"
+        value={
+          data ? data.open_purchase_orders.count.toLocaleString() : undefined
+        }
+        subValue={
+          data
+            ? `${formatCurrency(data.open_purchase_orders.outstanding_value, 0)} outstanding`
+            : undefined
+        }
+        tone="neutral"
+        to={data ? '/purchase-orders' : undefined}
+        badge={
+          data && overdueCount > 0 ? (
+            <Badge variant="out-of-stock">{overdueCount} overdue</Badge>
+          ) : undefined
+        }
+        footer={
+          data && data.open_purchase_orders.count > 0 ? (
+            <p className="text-xs tabular-nums text-muted">
+              {overdueCount} of {data.open_purchase_orders.count} overdue
+            </p>
+          ) : undefined
+        }
+        isLoading={isLoading}
+        isError={isError}
+      />
 
-      <div className="min-w-0 xl:col-span-3">
-        <KpiCell
-          title="Inventory value"
-          value={data ? formatWholeDollar(data.stock_value.cost) : undefined}
-          subValue={
-            data
-              ? `retail ${formatWholeDollar(data.stock_value.retail)}`
-              : undefined
-          }
-          tone="neutral"
-          to={data ? '/products' : undefined}
-          isLoading={isLoading}
-          isError={isError}
-        />
-      </div>
+      <KpiCell
+        title="Inventory value"
+        value={data ? formatCurrency(data.stock_value.cost, 0) : undefined}
+        subValue={
+          data
+            ? `retail ${formatCurrency(data.stock_value.retail, 0)}`
+            : undefined
+        }
+        tone="neutral"
+        to={data ? '/products' : undefined}
+        isLoading={isLoading}
+        isError={isError}
+      />
     </div>
   )
 }

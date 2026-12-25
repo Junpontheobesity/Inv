@@ -1,31 +1,26 @@
-export function formatMoney(value: string): string {
-  return `$${value}`
-}
-
-export function formatCurrency(value: string): string {
-  const amount = Number(value)
-  if (!Number.isFinite(amount)) return `$${value}`
-
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount)
-}
-
-export function formatWholeDollar(value: string): string {
-  const amount = Number(value)
-  if (!Number.isFinite(amount)) {
-    return `$${value}`
-  }
-
-  return new Intl.NumberFormat('en-US', {
+const currencyFormatters = {
+  0: new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(amount)
+  }),
+  2: new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }),
+} as const
+
+export function formatCurrency(
+  value: string | number,
+  decimals: 0 | 2 = 2,
+): string {
+  const amount = typeof value === 'number' ? value : Number(value)
+  if (!Number.isFinite(amount)) return `$${value}`
+
+  return currencyFormatters[decimals].format(amount)
 }
 
 export function formatDelta(value: number): string {

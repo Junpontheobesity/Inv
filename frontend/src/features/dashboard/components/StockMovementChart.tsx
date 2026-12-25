@@ -1,10 +1,4 @@
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import {
   ChartContainer,
   ChartTooltip,
@@ -13,9 +7,10 @@ import {
 import type { DashboardMovement } from '../types'
 import {
   formatCompactNumber,
-  getMovementTooltipRows,
+  getMovementChartPoints,
   getMovementTotals,
   getXAxisInterval,
+  getYAxisMax,
   getYAxisWidth,
   stockMovementChartConfig,
 } from './stockMovementChartUtils'
@@ -25,25 +20,18 @@ interface StockMovementChartProps {
 }
 
 export function StockMovementChart({ movement }: StockMovementChartProps) {
-  const chartData = movement.buckets.map((bucket) => {
-    const tooltipRows = getMovementTooltipRows(bucket)
-
-    return {
-      bucket: tooltipRows.date,
-      units_in: tooltipRows.received,
-      units_out: tooltipRows.issued,
-    }
-  })
-  const maximum = movement.buckets.reduce(
-    (currentMaximum, bucket) =>
-      Math.max(currentMaximum, bucket.units_in, bucket.units_out),
+  const chartData = getMovementChartPoints(movement)
+  const maximum = chartData.reduce(
+    (currentMaximum, point) =>
+      Math.max(currentMaximum, point.units_in, point.units_out),
     0,
   )
+  const yAxisMax = getYAxisMax(maximum)
   const yAxisWidth = getYAxisWidth(maximum)
   const totals = getMovementTotals(movement)
 
   return (
-    <div className="min-w-0 space-y-2">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <dl
           aria-label="Stock movement period totals"
@@ -51,20 +39,22 @@ export function StockMovementChart({ movement }: StockMovementChartProps) {
         >
           <div>
             <dt>Received</dt>
-            <dd className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-in-stock-inline">
-              {totals.received}
+            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-in-stock">
+              {totals.received.toLocaleString()}
             </dd>
           </div>
           <div>
             <dt>Issued</dt>
-            <dd className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-foreground">
-              {totals.issued}
+            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-secondary">
+              {totals.issued.toLocaleString()}
             </dd>
           </div>
           <div>
             <dt>Net</dt>
-            <dd className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-primary">
-              {totals.net > 0 ? `+${totals.net}` : totals.net}
+            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
+              {totals.net > 0
+                ? `+${totals.net.toLocaleString()}`
+                : totals.net.toLocaleString()}
             </dd>
           </div>
         </dl>
@@ -76,7 +66,7 @@ export function StockMovementChart({ movement }: StockMovementChartProps) {
             <li key={key} className="inline-flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="size-2 rounded-sm"
+                className="size-2 rounded-xs"
                 style={{ backgroundColor: config.color }}
               />
               {config.label}
@@ -87,13 +77,15 @@ export function StockMovementChart({ movement }: StockMovementChartProps) {
       <ChartContainer
         config={stockMovementChartConfig}
         role="img"
-        aria-label={`Stock movement trend for the last ${movement.period_days} days, showing units received and issued`}
-        className="h-56 min-h-56 min-w-0 md:h-64 md:min-h-64 xl:h-[17rem] xl:min-h-[17rem]"
+        aria-label={`Stock movement for the last ${movement.period_days} days, showing units received and issued`}
+        className="min-h-56 w-full min-w-0 flex-1"
       >
-        <LineChart
+        <BarChart
           accessibilityLayer
           data={chartData}
-          margin={{ top: 8, right: 12, left: 8, bottom: 0 }}
+          barGap={2}
+          barCategoryGap={movement.period_days === 30 ? '18%' : '26%'}
+          margin={{ top: 8, right: 8, left: 4, bottom: 0 }}
         >
           <CartesianGrid
             vertical={false}
@@ -110,6 +102,7 @@ export function StockMovementChart({ movement }: StockMovementChartProps) {
           />
           <YAxis
             allowDecimals={false}
+            domain={[0, yAxisMax]}
             tickLine={false}
             axisLine={false}
             tickMargin={4}
@@ -124,31 +117,24 @@ export function StockMovementChart({ movement }: StockMovementChartProps) {
             }}
           />
           <ChartTooltip
-            cursor={{
-              stroke: 'var(--color-border-strong)',
-              strokeDasharray: '3 3',
-            }}
+            cursor={{ fill: 'var(--color-surface-subtle)', opacity: 0.7 }}
             content={
               <ChartTooltipContent className="border border-border bg-surface shadow-md" />
             }
           />
-          <Line
+          <Bar
             dataKey="units_in"
-            stroke="var(--color-units_in)"
-            strokeWidth={2}
-            type="monotone"
-            dot={false}
-            activeDot={{ r: 4 }}
+            fill="var(--color-units_in)"
+            radius={[3, 3, 0, 0]}
+            maxBarSize={22}
           />
-          <Line
+          <Bar
             dataKey="units_out"
-            stroke="var(--color-units_out)"
-            strokeWidth={2}
-            type="monotone"
-            dot={false}
-            activeDot={{ r: 4 }}
+            fill="var(--color-units_out)"
+            radius={[3, 3, 0, 0]}
+            maxBarSize={22}
           />
-        </LineChart>
+        </BarChart>
       </ChartContainer>
     </div>
   )

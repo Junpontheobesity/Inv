@@ -7,8 +7,14 @@ import type {
 
 export const stockMovementChartConfig = {
   units_in: { label: 'Units received', color: 'var(--color-in-stock)' },
-  units_out: { label: 'Units issued', color: 'var(--color-primary)' },
+  units_out: { label: 'Units issued', color: '#475569' },
 } satisfies ChartConfig
+
+export interface MovementChartPoint {
+  bucket: string
+  units_in: number
+  units_out: number
+}
 
 export function formatBucketLabel(value: string): string {
   const date = new Date(`${value}T00:00:00`)
@@ -30,8 +36,13 @@ export function formatCompactNumber(value: number): string {
     .replace(/K$/, 'k')
 }
 
+export function getYAxisMax(maximum: number): number {
+  if (maximum <= 0) return 4
+  return Math.max(maximum + 1, Math.ceil(maximum * 1.18))
+}
+
 export function getYAxisWidth(maximum: number): number {
-  const formattedMaximum = formatCompactNumber(maximum)
+  const formattedMaximum = formatCompactNumber(getYAxisMax(maximum))
   return Math.max(40, formattedMaximum.length * 7 + 16)
 }
 
@@ -39,6 +50,19 @@ export function getXAxisInterval(periodDays: number): number {
   if (periodDays === 7) return 0
   if (periodDays === 30) return 4
   return 1
+}
+
+export function getMovementChartPoints(
+  movement: DashboardMovement,
+): MovementChartPoint[] {
+  return movement.buckets.map((bucket) => {
+    const row = getMovementTooltipRows(bucket)
+    return {
+      bucket: row.date,
+      units_in: row.received,
+      units_out: row.issued,
+    }
+  })
 }
 
 export function getMovementTooltipRows(

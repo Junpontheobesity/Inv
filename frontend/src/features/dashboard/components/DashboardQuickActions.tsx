@@ -85,7 +85,7 @@ export function DashboardPeriodSwitcher({
   return (
     <div
       role="group"
-      aria-label="Dashboard period"
+      aria-label="Stock movement period"
       className="inline-flex rounded-md border border-border bg-surface-subtle p-0.5"
     >
       {periods.map((option) => (
@@ -94,7 +94,7 @@ export function DashboardPeriodSwitcher({
           type="button"
           aria-pressed={period === option}
           onClick={() => onChange(option)}
-          className={`h-10 whitespace-nowrap rounded-sm px-2.5 text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+          className={`h-8 whitespace-nowrap rounded-sm px-2.5 text-xs tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
             period === option
               ? 'border border-border bg-surface font-semibold text-foreground shadow-xs'
               : 'border border-transparent font-medium text-secondary hover:text-foreground'

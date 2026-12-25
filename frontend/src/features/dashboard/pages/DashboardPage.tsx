@@ -37,7 +37,8 @@ function hasStockMovement(movement: DashboardMovement): boolean {
 export function DashboardPage() {
   const [period, setPeriod] = useState<DashboardPeriod>(30)
   const { role } = useAuth()
-  const summary = useDashboardSummary(period)
+  // Summary KPIs on this screen are point-in-time snapshots; pin to 30 to share TopBar's cache.
+  const summary = useDashboardSummary(30)
   const movement = useDashboardMovement(period)
   const valueByCategory = useDashboardValueByCategory()
   const lowStock = useDashboardLowStock()
@@ -56,12 +57,7 @@ export function DashboardPage() {
       <PageHeader
         title="Dashboard"
         description="Inventory health and warehouse activity at a glance."
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <DashboardPeriodSwitcher period={period} onChange={setPeriod} />
-            <DashboardQuickActions role={role} />
-          </div>
-        }
+        actions={<DashboardQuickActions role={role} />}
       />
 
       {summary.isError && (
@@ -80,15 +76,13 @@ export function DashboardPage() {
 
       <div
         data-testid="dashboard-chart-layout"
-        className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12"
+        className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-12"
       >
         <DashboardWidget
           title="Stock movement"
           description="Units received vs. issued (adjustments excluded)"
           action={
-            <span className="font-mono text-xs font-medium text-muted">
-              {period}D WINDOW
-            </span>
+            <DashboardPeriodSwitcher period={period} onChange={setPeriod} />
           }
           isLoading={movement.isLoading}
           isError={movement.isError}
@@ -96,7 +90,7 @@ export function DashboardPage() {
           emptyMessage={`No stock movement in the last ${period} days.`}
           onRetry={() => void movement.refetch()}
           errorMessage="Stock movement could not be loaded."
-          className="min-h-[19rem] min-w-0 xl:col-span-8 xl:min-h-[21rem]"
+          className="min-h-[19rem] min-w-0 xl:col-span-7 xl:min-h-[21rem]"
         >
           {movement.data && <StockMovementChart movement={movement.data} />}
         </DashboardWidget>
@@ -110,7 +104,7 @@ export function DashboardPage() {
           errorMessage="Category inventory values could not be loaded."
           isEmpty={categoryValuesAreEmpty}
           emptyMessage="No inventory value by category."
-          className="min-w-0 xl:col-span-4"
+          className="min-w-0 xl:col-span-5"
         >
           {valueByCategory.data && (
             <InventoryValueByCategoryChart categories={valueByCategory.data} />
@@ -120,7 +114,7 @@ export function DashboardPage() {
 
       <div
         data-testid="dashboard-middle-layout"
-        className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12"
+        className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-12"
       >
         <DashboardWidget
           title="Needs reorder"
@@ -143,23 +137,7 @@ export function DashboardPage() {
               View all products
             </Link>
           }
-          footer={
-            <div className="flex flex-wrap gap-4 text-xs font-semibold">
-              <Link
-                to="/products?out_of_stock=true"
-                className="text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                View all out of stock
-              </Link>
-              <Link
-                to="/products?low_stock=true"
-                className="text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                View all low stock
-              </Link>
-            </div>
-          }
-          className="min-w-0 xl:col-span-8"
+          className="min-w-0 xl:col-span-7"
         >
           {lowStock.data && (
             <NeedsReorderTable rows={lowStock.data} role={role} />
@@ -183,7 +161,7 @@ export function DashboardPage() {
               View all
             </Link>
           }
-          className="min-w-0 xl:col-span-4"
+          className="min-w-0 xl:col-span-5"
         >
           {recentActivity.data && (
             <RecentActivityTimeline rows={recentActivity.data} />

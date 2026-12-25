@@ -42,7 +42,7 @@ export function DashboardWidget({
     <section
       aria-labelledby={headingId}
       className={cn(
-        'flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface',
+        'flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-xs',
         className,
       )}
     >
@@ -63,7 +63,7 @@ export function DashboardWidget({
 
       <div
         className={cn(
-          'min-w-0 flex-1',
+          'flex min-w-0 flex-1 flex-col',
           showStateShell || !noPadding ? 'p-3.5' : '',
         )}
       >

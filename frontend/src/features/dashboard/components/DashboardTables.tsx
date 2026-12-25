@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { PackageX, TriangleAlert } from 'lucide-react'
 import { StatusBadge } from '@/components/shared/StatusBadge'
-import { Badge } from '@/components/ui/badge'
 import {
   Table,
   TableBody,
@@ -12,9 +11,9 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import {
+  formatCurrency,
   formatDate,
   formatDateTime,
-  formatMoney,
   formatReasonCode,
   getDaysOverdue,
 } from '@/lib/formatters'
@@ -34,16 +33,10 @@ interface DashboardTableProps {
 
 function TableFrame({ label, children }: DashboardTableProps) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 overflow-x-auto">
       <Table aria-label={label}>{children}</Table>
     </div>
   )
-}
-
-function getCoveragePercent(onHand: number, reorderLevel: number): number {
-  if (onHand <= 0) return 0
-  if (reorderLevel <= 0) return 100
-  return Math.min(100, Math.round((onHand / reorderLevel) * 100))
 }
 
 export function NeedsReorderTable({
@@ -70,24 +63,25 @@ export function NeedsReorderTable({
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead>Product</TableHead>
-          <TableHead className="text-right">On hand / Reorder</TableHead>
-          <TableHead className="text-right">Shortfall</TableHead>
-          <TableHead className="text-right">On order</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead className="whitespace-nowrap text-right">
+            On hand / Reorder
+          </TableHead>
+          <TableHead className="whitespace-nowrap text-right">
+            Shortfall
+          </TableHead>
+          <TableHead className="whitespace-nowrap text-right">
+            On order
+          </TableHead>
           <TableHead className="text-right">Action</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {visibleRows.map((product) => {
           const isOut = product.quantity_on_hand === 0
-          const coveragePercent = getCoveragePercent(
-            product.quantity_on_hand,
-            product.reorder_level,
-          )
 
           return (
             <TableRow key={product.product_id}>
-              <TableCell className="max-w-[16rem]">
+              <TableCell className="min-w-[11rem] max-w-[16rem]">
                 <Link
                   to={`/products/${product.product_id}`}
                   className="block truncate font-semibold text-foreground underline-offset-4 hover:text-accent hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -95,75 +89,50 @@ export function NeedsReorderTable({
                 >
                   {product.name}
                 </Link>
-                <div className="mt-0.5">
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="inline-block rounded-sm border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-xs tabular-nums text-secondary">
                     {product.sku}
                   </span>
-                </div>
-              </TableCell>
-              <TableCell className="text-right whitespace-nowrap">
-                <div className="inline-flex items-center justify-end gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="hidden h-1.5 w-12 overflow-hidden rounded-full border border-border bg-surface-subtle xl:block"
-                  >
-                    <span
-                      className={`block h-full rounded-full ${
-                        isOut ? 'bg-out-of-stock-inline' : 'bg-low-stock-inline'
-                      }`}
-                      style={{ width: `${coveragePercent}%` }}
-                    />
-                  </span>
-                  <span
-                    className={`font-mono text-sm font-semibold tabular-nums ${
-                      isOut ? 'text-out-of-stock-inline' : 'text-low-stock-inline'
-                    }`}
-                  >
-                    {product.quantity_on_hand}
-                    <span className="font-normal text-muted">
-                      {' '}/ {product.reorder_level}
+                  {isOut ? (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-out-of-stock">
+                      <PackageX
+                        className="size-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                      Out of stock
                     </span>
-                  </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-low-stock">
+                      <TriangleAlert
+                        className="size-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                      Low stock
+                    </span>
+                  )}
                 </div>
               </TableCell>
-              <TableCell className="text-right font-mono font-semibold tabular-nums text-out-of-stock-inline">
-                {product.shortfall}
+              <TableCell className="whitespace-nowrap text-right tabular-nums">
+                <span className="font-semibold text-foreground">
+                  {product.quantity_on_hand.toLocaleString()}
+                </span>
+                <span className="text-muted">
+                  {' '}/ {product.reorder_level.toLocaleString()}
+                </span>
               </TableCell>
-              <TableCell
-                className={`text-right font-mono tabular-nums ${
-                  product.on_order === 0
-                    ? 'font-semibold text-out-of-stock-inline'
-                    : 'text-foreground'
-                }`}
-              >
+              <TableCell className="whitespace-nowrap text-right font-medium tabular-nums text-foreground">
+                {product.shortfall.toLocaleString()}
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-right tabular-nums">
                 {product.on_order === 0 ? (
-                  <span className="inline-flex flex-col items-end gap-0.5">
-                    <span>0</span>
-                    <span className="font-sans text-xs font-medium text-out-of-stock">
-                      not ordered
-                    </span>
+                  <span className="text-xs text-muted">0 · not ordered</span>
+                ) : (
+                  <span className="font-medium text-foreground">
+                    {product.on_order.toLocaleString()}
                   </span>
-                ) : (
-                  product.on_order
                 )}
               </TableCell>
-              <TableCell>
-                {isOut ? (
-                  <Badge variant="out-of-stock" className="whitespace-nowrap">
-                    <PackageX className="mr-1 size-3 shrink-0" aria-hidden="true" />
-                    Out
-                  </Badge>
-                ) : (
-                  <Badge variant="low-stock" className="whitespace-nowrap">
-                    <TriangleAlert
-                      className="mr-1 size-3 shrink-0"
-                      aria-hidden="true"
-                    />
-                    Low
-                  </Badge>
-                )}
-              </TableCell>
-              <TableCell className="text-right">
+              <TableCell className="whitespace-nowrap text-right">
                 <Link
                   to={`/products/${product.product_id}`}
                   className="inline-flex h-10 items-center text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -216,13 +185,13 @@ export function OpenPurchaseOrdersTable({
                 <span className="mt-0.5 block text-xs text-muted">
                   {purchaseOrder.supplier_name} ·{' '}
                   <span className="tabular-nums">
-                    {purchaseOrder.outstanding_quantity}{' '}
+                    {purchaseOrder.outstanding_quantity.toLocaleString()}{' '}
                     {purchaseOrder.outstanding_quantity === 1 ? 'unit' : 'units'}
                   </span>
                 </span>
               </TableCell>
               <TableCell>
-                <StatusBadge status={purchaseOrder.status} showDot />
+                <StatusBadge status={purchaseOrder.status} />
               </TableCell>
               <TableCell>
                 <span className="flex flex-wrap items-center gap-1.5 whitespace-nowrap text-sm tabular-nums text-foreground">
@@ -234,10 +203,10 @@ export function OpenPurchaseOrdersTable({
                   )}
                 </span>
               </TableCell>
-              <TableCell className="text-right font-mono font-medium tabular-nums">
-                {formatMoney(purchaseOrder.outstanding_value)}
+              <TableCell className="whitespace-nowrap text-right font-medium tabular-nums text-foreground">
+                {formatCurrency(purchaseOrder.outstanding_value)}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell className="whitespace-nowrap text-right">
                 <Link
                   to={
                     receivable
@@ -274,31 +243,30 @@ export function RecentActivityTimeline({
         const directionClass = isReceipt
           ? 'text-in-stock'
           : isIssue
-            ? 'text-foreground'
+            ? 'text-secondary'
             : isAdjustment
               ? 'text-accent'
               : 'text-secondary'
+        const formattedUnits = activity.units.toLocaleString()
         const units = isReceipt
-          ? `+${activity.units}`
+          ? `+${formattedUnits}`
           : isIssue
-            ? `-${activity.units}`
-            : String(activity.units)
+            ? `-${formattedUnits}`
+            : formattedUnits
 
         return (
           <li
             key={activity.id}
-            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-background"
+            className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-background"
           >
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Link
-                  to={`/stock/documents/${activity.id}`}
-                  className="truncate text-sm font-semibold text-foreground underline-offset-4 hover:text-accent hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  {activity.product_name ?? activity.doc_number}
-                </Link>
-                <StatusBadge status={activity.doc_type} />
-              </div>
+              <Link
+                to={`/stock/documents/${activity.id}`}
+                title={activity.product_name ?? activity.doc_number}
+                className="block truncate text-sm font-semibold text-foreground underline-offset-4 hover:text-accent hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {activity.product_name ?? activity.doc_number}
+              </Link>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
                 <Link
                   to={`/stock/documents/${activity.id}`}
@@ -315,11 +283,16 @@ export function RecentActivityTimeline({
                 </time>
               </div>
             </div>
-            <span
-              className={`shrink-0 font-mono text-sm font-semibold tabular-nums ${directionClass}`}
-            >
-              {units}
-            </span>
+            <div className="flex shrink-0 items-center gap-2.5">
+              <div className="flex w-[7.5rem] justify-end">
+                <StatusBadge status={activity.doc_type} />
+              </div>
+              <span
+                className={`w-11 text-right text-sm font-semibold tabular-nums ${directionClass}`}
+              >
+                {units}
+              </span>
+            </div>
           </li>
         )
       })}
