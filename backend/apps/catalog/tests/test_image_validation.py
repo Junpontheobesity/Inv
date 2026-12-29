@@ -2,7 +2,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase
 from rest_framework.exceptions import ValidationError
 
-from apps.catalog.image_validation import validate_catalog_image
+from core.images import validate_catalog_image
 
 
 class CatalogImageValidationTests(SimpleTestCase):
@@ -60,5 +60,33 @@ class CatalogImageValidationTests(SimpleTestCase):
 
         with self.assertRaises(ValidationError) as error:
             validate_catalog_image(OversizeUpload())
+
+        self.assertIn("image", error.exception.detail)
+
+    def test_strips_directory_components_from_filename(self):
+        for raw_name, expected in (
+            (r"C:\fakepath\photo.png", "photo.png"),
+            ("../../nested/photo.png", "photo.png"),
+        ):
+            with self.subTest(raw_name=raw_name):
+                uploaded = SimpleUploadedFile(
+                    raw_name,
+                    b"\x89PNG\r\n\x1a\npng",
+                    content_type="image/png",
+                )
+                validated = validate_catalog_image(uploaded)
+                self.assertEqual(validated.name, expected)
+
+    def test_rejects_filename_longer_than_255_chars(self):
+        class LongNameUpload:
+            size = 11
+            name = ("a" * 252) + ".png"
+            content_type = "image/png"
+
+            def read(self, size=-1):
+                return b"\x89PNG\r\n\x1a\npng"
+
+        with self.assertRaises(ValidationError) as error:
+            validate_catalog_image(LongNameUpload())
 
         self.assertIn("image", error.exception.detail)

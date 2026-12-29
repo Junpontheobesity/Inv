@@ -210,10 +210,10 @@ def _canonical_serials(serials) -> list[str]:
         return []
     if not isinstance(serials, (list, tuple)):
         return [str(serials)]
-    return [
+    return sorted(
         item.strip().upper() if isinstance(item, str) else str(item)
         for item in serials
-    ]
+    )
 
 
 def _hash_payload(payload: dict) -> str:

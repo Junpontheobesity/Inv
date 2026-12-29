@@ -35,6 +35,11 @@ if any(origin == "*" or origin.endswith("/*") for origin in cors_origins):
 CORS_ALLOWED_ORIGINS = cors_origins
 CORS_ALLOW_ALL_ORIGINS = False
 
+SPECTACULAR_SETTINGS = {
+    **SPECTACULAR_SETTINGS,
+    "SERVE_PERMISSIONS": ["core.permissions.IsActiveUser"],
+}
+
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True

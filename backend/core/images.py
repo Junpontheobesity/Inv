@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 from os.path import splitext
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import BinaryIO
 
 from rest_framework.exceptions import ValidationError
 
 
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
+MAX_IMAGE_NAME_LENGTH = 255
 ALLOWED_IMAGE_TYPES = {
     "image/jpeg": "jpeg",
     "image/png": "png",
@@ -34,9 +36,17 @@ def detect_image_type(content: bytes) -> str | None:
     return None
 
 
+def _sanitize_image_name(raw_name: str) -> str:
+    # Strip both Windows and POSIX directory components regardless of server OS.
+    name = PurePosixPath(PureWindowsPath(raw_name).name).name
+    if len(name) > MAX_IMAGE_NAME_LENGTH:
+        raise _image_validation_error("Image filename exceeds the 255 character limit.")
+    return name
+
+
 def validate_catalog_image(upload: BinaryIO) -> ValidatedCatalogImage:
     declared_type = getattr(upload, "content_type", None)
-    name = getattr(upload, "name", "") or ""
+    name = _sanitize_image_name(getattr(upload, "name", "") or "")
     declared_size = getattr(upload, "size", None)
     if isinstance(declared_size, int) and declared_size > MAX_IMAGE_SIZE:
         raise _image_validation_error("File exceeds the 5 MB limit.")

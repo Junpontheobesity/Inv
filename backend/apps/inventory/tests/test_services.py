@@ -753,6 +753,29 @@ class InventoryServiceTests(TransactionTestCase):
         )
         self.assert_stock_invariant(self.product)
 
+    def test_request_key_replays_when_serials_match_in_different_order(self):
+        tracked = self.create_product("SERIAL-REPLAY-ORDER")
+        tracked.tracks_serial = 1
+        tracked.save(update_fields=["tracks_serial", "updated_at"])
+        po, items = self.create_po([(tracked, 2, 0, Decimal("100.00"))])
+        request_key = str(uuid.uuid4())
+
+        first = receive_stock(
+            actor=self.admin,
+            po=po,
+            request_key=request_key,
+            lines=[{"po_item": items[0], "quantity": 2, "serials": ["sn-b", "sn-a"]}],
+        )
+        replayed = receive_stock(
+            actor=self.admin,
+            po=po,
+            request_key=request_key,
+            lines=[{"po_item": items[0], "quantity": 2, "serials": ["SN-A", "SN-B"]}],
+        )
+
+        self.assertEqual(first.pk, replayed.pk)
+        self.assert_stock_invariant(tracked)
+
     def test_concurrent_receipts_with_same_request_key_return_one_document(self):
         first_po, first_items = self.create_po(
             [(self.product, 4, 0, Decimal("87.25"))]
