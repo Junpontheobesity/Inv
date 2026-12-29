@@ -198,7 +198,11 @@ def custom_exception_handler(exc, context):
     headers = dict(drf_response.headers) if drf_response is not None else {}
     status_code, code, message = _resolve_error_metadata(exc, drf_response)
 
-    response_detail = getattr(exc, "detail", {})
+    response_detail = (
+        {}
+        if status_code >= 500 or code == "unexpected_error"
+        else getattr(exc, "detail", {})
+    )
     return Response(
         {
             "code": code,

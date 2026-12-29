@@ -185,3 +185,14 @@ class ExceptionHandlerTests(SimpleTestCase):
         self.assertIn("product_id", output)
         self.assertNotIn("password", output)
         self.assertNotIn("token", output)
+
+    def test_unexpected_500_does_not_leak_exception_detail_attribute(self):
+        exc = RuntimeError("internal boom")
+        exc.detail = {"secret": "db_host"}
+
+        with self.assertLogs("core.exceptions", level="ERROR"):
+            response = custom_exception_handler(exc, {})
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.data["code"], "unexpected_error")
+        self.assertEqual(response.data["details"], {})
