@@ -18,7 +18,6 @@ from core.exceptions import (
 
 from .models import ProductSerial, StockDocument, StockTransaction
 
-
 _STOCK_ROLES = (User.Role.ADMIN, User.Role.STOREKEEPER)
 
 

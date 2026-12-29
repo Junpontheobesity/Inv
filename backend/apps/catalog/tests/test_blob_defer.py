@@ -9,7 +9,6 @@ from apps.accounts.models import User
 from apps.catalog.models import Category, Product
 from apps.purchasing.models import Supplier
 
-
 SAMPLE_PNG = b"\x89PNG\r\n\x1a\nfake-png-bytes"
 
 

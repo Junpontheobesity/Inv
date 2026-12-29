@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone as dt_timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 from django.test import TestCase, override_settings
@@ -252,7 +252,7 @@ class DashboardSummaryApiTests(TestCase):
     @override_settings(BUSINESS_TIME_ZONE="Asia/Manila")
     @patch("apps.reports.services.timezone.now")
     def test_timezone_boundary_is_inclusive_on_local_midnight(self, mock_now):
-        from datetime import datetime, timezone as dt_timezone
+        from datetime import datetime
 
         mock_now.return_value = datetime(
             2026,
@@ -260,7 +260,7 @@ class DashboardSummaryApiTests(TestCase):
             11,
             12,
             0,
-            tzinfo=dt_timezone.utc,
+            tzinfo=UTC,
         )
 
         boundary_doc = StockDocument.objects.create(
@@ -284,7 +284,7 @@ class DashboardSummaryApiTests(TestCase):
                 4,
                 16,
                 0,
-                tzinfo=dt_timezone.utc,
+                tzinfo=UTC,
             )
         )
 
@@ -310,7 +310,7 @@ class DashboardSummaryApiTests(TestCase):
                 15,
                 59,
                 59,
-                tzinfo=dt_timezone.utc,
+                tzinfo=UTC,
             )
         )
 
@@ -332,7 +332,7 @@ class DashboardSummaryApiTests(TestCase):
             31,
             12,
             0,
-            tzinfo=dt_timezone.utc,
+            tzinfo=UTC,
         )
         StockTransaction.objects.all().delete()
         StockDocument.objects.all().delete()
@@ -352,7 +352,7 @@ class DashboardSummaryApiTests(TestCase):
             unit_cost="25.00",
         )
         StockTransaction.objects.filter(pk=receipt_a.pk).update(
-            created_at=datetime(2026, 1, 29, 12, 0, tzinfo=dt_timezone.utc)
+            created_at=datetime(2026, 1, 29, 12, 0, tzinfo=UTC)
         )
 
         issue = StockDocument.objects.create(
@@ -370,7 +370,7 @@ class DashboardSummaryApiTests(TestCase):
             unit_cost="25.00",
         )
         StockTransaction.objects.filter(pk=issue_a.pk).update(
-            created_at=datetime(2026, 1, 29, 13, 0, tzinfo=dt_timezone.utc)
+            created_at=datetime(2026, 1, 29, 13, 0, tzinfo=UTC)
         )
 
         receipt_two = StockDocument.objects.create(
@@ -388,7 +388,7 @@ class DashboardSummaryApiTests(TestCase):
             unit_cost="10.00",
         )
         StockTransaction.objects.filter(pk=receipt_b.pk).update(
-            created_at=datetime(2026, 1, 30, 12, 0, tzinfo=dt_timezone.utc)
+            created_at=datetime(2026, 1, 30, 12, 0, tzinfo=UTC)
         )
 
         issue_two = StockDocument.objects.create(
@@ -406,7 +406,7 @@ class DashboardSummaryApiTests(TestCase):
             unit_cost="10.00",
         )
         StockTransaction.objects.filter(pk=issue_b.pk).update(
-            created_at=datetime(2026, 1, 31, 12, 0, tzinfo=dt_timezone.utc)
+            created_at=datetime(2026, 1, 31, 12, 0, tzinfo=UTC)
         )
 
         adjustment = StockDocument.objects.create(
@@ -424,7 +424,7 @@ class DashboardSummaryApiTests(TestCase):
             unit_cost="25.00",
         )
         StockTransaction.objects.filter(pk=adjustment_txn.pk).update(
-            created_at=datetime(2026, 1, 30, 13, 0, tzinfo=dt_timezone.utc)
+            created_at=datetime(2026, 1, 30, 13, 0, tzinfo=UTC)
         )
 
         self.authenticate(self.admin)
@@ -510,7 +510,7 @@ class DashboardSummaryApiTests(TestCase):
             11,
             12,
             0,
-            tzinfo=dt_timezone.utc,
+            tzinfo=UTC,
         )
         StockTransaction.objects.all().delete()
         StockDocument.objects.all().delete()
@@ -530,7 +530,7 @@ class DashboardSummaryApiTests(TestCase):
             unit_cost="25.00",
         )
         StockTransaction.objects.filter(pk=exact_txn.pk).update(
-            created_at=datetime(2026, 1, 4, 16, 0, tzinfo=dt_timezone.utc)
+            created_at=datetime(2026, 1, 4, 16, 0, tzinfo=UTC)
         )
 
         before_doc = StockDocument.objects.create(
@@ -555,7 +555,7 @@ class DashboardSummaryApiTests(TestCase):
                 15,
                 59,
                 59,
-                tzinfo=dt_timezone.utc,
+                tzinfo=UTC,
             )
         )
 
@@ -1214,7 +1214,7 @@ class ReportApiTests(TestCase):
                 formula_row = next(r for r in rows if r["sku"] == "P-FORMULA")
                 self.assertEqual(
                     formula_row["name"],
-                    f"'=CMD|' /C calc'!A0 — Телефон",
+                    "'=CMD|' /C calc'!A0 — Телефон",
                 )
                 self.assertEqual(formula_row["stock_value"], "30.00")
 

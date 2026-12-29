@@ -1,16 +1,15 @@
-from django_filters.rest_framework import DjangoFilterBackend
 from django.db.models import Prefetch
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.catalog.models import Product
 from core.mixins import CatalogImageViewMixin
 from core.permissions import AdminWriteActiveReadMixin, IsActiveUser, IsAdmin
-from apps.catalog.models import Product
 
-from .models import Supplier
-from .models import PurchaseOrder
+from .models import PurchaseOrder, Supplier
 from .serializers import (
     PurchaseOrderCreateSerializer,
     PurchaseOrderResponseSerializer,

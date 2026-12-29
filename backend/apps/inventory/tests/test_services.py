@@ -25,8 +25,8 @@ from rest_framework.exceptions import ValidationError
 
 from apps.accounts.models import User
 from apps.catalog.models import Category, Product
-from apps.inventory.models import ProductSerial, StockDocument, StockTransaction
 from apps.inventory import services as inventory_services
+from apps.inventory.models import ProductSerial, StockDocument, StockTransaction
 from apps.inventory.services import adjust_stock, issue_stock, receive_stock
 from apps.purchasing.models import PurchaseOrder, PurchaseOrderItem, Supplier
 from core.exceptions import (

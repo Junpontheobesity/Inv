@@ -1,11 +1,10 @@
-from datetime import timedelta
 import importlib
 import os
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.conf import settings
-from django.test import SimpleTestCase
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 
 
 class AuthenticationSettingsTests(SimpleTestCase):

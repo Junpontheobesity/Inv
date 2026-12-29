@@ -1,8 +1,7 @@
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-from django.db import close_old_connections
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, close_old_connections, transaction
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase, TransactionTestCase
 
@@ -41,9 +40,8 @@ class PurchasingModelTests(TestCase):
         )
 
     def test_supplier_duplicate_name_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                Supplier.objects.create(name="Metro Components")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Supplier.objects.create(name="Metro Components")
 
     def test_supplier_deactivation_keeps_row(self):
         self.supplier.is_active = False
@@ -72,13 +70,12 @@ class PurchasingModelTests(TestCase):
             created_by=self.admin,
         )
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                PurchaseOrder.objects.create(
-                    po_number=purchase_order.po_number,
-                    supplier=self.supplier,
-                    created_by=self.admin,
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PurchaseOrder.objects.create(
+                po_number=purchase_order.po_number,
+                supplier=self.supplier,
+                created_by=self.admin,
+            )
 
     def test_duplicate_po_product_item_rejected(self):
         purchase_order = PurchaseOrder.objects.create(
@@ -93,15 +90,14 @@ class PurchasingModelTests(TestCase):
             unit_cost="300.00",
         )
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                PurchaseOrderItem.objects.create(
-                    po=purchase_order,
-                    product=self.product,
-                    quantity_ordered=3,
-                    quantity_received=0,
-                    unit_cost="300.00",
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PurchaseOrderItem.objects.create(
+                po=purchase_order,
+                product=self.product,
+                quantity_ordered=3,
+                quantity_received=0,
+                unit_cost="300.00",
+            )
 
     def test_zero_or_negative_quantity_ordered_rejected(self):
         purchase_order = PurchaseOrder.objects.create(
@@ -127,15 +123,14 @@ class PurchasingModelTests(TestCase):
             created_by=self.admin,
         )
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                PurchaseOrderItem.objects.create(
-                    po=purchase_order,
-                    product=self.product,
-                    quantity_ordered=5,
-                    quantity_received=-1,
-                    unit_cost="300.00",
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PurchaseOrderItem.objects.create(
+                po=purchase_order,
+                product=self.product,
+                quantity_ordered=5,
+                quantity_received=-1,
+                unit_cost="300.00",
+            )
 
     def test_quantity_received_above_ordered_rejected(self):
         purchase_order = PurchaseOrder.objects.create(
@@ -143,15 +138,14 @@ class PurchasingModelTests(TestCase):
             created_by=self.admin,
         )
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                PurchaseOrderItem.objects.create(
-                    po=purchase_order,
-                    product=self.product,
-                    quantity_ordered=5,
-                    quantity_received=6,
-                    unit_cost="300.00",
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PurchaseOrderItem.objects.create(
+                po=purchase_order,
+                product=self.product,
+                quantity_ordered=5,
+                quantity_received=6,
+                unit_cost="300.00",
+            )
 
     def test_negative_unit_cost_rejected(self):
         purchase_order = PurchaseOrder.objects.create(
@@ -159,24 +153,22 @@ class PurchasingModelTests(TestCase):
             created_by=self.admin,
         )
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                PurchaseOrderItem.objects.create(
-                    po=purchase_order,
-                    product=self.product,
-                    quantity_ordered=5,
-                    quantity_received=0,
-                    unit_cost="-1.00",
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PurchaseOrderItem.objects.create(
+                po=purchase_order,
+                product=self.product,
+                quantity_ordered=5,
+                quantity_received=0,
+                unit_cost="-1.00",
+            )
 
     def test_invalid_po_status_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                PurchaseOrder.objects.create(
-                    supplier=self.supplier,
-                    created_by=self.admin,
-                    status="UNKNOWN",
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PurchaseOrder.objects.create(
+                supplier=self.supplier,
+                created_by=self.admin,
+                status="UNKNOWN",
+            )
 
     def test_valid_po_statuses_accepted(self):
         for status in (
@@ -204,14 +196,13 @@ class PurchasingModelTests(TestCase):
             self.supplier.delete()
 
     def test_expected_date_before_order_date_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                PurchaseOrder.objects.create(
-                    supplier=self.supplier,
-                    created_by=self.admin,
-                    order_date="2026-12-20",
-                    expected_date="2026-12-19",
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PurchaseOrder.objects.create(
+                supplier=self.supplier,
+                created_by=self.admin,
+                order_date="2026-12-20",
+                expected_date="2026-12-19",
+            )
 
 
 class ConcurrentPurchaseOrderNumberTests(TransactionTestCase):

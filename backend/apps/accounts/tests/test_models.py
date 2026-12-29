@@ -63,14 +63,13 @@ class UserDatabaseTests(TestCase):
         self.assertIsNone(user.email)
 
     def test_database_rejects_invalid_role(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                User.objects.create(
-                    username="invalid-role",
-                    full_name="Invalid Role",
-                    password="strong-password",
-                    role="INVALID_ROLE",
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            User.objects.create(
+                username="invalid-role",
+                full_name="Invalid Role",
+                password="strong-password",
+                role="INVALID_ROLE",
+            )
 
     def test_user_populates_created_and_updated_timestamps(self):
         user = User.objects.create_user(
@@ -94,10 +93,9 @@ class UserDatabaseTests(TestCase):
                     patch(
                         "getpass.getpass",
                         side_effect=[bad_password, bad_password],
-                    ),
+                    ),self.assertRaises(CommandError)
                 ):
-                    with self.assertRaises(CommandError):
-                        call_command("create_admin", stdout=StringIO())
+                    call_command("create_admin", stdout=StringIO())
                 self.assertFalse(
                     User.objects.filter(username="cli-admin").exists()
                 )

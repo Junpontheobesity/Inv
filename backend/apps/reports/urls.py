@@ -13,7 +13,6 @@ from .views import (
     ReportStockOnHandView,
 )
 
-
 urlpatterns = [
     path(
         "dashboard/summary/",

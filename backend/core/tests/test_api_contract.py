@@ -1,6 +1,5 @@
 from django.contrib.auth.models import AnonymousUser
-from django.test import SimpleTestCase
-from django.test import RequestFactory
+from django.test import RequestFactory, SimpleTestCase
 from rest_framework.exceptions import (
     AuthenticationFailed,
     MethodNotAllowed,

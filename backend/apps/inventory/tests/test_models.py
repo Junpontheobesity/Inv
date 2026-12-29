@@ -84,52 +84,45 @@ class InventoryModelTests(TestCase):
     def test_duplicate_doc_number_rejected(self):
         document = self.create_document(doc_number="RCV-DUPLICATE")
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                StockDocument.objects.create(
-                    doc_number=document.doc_number,
-                    doc_type="ISSUE",
-                    reason_code="SALE",
-                    request_key=str(uuid.uuid4()),
-                    created_by=self.admin,
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            StockDocument.objects.create(
+                doc_number=document.doc_number,
+                doc_type="ISSUE",
+                reason_code="SALE",
+                request_key=str(uuid.uuid4()),
+                created_by=self.admin,
+            )
 
     def test_duplicate_request_key_rejected(self):
         request_key = str(uuid.uuid4())
         self.create_document(request_key=request_key)
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_document(request_key=request_key)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_document(request_key=request_key)
 
     def test_receipt_requires_purchase_order(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_document(doc_type="RECEIPT", po=None)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_document(doc_type="RECEIPT", po=None)
 
     def test_issue_requires_reason_code(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_document(doc_type="ISSUE", po=None, reason_code=None)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_document(doc_type="ISSUE", po=None, reason_code=None)
 
     def test_adjustment_requires_note(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_document(doc_type="ADJUSTMENT", po=None, note=None)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_document(doc_type="ADJUSTMENT", po=None, note=None)
 
     def test_invalid_document_type_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_document(doc_type="UNKNOWN", po=None)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_document(doc_type="UNKNOWN", po=None)
 
     def test_invalid_issue_reason_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_document(
-                    doc_type="ISSUE",
-                    po=None,
-                    reason_code="UNKNOWN",
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_document(
+                doc_type="ISSUE",
+                po=None,
+                reason_code="UNKNOWN",
+            )
 
     def test_non_receipt_cannot_have_purchase_order(self):
         for doc_type, extra in (
@@ -160,19 +153,16 @@ class InventoryModelTests(TestCase):
                         )
 
     def test_quantity_change_zero_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_transaction(quantity_change=0)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_transaction(quantity_change=0)
 
     def test_negative_balance_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_transaction(balance_after=-1)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_transaction(balance_after=-1)
 
     def test_negative_unit_cost_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_transaction(unit_cost="-1.00")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_transaction(unit_cost="-1.00")
 
     def test_stock_document_created_by_is_protected(self):
         self.create_document()
@@ -230,14 +220,13 @@ class InventoryModelTests(TestCase):
             quantity_on_hand=0,
             tracks_serial=1,
         )
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                ProductSerial.objects.create(
-                    product=second_product,
-                    serial_number="ABC-123",
-                    status=ProductSerial.Status.IN_STOCK,
-                    in_txn=stock_transaction,
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ProductSerial.objects.create(
+                product=second_product,
+                serial_number="ABC-123",
+                status=ProductSerial.Status.IN_STOCK,
+                in_txn=stock_transaction,
+            )
 
     def test_in_stock_serial_requires_no_out_transaction(self):
         stock_transaction = self.create_transaction(
@@ -245,15 +234,14 @@ class InventoryModelTests(TestCase):
             balance_after=11,
         )
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                ProductSerial.objects.create(
-                    product=self.product,
-                    serial_number="IN-STOCK-WITH-OUT",
-                    status=ProductSerial.Status.IN_STOCK,
-                    in_txn=stock_transaction,
-                    out_txn=stock_transaction,
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ProductSerial.objects.create(
+                product=self.product,
+                serial_number="IN-STOCK-WITH-OUT",
+                status=ProductSerial.Status.IN_STOCK,
+                in_txn=stock_transaction,
+                out_txn=stock_transaction,
+            )
 
     def test_out_serial_requires_out_transaction(self):
         stock_transaction = self.create_transaction(
@@ -261,12 +249,11 @@ class InventoryModelTests(TestCase):
             balance_after=11,
         )
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                ProductSerial.objects.create(
-                    product=self.product,
-                    serial_number="OUT-WITHOUT-OUT-TXN",
-                    status=ProductSerial.Status.OUT,
-                    in_txn=stock_transaction,
-                    out_txn=None,
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ProductSerial.objects.create(
+                product=self.product,
+                serial_number="OUT-WITHOUT-OUT-TXN",
+                status=ProductSerial.Status.OUT,
+                in_txn=stock_transaction,
+                out_txn=None,
+            )

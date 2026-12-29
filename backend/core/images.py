@@ -5,7 +5,6 @@ from typing import BinaryIO
 
 from rest_framework.exceptions import ValidationError
 
-
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
 MAX_IMAGE_NAME_LENGTH = 255
 ALLOWED_IMAGE_TYPES = {

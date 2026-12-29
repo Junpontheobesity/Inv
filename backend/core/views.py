@@ -8,7 +8,6 @@ from rest_framework.views import APIView
 
 from core.permissions import IsActiveUser
 
-
 logger = logging.getLogger(__name__)
 
 

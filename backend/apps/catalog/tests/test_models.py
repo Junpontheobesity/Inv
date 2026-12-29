@@ -25,21 +25,18 @@ class CatalogModelTests(TestCase):
         return Product.objects.create(**values)
 
     def test_negative_cost_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_product(unit_cost="-1.00")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_product(unit_cost="-1.00")
 
     def test_negative_quantity_on_hand_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_product(quantity_on_hand=-1)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_product(quantity_on_hand=-1)
 
     def test_duplicate_sku_rejected(self):
         self.create_product(sku=" duplicate-sku ")
 
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                self.create_product(sku=" DUPLICATE-SKU ")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.create_product(sku=" DUPLICATE-SKU ")
 
     def test_sku_normalization(self):
         product = self.create_product(sku="  abc-123  ")

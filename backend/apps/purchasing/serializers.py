@@ -59,7 +59,7 @@ class PurchaseOrderLineSerializer(
     unit_cost = serializers.DecimalField(
         max_digits=12,
         decimal_places=2,
-        min_value=Decimal("0"),
+        min_value=Decimal(0),
     )
 
     class Meta:

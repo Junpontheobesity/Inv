@@ -14,7 +14,6 @@ from apps.inventory.services import adjust_stock, issue_stock, receive_stock
 from apps.purchasing.models import PurchaseOrder, PurchaseOrderItem, Supplier
 from apps.purchasing.services import cancel, create_po, mark_ordered
 
-
 SEED_TAG = "SHARK_SEED_V2"
 LOCAL_DB_HOSTS = ("localhost", "127.0.0.1", "::1", "[::1]")
 

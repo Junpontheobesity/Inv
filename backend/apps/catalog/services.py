@@ -7,7 +7,6 @@ from core.exceptions import ResourceInUse
 
 from .models import Category, Product
 
-
 LOW_STOCK_Q = Q(
     is_active=True,
     quantity_on_hand__gt=0,

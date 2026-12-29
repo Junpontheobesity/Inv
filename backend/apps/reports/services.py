@@ -28,7 +28,6 @@ from apps.catalog.services import LOW_STOCK_Q, OUT_OF_STOCK_Q
 from apps.inventory.models import StockDocument, StockTransaction
 from apps.purchasing.models import PurchaseOrder, PurchaseOrderItem
 
-
 MONEY_FIELD = DecimalField(max_digits=18, decimal_places=2)
 ZERO_MONEY = Decimal("0.00")
 OPEN_PO_STATUSES = (

@@ -3,10 +3,10 @@ from io import StringIO
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
 from django.db.models import F, Sum
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
-from django.db import connection
 
 from apps.accounts.models import User
 from apps.catalog.models import Category, Product

@@ -11,7 +11,6 @@ from .views import (
     StockTransactionListView,
 )
 
-
 urlpatterns = [
     path("stock/receipts/", StockReceiptView.as_view(), name="stock-receipts"),
     path("stock/issues/", StockIssueView.as_view(), name="stock-issues"),

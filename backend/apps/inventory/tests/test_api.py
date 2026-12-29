@@ -1,5 +1,5 @@
-from datetime import datetime, timezone as dt_timezone
 import uuid
+from datetime import UTC, datetime
 
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
@@ -363,9 +363,9 @@ class StockApiTests(TestCase):
     def test_date_filters_respect_business_timezone_midnight_bounds(self):
         self.authenticate(self.admin)
         # 2026-03-01 00:00:00+07:00 == 2026-02-28 17:00:00Z
-        before_local_midnight = datetime(2026, 2, 28, 16, 59, 59, tzinfo=dt_timezone.utc)
-        at_local_midnight = datetime(2026, 2, 28, 17, 0, 0, tzinfo=dt_timezone.utc)
-        next_local_midnight = datetime(2026, 3, 1, 17, 0, 0, tzinfo=dt_timezone.utc)
+        before_local_midnight = datetime(2026, 2, 28, 16, 59, 59, tzinfo=UTC)
+        at_local_midnight = datetime(2026, 2, 28, 17, 0, 0, tzinfo=UTC)
+        next_local_midnight = datetime(2026, 3, 1, 17, 0, 0, tzinfo=UTC)
 
         doc_before = issue_stock(
             actor=self.admin,

@@ -24,7 +24,6 @@ from .serializers import (
 )
 from .services import update_user
 
-
 logger = logging.getLogger("accounts.audit")
 
 
