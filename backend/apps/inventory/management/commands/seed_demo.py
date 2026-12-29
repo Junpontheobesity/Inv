@@ -305,7 +305,7 @@ class Command(BaseCommand):
                 ],
             )
             if mark_as_ordered:
-                po = mark_ordered(po=po)
+                po = mark_ordered(po=po, actor=actor)
             _backdate_po(po, _timestamp(today, local_now, tz, order_days_ago, 9, 30))
             item_map = {item.product.sku: item for item in po.items.select_related("product")}
             return po, item_map
@@ -437,7 +437,7 @@ class Command(BaseCommand):
             expected_offset_days=5,
             note="Supplier backorder — cancelled before shipment",
         )
-        cancel(po=po_can1)
+        cancel(po=po_can1, actor=actor)
         _backdate_po(po_can1, _timestamp(today, local_now, tz, 22, 14, 0))
         do_issue("seed2-iss-06", 22, 16, "SALE", [("LAP-XPS13-03", 2), ("PHN-OP12-04", 2), ("ACC-TB4C-02", 5)])
 
@@ -467,7 +467,7 @@ class Command(BaseCommand):
             note="Partial delivery received; remainder cancelled due to delay",
         )
         do_receive(po_can2, po_can2_items, "seed2-rcv-09", 17, 11, [("STR-T7S2-02", 4)])
-        cancel(po=po_can2)
+        cancel(po=po_can2, actor=actor)
         _backdate_po(po_can2, _timestamp(today, local_now, tz, 16, 10, 0))
         do_issue("seed2-iss-10", 17, 15, "SALE", [("PHN-S24U-01", 2), ("TAB-KNDL-03", 3)])
 

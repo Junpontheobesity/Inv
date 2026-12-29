@@ -249,14 +249,10 @@ class PurchaseOrderViewSet(viewsets.ModelViewSet):
             partial=True,
         )
         serializer.is_valid(raise_exception=True)
-        validated_data = dict(serializer.validated_data)
-        lines = validated_data.pop("lines", None)
-        if lines is not None:
-            validated_data["lines"] = lines
         updated_po = update_po(
             po=po,
             actor=request.user,
-            validated_data=validated_data,
+            validated_data=dict(serializer.validated_data),
         )
         return self._serialize_po(updated_po.pk)
 
@@ -275,7 +271,7 @@ class PurchaseOrderViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="mark-ordered")
     def mark_ordered_action(self, request, pk=None):
         po = self.get_object()
-        updated_po = mark_ordered(po=po)
+        updated_po = mark_ordered(po=po, actor=request.user)
         return self._serialize_po(updated_po.pk)
 
     @extend_schema(
@@ -293,5 +289,5 @@ class PurchaseOrderViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="cancel")
     def cancel_action(self, request, pk=None):
         po = self.get_object()
-        updated_po = cancel(po=po)
+        updated_po = cancel(po=po, actor=request.user)
         return self._serialize_po(updated_po.pk)

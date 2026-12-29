@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.test import TestCase
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.accounts.models import User
 from apps.catalog.models import Category, Product
@@ -139,11 +139,11 @@ class PurchaseOrderServiceTests(TestCase):
             lines=[self.line()],
         )
 
-        ordered = mark_ordered(po=po)
+        ordered = mark_ordered(po=po, actor=self.admin)
         self.assertEqual(ordered.status, PurchaseOrder.Status.ORDERED)
 
         with self.assertRaises(InvalidStatusTransition):
-            mark_ordered(po=ordered)
+            mark_ordered(po=ordered, actor=self.admin)
 
     def test_mark_ordered_rejects_partial_received_received_and_cancelled(self):
         for status in (
@@ -158,7 +158,7 @@ class PurchaseOrderServiceTests(TestCase):
                     status=status,
                 )
                 with self.assertRaises(InvalidStatusTransition):
-                    mark_ordered(po=po)
+                    mark_ordered(po=po, actor=self.admin)
 
     def test_cancel_accepts_draft_ordered_and_partially_received(self):
         for status in (
@@ -172,7 +172,7 @@ class PurchaseOrderServiceTests(TestCase):
                     created_by=self.admin,
                     status=status,
                 )
-                cancelled = cancel(po=po)
+                cancelled = cancel(po=po, actor=self.admin)
                 self.assertEqual(cancelled.status, PurchaseOrder.Status.CANCELLED)
 
     def test_cancel_rejects_received_and_cancelled(self):
@@ -187,7 +187,7 @@ class PurchaseOrderServiceTests(TestCase):
                     status=status,
                 )
                 with self.assertRaises(InvalidStatusTransition):
-                    cancel(po=po)
+                    cancel(po=po, actor=self.admin)
 
     def test_cancel_partial_preserves_received_quantity(self):
         po = PurchaseOrder.objects.create(
@@ -203,7 +203,7 @@ class PurchaseOrderServiceTests(TestCase):
             unit_cost="100.00",
         )
 
-        cancelled = cancel(po=po)
+        cancelled = cancel(po=po, actor=self.admin)
         item.refresh_from_db()
 
         self.assertEqual(cancelled.status, PurchaseOrder.Status.CANCELLED)
@@ -268,3 +268,21 @@ class PurchaseOrderServiceTests(TestCase):
                         actor=self.admin,
                         validated_data={"lines": bad_lines},
                     )
+
+    def test_mark_ordered_and_cancel_reject_non_admin_actor(self):
+        keeper = User.objects.create_user(
+            username="po-service-keeper",
+            full_name="PO Service Keeper",
+            password="Strong-po-service-keeper-42",
+            role=User.Role.STOREKEEPER,
+        )
+        po = create_po(
+            actor=self.admin,
+            supplier_id=self.supplier.id,
+            lines=[self.line()],
+        )
+
+        with self.assertRaises(PermissionDenied):
+            mark_ordered(po=po, actor=keeper)
+        with self.assertRaises(PermissionDenied):
+            cancel(po=po, actor=keeper)

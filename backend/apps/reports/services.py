@@ -87,13 +87,6 @@ def serialize_stock_on_hand_row(product: Product) -> dict:
     }
 
 
-def get_stock_on_hand(category_id=None):
-    return [
-        serialize_stock_on_hand_row(product)
-        for product in get_stock_on_hand_queryset(category_id)
-    ]
-
-
 def get_low_stock_queryset(category_id=None):
     queryset = (
         Product.objects.filter(LOW_STOCK_Q)
@@ -129,13 +122,6 @@ def serialize_low_stock_row(product: Product) -> dict:
         "shortfall": product.shortfall,
         "on_order": product.on_order,
     }
-
-
-def get_low_stock(category_id=None):
-    return [
-        serialize_low_stock_row(product)
-        for product in get_low_stock_queryset(category_id)
-    ]
 
 
 STOCK_ON_HAND_CSV_COLUMNS = (

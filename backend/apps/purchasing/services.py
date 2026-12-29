@@ -185,7 +185,9 @@ def update_po(*, po: PurchaseOrder, actor: User, validated_data: dict) -> Purcha
 
 
 @transaction.atomic
-def mark_ordered(*, po: PurchaseOrder) -> PurchaseOrder:
+def mark_ordered(*, po: PurchaseOrder, actor: User) -> PurchaseOrder:
+    if actor.role != User.Role.ADMIN:
+        raise PermissionDenied()
     locked_po = PurchaseOrder.objects.select_for_update().get(id=po.id)
     if locked_po.status != PurchaseOrder.Status.DRAFT:
         raise InvalidStatusTransition(
@@ -198,7 +200,9 @@ def mark_ordered(*, po: PurchaseOrder) -> PurchaseOrder:
 
 
 @transaction.atomic
-def cancel(*, po: PurchaseOrder) -> PurchaseOrder:
+def cancel(*, po: PurchaseOrder, actor: User) -> PurchaseOrder:
+    if actor.role != User.Role.ADMIN:
+        raise PermissionDenied()
     locked_po = PurchaseOrder.objects.select_for_update().get(id=po.id)
     allowed = {
         PurchaseOrder.Status.DRAFT,

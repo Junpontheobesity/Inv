@@ -5,12 +5,12 @@ from django.http import StreamingHttpResponse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
-from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.pagination import StandardPagination
 from core.permissions import IsActiveUser
+from core.query_params import validated_single_query_param
 
 from .serializers import (
     DashboardMovementPeriodSerializer,
@@ -34,21 +34,8 @@ from .services import (
 )
 
 
-def _validated_single_query_param(request, param_name: str, serializer_class):
-    values = request.query_params.getlist(param_name)
-    if len(values) > 1:
-        raise ValidationError(
-            {param_name: f"Only one {param_name} value is allowed."}
-        )
-
-    data = {param_name: values[0]} if values else {}
-    serializer = serializer_class(data=data)
-    serializer.is_valid(raise_exception=True)
-    return serializer.validated_data.get(param_name)
-
-
 def _validated_report_category(request):
-    return _validated_single_query_param(
+    return validated_single_query_param(
         request,
         "category",
         ReportCategorySerializer,
@@ -75,7 +62,7 @@ class DashboardSummaryView(APIView):
     )
 
     def get(self, request):
-        period = _validated_single_query_param(
+        period = validated_single_query_param(
             request,
             "period",
             DashboardSummaryPeriodSerializer,
@@ -109,7 +96,7 @@ class DashboardMovementView(APIView):
         },
     )
     def get(self, request):
-        period = _validated_single_query_param(
+        period = validated_single_query_param(
             request,
             "period",
             DashboardMovementPeriodSerializer,

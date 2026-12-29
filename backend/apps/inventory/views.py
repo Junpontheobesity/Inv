@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from apps.catalog.models import Product
 from core.permissions import IsActiveUser, IsAdmin
+from core.query_params import validated_single_query_param
 
 from .models import StockDocument, StockTransaction
 from .serializers import (
@@ -78,25 +79,22 @@ class ProductSerialListView(generics.ListAPIView):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
-        statuses = self.request.query_params.getlist("status")
-        if len(statuses) > 1:
-            raise ValidationError({"status": ["Only one status value is allowed."]})
-        filter_data = {"status": statuses[0]} if statuses else {}
-        filter_serializer = ProductSerialFilterSerializer(data=filter_data)
-        filter_serializer.is_valid(raise_exception=True)
+        status_value = validated_single_query_param(
+            self.request,
+            "status",
+            ProductSerialFilterSerializer,
+        )
 
         product = get_object_or_404(
             Product.objects.defer("image"),
             pk=self.kwargs["product_id"],
         )
-        queryset = product.serials.select_related("in_txn", "out_txn").order_by(
+        queryset = product.serials.order_by(
             "serial_number",
             "id",
         )
-        if "status" in filter_serializer.validated_data:
-            queryset = queryset.filter(
-                status=filter_serializer.validated_data["status"]
-            )
+        if status_value is not None:
+            queryset = queryset.filter(status=status_value)
         return queryset
 
 
