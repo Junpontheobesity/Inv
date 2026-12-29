@@ -5,6 +5,7 @@ from rest_framework import serializers
 from core.mixins import RejectUnknownFieldsMixin
 
 from .models import User
+from .services import change_password, create_user
 
 
 class LoginSerializer(serializers.Serializer):
@@ -36,9 +37,10 @@ class ChangePasswordSerializer(serializers.Serializer):
 
     def save(self, **kwargs):
         user = self.context["request"].user
-        user.set_password(self.validated_data["new_password"])
-        user.save(update_fields=["password"])
-        return user
+        return change_password(
+            user=user,
+            new_password=self.validated_data["new_password"],
+        )
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -90,7 +92,7 @@ class CreateUserSerializer(RejectUnknownFieldsMixin, serializers.ModelSerializer
 
     def create(self, validated_data):
         password = validated_data.pop("password")
-        return User.objects.create_user(password=password, **validated_data)
+        return create_user(password=password, **validated_data)
 
 
 class UpdateUserSerializer(RejectUnknownFieldsMixin, serializers.ModelSerializer):

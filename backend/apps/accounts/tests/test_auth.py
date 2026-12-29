@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.core.cache import cache
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -161,6 +164,8 @@ class AuthenticationTests(TestCase):
         self.assertEqual(response.data["code"], "validation_error")
 
     def test_change_password_success(self):
+        old_updated_at = timezone.now() - timedelta(days=1)
+        User.objects.filter(pk=self.admin.pk).update(updated_at=old_updated_at)
         access_token = self.access_token(self.admin)
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access_token}")
 
@@ -177,6 +182,7 @@ class AuthenticationTests(TestCase):
         self.assertEqual(response.data["code"], "ok")
         self.admin.refresh_from_db()
         self.assertTrue(self.admin.check_password("Completely-new-password-73"))
+        self.assertGreater(self.admin.updated_at, old_updated_at)
 
     def test_change_password_rejects_wrong_old_password(self):
         access_token = self.access_token(self.admin)

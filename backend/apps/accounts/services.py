@@ -6,6 +6,18 @@ from .models import User
 
 
 @transaction.atomic
+def create_user(*, password: str, **validated_data) -> User:
+    return User.objects.create_user(password=password, **validated_data)
+
+
+@transaction.atomic
+def change_password(*, user: User, new_password: str) -> User:
+    user.set_password(new_password)
+    user.save(update_fields=["password", "updated_at"])
+    return user
+
+
+@transaction.atomic
 def update_user(*, target: User, actor: User, validated_data: dict) -> User:
     locked_users = list(
         User.objects.select_for_update()
@@ -53,6 +65,7 @@ def update_user(*, target: User, actor: User, validated_data: dict) -> User:
         update_fields.append(field)
 
     if update_fields:
+        update_fields.append("updated_at")
         locked_target.save(update_fields=update_fields)
 
     return locked_target

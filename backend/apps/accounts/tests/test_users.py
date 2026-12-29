@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.core.cache import cache
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -87,6 +90,9 @@ class UserCrudTests(TestCase):
 
     def test_admin_can_update_profile_fields(self):
         keeper = self.create_keeper()
+        old_updated_at = timezone.now() - timedelta(days=1)
+        User.objects.filter(pk=keeper.pk).update(updated_at=old_updated_at)
+        keeper.refresh_from_db()
         self.authenticate(self.admin)
 
         response = self.client.patch(
@@ -99,6 +105,7 @@ class UserCrudTests(TestCase):
         keeper.refresh_from_db()
         self.assertEqual(keeper.full_name, "Updated Keeper")
         self.assertEqual(keeper.email, "updated@example.com")
+        self.assertGreater(keeper.updated_at, old_updated_at)
 
     def test_admin_can_assign_role(self):
         keeper = self.create_keeper()
