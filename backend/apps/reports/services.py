@@ -20,7 +20,7 @@ from django.db.models import (
     Value,
     When,
 )
-from django.db.models.functions import Abs, Coalesce
+from django.db.models.functions import Abs, Coalesce, TruncDate
 from django.utils import timezone
 
 from apps.catalog.models import Product
@@ -202,16 +202,19 @@ def _get_week_bucket_day(local_day, local_start):
     return max(bucket_day, local_start)
 
 
-def _accumulate_movement(rows, totals, business_timezone, bucket_day_fn):
+def _accumulate_movement(rows, totals, bucket_day_fn):
     for row in rows:
-        local_day = row["created_at"].astimezone(business_timezone).date()
+        local_day = row["local_day"]
+        if local_day is None:
+            continue
         bucket = totals.get(bucket_day_fn(local_day).isoformat())
         if bucket is None:
             continue
+        units = row["total"] or 0
         if row["doc__doc_type"] == "RECEIPT":
-            bucket["units_in"] += abs(row["quantity_change"])
+            bucket["units_in"] += units
         else:
-            bucket["units_out"] += abs(row["quantity_change"])
+            bucket["units_out"] += units
 
 
 def get_dashboard_movement(period_days):
@@ -229,7 +232,9 @@ def get_dashboard_movement(period_days):
             created_at__lt=period_end,
             doc__doc_type__in=("RECEIPT", "ISSUE"),
         )
-        .values("created_at", "doc__doc_type", "quantity_change")
+        .annotate(local_day=TruncDate("created_at", tzinfo=business_timezone))
+        .values("local_day", "doc__doc_type")
+        .annotate(total=Sum(Abs("quantity_change"), output_field=IntegerField()))
     )
 
     if period_days in (7, 30):
@@ -243,7 +248,7 @@ def get_dashboard_movement(period_days):
             }
             day += timedelta(days=1)
 
-        _accumulate_movement(rows, totals, business_timezone, lambda d: d)
+        _accumulate_movement(rows, totals, lambda d: d)
 
         return {
             "period_days": period_days,
@@ -274,7 +279,6 @@ def get_dashboard_movement(period_days):
     _accumulate_movement(
         rows,
         totals,
-        business_timezone,
         lambda d: _get_week_bucket_day(d, local_start),
     )
 
