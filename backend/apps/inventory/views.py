@@ -1,5 +1,10 @@
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
@@ -23,6 +28,25 @@ from .serializers import (
     StockTransactionSerializer,
 )
 from .services import adjust_stock, issue_stock, receive_stock
+
+
+def _apply_date_range_filter(queryset, filters):
+    # Use half-open [start, end) bounds so Oracle can use created_at indexes
+    # instead of wrapping the column in a non-sargable TRUNC(...) via __date.
+    business_tz = ZoneInfo(settings.BUSINESS_TIME_ZONE)
+    if "date_from" in filters:
+        start = timezone.make_aware(
+            datetime.combine(filters["date_from"], time.min),
+            business_tz,
+        )
+        queryset = queryset.filter(created_at__gte=start)
+    if "date_to" in filters:
+        end = timezone.make_aware(
+            datetime.combine(filters["date_to"] + timedelta(days=1), time.min),
+            business_tz,
+        )
+        queryset = queryset.filter(created_at__lt=end)
+    return queryset
 
 
 class ProductSerialListView(generics.ListAPIView):
@@ -178,6 +202,7 @@ class StockDocumentListView(generics.ListAPIView):
         parameters=[
             OpenApiParameter(name="product", type=int, required=False),
             OpenApiParameter(name="type", type=str, required=False),
+            OpenApiParameter(name="doc_type", type=str, required=False),
             OpenApiParameter(name="po", type=int, required=False),
             OpenApiParameter(name="date_from", type=str, required=False),
             OpenApiParameter(name="date_to", type=str, required=False),
@@ -207,7 +232,7 @@ class StockDocumentListView(generics.ListAPIView):
         po_id = self.request.query_params.get("po")
         doc_type = self.request.query_params.get("doc_type")
         if po_id:
-            if po_id.isdigit():
+            if po_id.isascii() and po_id.isdigit() and int(po_id) > 0:
                 queryset = queryset.filter(po_id=int(po_id))
             else:
                 queryset = queryset.none()
@@ -222,15 +247,7 @@ class StockDocumentListView(generics.ListAPIView):
             queryset = queryset.filter(
                 transactions__product=filters["product"]
             ).distinct()
-        if "date_from" in filters:
-            queryset = queryset.filter(
-                created_at__date__gte=filters["date_from"]
-            )
-        if "date_to" in filters:
-            queryset = queryset.filter(
-                created_at__date__lte=filters["date_to"]
-            )
-        return queryset
+        return _apply_date_range_filter(queryset, filters)
 
 
 class StockDocumentDetailView(generics.RetrieveAPIView):
@@ -314,14 +331,7 @@ class StockTransactionListView(generics.ListAPIView):
             queryset = queryset.filter(product=filters["product"])
         if "type" in filters:
             queryset = queryset.filter(doc__doc_type=filters["type"])
-        if "date_from" in filters:
-            queryset = queryset.filter(
-                created_at__date__gte=filters["date_from"]
-            )
-        if "date_to" in filters:
-            queryset = queryset.filter(
-                created_at__date__lte=filters["date_to"]
-            )
+        queryset = _apply_date_range_filter(queryset, filters)
         if "user" in filters:
             queryset = queryset.filter(doc__created_by=filters["user"])
         return queryset

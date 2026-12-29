@@ -194,6 +194,7 @@ def _lock_serials(product_id, serial_numbers):
 def _lock_products(product_ids):
     products = list(
         Product.objects.select_for_update()
+        .defer("image")
         .filter(id__in=product_ids)
         .order_by("id")
     )

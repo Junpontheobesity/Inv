@@ -1,6 +1,7 @@
+from datetime import datetime, timezone as dt_timezone
 import uuid
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -345,6 +346,61 @@ class StockApiTests(TestCase):
 
         for response in invalid_responses:
             self.assert_error(response, 400, "validation_error")
+
+    def test_document_list_non_ascii_po_returns_empty_list_without_500(self):
+        self.authenticate(self.admin)
+
+        response = self.client.get(
+            "/api/v1/stock/documents/",
+            {"po": "\u00b2"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 0)
+        self.assertEqual(response.data["results"], [])
+
+    @override_settings(BUSINESS_TIME_ZONE="Asia/Bangkok")
+    def test_date_filters_respect_business_timezone_midnight_bounds(self):
+        self.authenticate(self.admin)
+        # 2026-03-01 00:00:00+07:00 == 2026-02-28 17:00:00Z
+        before_local_midnight = datetime(2026, 2, 28, 16, 59, 59, tzinfo=dt_timezone.utc)
+        at_local_midnight = datetime(2026, 2, 28, 17, 0, 0, tzinfo=dt_timezone.utc)
+        next_local_midnight = datetime(2026, 3, 1, 17, 0, 0, tzinfo=dt_timezone.utc)
+
+        doc_before = issue_stock(
+            actor=self.admin,
+            request_key="tz-bound-before",
+            reason_code=StockDocument.ReasonCode.INTERNAL_USE,
+            lines=[{"product": self.product, "quantity": 1}],
+        )
+        doc_inside = issue_stock(
+            actor=self.admin,
+            request_key="tz-bound-inside",
+            reason_code=StockDocument.ReasonCode.INTERNAL_USE,
+            lines=[{"product": self.product, "quantity": 1}],
+        )
+        doc_after = receive_stock(
+            actor=self.admin,
+            po=self.receipt_po,
+            request_key="tz-bound-after",
+            lines=[{"po_item": self.receipt_item, "quantity": 1}],
+        )
+
+        StockDocument.objects.filter(pk=doc_before.pk).update(created_at=before_local_midnight)
+        StockTransaction.objects.filter(doc_id=doc_before.pk).update(created_at=before_local_midnight)
+        StockDocument.objects.filter(pk=doc_inside.pk).update(created_at=at_local_midnight)
+        StockTransaction.objects.filter(doc_id=doc_inside.pk).update(created_at=at_local_midnight)
+        StockDocument.objects.filter(pk=doc_after.pk).update(created_at=next_local_midnight)
+        StockTransaction.objects.filter(doc_id=doc_after.pk).update(created_at=next_local_midnight)
+
+        params = {"date_from": "2026-03-01", "date_to": "2026-03-01"}
+        doc_response = self.client.get("/api/v1/stock/documents/", params)
+        txn_response = self.client.get("/api/v1/stock/transactions/", params)
+
+        self.assertEqual(doc_response.status_code, 200)
+        self.assertEqual([d["id"] for d in doc_response.data["results"]], [doc_inside.pk])
+        self.assertEqual(txn_response.status_code, 200)
+        self.assertEqual([t["doc"] for t in txn_response.data["results"]], [doc_inside.pk])
 
     def test_transactions_endpoint_filters_by_product_type_dates_and_user(self):
         self.authenticate(self.admin)
