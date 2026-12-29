@@ -208,3 +208,63 @@ class PurchaseOrderServiceTests(TestCase):
 
         self.assertEqual(cancelled.status, PurchaseOrder.Status.CANCELLED)
         self.assertEqual(item.quantity_received, 2)
+
+    def test_update_rejects_inactive_supplier(self):
+        po = create_po(
+            actor=self.admin,
+            supplier_id=self.supplier.id,
+            lines=[self.line()],
+        )
+        inactive_supplier = Supplier.objects.create(
+            name="Inactive PO Supplier",
+            is_active=False,
+        )
+
+        with self.assertRaises(ValidationError) as error:
+            update_po(
+                po=po,
+                actor=self.admin,
+                validated_data={"supplier": inactive_supplier},
+            )
+
+        self.assertIn("supplier", error.exception.detail)
+
+    def test_update_reuses_line_validation_guards(self):
+        po = create_po(
+            actor=self.admin,
+            supplier_id=self.supplier.id,
+            lines=[self.line()],
+        )
+        inactive_product = Product.objects.create(
+            sku="PO-INACTIVE-1",
+            name="Inactive Product",
+            category=self.category,
+            unit_cost="10.00",
+            selling_price="20.00",
+            reorder_level=1,
+            is_active=False,
+        )
+
+        invalid_lines_cases = (
+            ("non_positive_qty", [self.line(quantity=0)]),
+            ("negative_cost", [self.line(cost="-1.00")]),
+            ("duplicate_product", [self.line(quantity=1), self.line(quantity=2)]),
+            (
+                "inactive_product",
+                [
+                    {
+                        "product": inactive_product,
+                        "quantity_ordered": 1,
+                        "unit_cost": Decimal("10.00"),
+                    }
+                ],
+            ),
+        )
+        for name, bad_lines in invalid_lines_cases:
+            with self.subTest(case=name):
+                with self.assertRaises(ValidationError):
+                    update_po(
+                        po=po,
+                        actor=self.admin,
+                        validated_data={"lines": bad_lines},
+                    )
