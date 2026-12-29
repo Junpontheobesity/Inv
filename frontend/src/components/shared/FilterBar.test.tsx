@@ -28,6 +28,7 @@ function LocationOutput() {
   return (
     <>
       <output data-testid="location-search">{location.search}</output>
+      <output data-testid="location-key">{location.key}</output>
       <button
         type="button"
         onClick={() =>
@@ -71,6 +72,21 @@ describe('FilterBar', () => {
     )
     expect(screen.getByRole('combobox', { name: 'Category' })).toHaveTextContent(
       'Phones',
+    )
+  })
+
+  it('does not trigger a spurious URL replace after mount when search is unchanged', async () => {
+    vi.useFakeTimers()
+    renderFilterBar('/products?page=2&search=laptop&keep=original')
+    const initialKey = screen.getByTestId('location-key').textContent
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+
+    expect(screen.getByTestId('location-key').textContent).toBe(initialKey)
+    expect(screen.getByTestId('location-search')).toHaveTextContent(
+      '?page=2&search=laptop&keep=original',
     )
   })
 

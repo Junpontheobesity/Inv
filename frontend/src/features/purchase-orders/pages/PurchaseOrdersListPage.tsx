@@ -36,7 +36,10 @@ export function PurchaseOrdersListPage() {
     ? (statusParam as PurchaseOrderStatus)
     : undefined
   const supplierParam = searchParams.get('supplier')
-  const supplier = supplierParam ? Number(supplierParam) : undefined
+  const supplier =
+    supplierParam && /^\d+$/.test(supplierParam)
+      ? Number(supplierParam)
+      : undefined
   const purchaseOrders = usePurchaseOrders({
     page,
     page_size: pageSize,

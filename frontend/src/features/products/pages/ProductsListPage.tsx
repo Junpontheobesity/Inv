@@ -124,7 +124,10 @@ export function ProductsListPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.get('search') ?? ''
   const categoryValue = searchParams.get('category')
-  const category = categoryValue ? Number(categoryValue) : undefined
+  const category =
+    categoryValue && /^\d+$/.test(categoryValue)
+      ? Number(categoryValue)
+      : undefined
   const lowStock = parseBoolean(searchParams.get('low_stock'))
   const outOfStock = parseBoolean(searchParams.get('out_of_stock'))
   const isActive = parseBoolean(searchParams.get('is_active'))

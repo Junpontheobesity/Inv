@@ -144,6 +144,16 @@ describe('ProductsListPage', () => {
     expect(mocks.productParams).toMatchObject({ low_stock: true })
   })
 
+  it('ignores non-numeric category query params instead of forwarding NaN', () => {
+    render(
+      <MemoryRouter initialEntries={['/products?category=abc']}>
+        <ProductsListPage />
+      </MemoryRouter>,
+    )
+
+    expect(mocks.productParams).toMatchObject({ category: undefined })
+  })
+
   it('binds out_of_stock=true and renders a removable active filter', async () => {
     const user = userEvent.setup()
     render(
@@ -421,6 +431,7 @@ describe('ProductsListPage', () => {
     expect(image).toHaveClass('h-8', 'w-8')
     expect(mocks.imageGet).toHaveBeenCalledWith('/products/12/image/', {
       responseType: 'blob',
+      signal: expect.any(AbortSignal),
     })
   })
 

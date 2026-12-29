@@ -54,12 +54,17 @@ export function FilterBar({
 
   useEffect(() => {
     if (!showSearch) return
+    const value = search.trim()
+    if (value === urlSearch && !searchEdited.current) return
+
     const timer = window.setTimeout(() => {
       setSearchParams(
         (current) => {
+          const previousValue = current.get(searchKey) ?? ''
+          if (value === previousValue && !searchEdited.current) {
+            return current
+          }
           const next = new URLSearchParams(current)
-          const value = search.trim()
-          const previousValue = next.get(searchKey) ?? ''
           if (value) {
             next.set(searchKey, value)
           } else {
@@ -76,7 +81,7 @@ export function FilterBar({
     }, debounceMs)
 
     return () => window.clearTimeout(timer)
-  }, [debounceMs, search, searchKey, setSearchParams, showSearch])
+  }, [debounceMs, search, searchKey, setSearchParams, showSearch, urlSearch])
 
   function updateFilter(key: string, value: string) {
     setSearchParams(

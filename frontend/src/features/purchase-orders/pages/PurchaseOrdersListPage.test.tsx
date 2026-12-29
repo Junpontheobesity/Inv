@@ -121,6 +121,19 @@ describe('PurchaseOrdersListPage', () => {
     })
   })
 
+  it('ignores non-numeric supplier query params instead of forwarding NaN', () => {
+    renderPurchaseOrders('/purchase-orders?supplier=abc')
+
+    expect(
+      mocks.purchaseOrderParams[mocks.purchaseOrderParams.length - 1],
+    ).toEqual({
+      page: 1,
+      page_size: 20,
+      status: undefined,
+      supplier: undefined,
+    })
+  })
+
   it('shows purchase orders and an admin-only create action', () => {
     renderPurchaseOrders('/purchase-orders')
     expect(
