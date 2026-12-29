@@ -357,6 +357,7 @@ describe('SuppliersPage', () => {
     expect(image).toHaveClass('h-8', 'w-8')
     expect(mocks.imageGet).toHaveBeenCalledWith('/suppliers/8/image/', {
       responseType: 'blob',
+      signal: expect.any(AbortSignal),
     })
     unmount()
 

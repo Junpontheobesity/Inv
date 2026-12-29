@@ -60,6 +60,24 @@ describe('CatalogImage', () => {
     expect(img).toHaveAttribute('src', 'blob:catalog-img')
     expect(mocks.get).toHaveBeenCalledWith('/products/1/image/', {
       responseType: 'blob',
+      signal: expect.any(AbortSignal),
     })
+  })
+
+  it('aborts the pending image request on unmount', () => {
+    mocks.get.mockReturnValue(new Promise(() => undefined))
+
+    const { unmount } = render(
+      <CatalogImage
+        hasImage
+        imageUrl="/products/1/image/"
+        alt="Wireless Mouse"
+      />,
+    )
+
+    const options = mocks.get.mock.calls[0]?.[1] as { signal: AbortSignal }
+    expect(options.signal.aborted).toBe(false)
+    unmount()
+    expect(options.signal.aborted).toBe(true)
   })
 })

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { ImagePlus, Trash2, Upload } from 'lucide-react'
-import { apiClient } from '@/lib/apiClient'
 import { Button } from '@/components/ui/button'
+import { useCatalogImageUrl } from './useCatalogImageUrl'
 
 interface CatalogImageFieldProps {
   existingUrl?: string | null
@@ -29,10 +29,9 @@ export function CatalogImageField({
   onClear,
   disabled = false,
 }: CatalogImageFieldProps) {
-  const [existingPreview, setExistingPreview] = useState<{
-    existingUrl: string
-    url: string
-  } | null>(null)
+  const { url: existingPreviewUrl } = useCatalogImageUrl(
+    existingUrl && !clearImage && !value ? existingUrl : null,
+  )
   const [localPreview, setLocalPreview] = useState<{
     file: File
     url: string
@@ -40,29 +39,6 @@ export function CatalogImageField({
   const [error, setError] = useState<string | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (!existingUrl || clearImage || value) {
-      return
-    }
-
-    let objectUrl: string | null = null
-    let active = true
-
-    void apiClient
-      .get<Blob>(existingUrl, { responseType: 'blob' })
-      .then((response) => {
-        if (!active) return
-        objectUrl = URL.createObjectURL(response.data)
-        setExistingPreview({ existingUrl, url: objectUrl })
-      })
-      .catch(() => undefined)
-
-    return () => {
-      active = false
-      if (objectUrl) URL.revokeObjectURL(objectUrl)
-    }
-  }, [clearImage, existingUrl, value])
 
   useEffect(() => {
     return () => {
@@ -120,11 +96,6 @@ export function CatalogImageField({
 
   const localPreviewUrl =
     localPreview?.file === value ? localPreview.url : null
-  const existingPreviewUrl =
-    existingPreview &&
-    existingPreview.existingUrl === existingUrl
-      ? existingPreview.url
-      : null
   const previewUrl =
     localPreviewUrl ?? (!clearImage ? existingPreviewUrl : null)
 
