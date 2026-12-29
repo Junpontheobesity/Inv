@@ -52,19 +52,18 @@ const rows = [
 ] as const
 
 function renderTable(
-  role: 'admin' | 'storekeeper',
   tableRows: readonly DashboardLowStockProduct[] = rows,
 ) {
   return render(
     <MemoryRouter>
-      <NeedsReorderTable rows={tableRows} role={role} />
+      <NeedsReorderTable rows={tableRows} />
     </MemoryRouter>,
   )
 }
 
 describe('NeedsReorderTable', () => {
   it('sorts out-of-stock first, then shortfall descending and SKU', () => {
-    renderTable('admin')
+    renderTable()
 
     const tableRows = within(
       screen.getByRole('table', { name: 'Needs reorder' }),
@@ -79,7 +78,7 @@ describe('NeedsReorderTable', () => {
   })
 
   it('combines name and mono SKU, and renders status badges with icons', () => {
-    renderTable('admin')
+    renderTable()
 
     const table = screen.getByRole('table', { name: 'Needs reorder' })
     expect(within(table).getByRole('columnheader', { name: 'Product' }))
@@ -109,7 +108,7 @@ describe('NeedsReorderTable', () => {
   })
 
   it('tags zero on-order rows and leaves positive on-order numbers normal', () => {
-    renderTable('admin')
+    renderTable()
 
     const table = screen.getByRole('table', { name: 'Needs reorder' })
     const outOfStockRow = within(table)
@@ -127,18 +126,9 @@ describe('NeedsReorderTable', () => {
   })
 
   it('shows plain View actions to admins and storekeepers', () => {
-    const { unmount } = renderTable('admin')
+    renderTable()
 
-    let table = screen.getByRole('table', { name: 'Needs reorder' })
-    expect(within(table).queryByRole('link', { name: 'Create PO' }))
-      .not.toBeInTheDocument()
-    expect(within(table).getAllByRole('link', { name: 'View' })[0])
-      .toHaveAttribute('href', '/products/2')
-
-    unmount()
-    renderTable('storekeeper')
-
-    table = screen.getByRole('table', { name: 'Needs reorder' })
+    const table = screen.getByRole('table', { name: 'Needs reorder' })
     expect(within(table).queryByRole('link', { name: 'Create PO' }))
       .not.toBeInTheDocument()
     expect(within(table).getAllByRole('link', { name: 'View' })[0])
@@ -155,7 +145,7 @@ describe('NeedsReorderTable', () => {
       shortfall: 9 - index,
     }))
 
-    renderTable('admin', nineRows)
+    renderTable(nineRows)
 
     const tableRows = within(
       screen.getByRole('table', { name: 'Needs reorder' }),

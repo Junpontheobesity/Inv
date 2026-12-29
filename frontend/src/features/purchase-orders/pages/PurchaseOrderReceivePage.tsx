@@ -1,10 +1,13 @@
+import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { ErrorState, LoadingState } from '@/components/shared/QueryState'
+import { isIdempotencyConflict } from '@/features/stock/errorMapper'
 import { useReceiveStock } from '@/features/stock/hooks'
 import { useRequestKey } from '@/features/stock/useRequestKey'
+import { ApiError } from '@/lib/apiClient'
 import { formatCurrency } from '@/lib/formatters'
 import { PurchaseOrderReceiveForm } from '../components/PurchaseOrderReceiveForm'
 import { usePurchaseOrder } from '../hooks'
@@ -17,6 +20,19 @@ export function PurchaseOrderReceivePage() {
   const purchaseOrder = usePurchaseOrder(poId)
   const receive = useReceiveStock()
   const { requestKey, regenerateRequestKey } = useRequestKey()
+  const hadIdempotencyConflictRef = useRef(false)
+  const refetchPurchaseOrder = purchaseOrder.refetch
+
+  useEffect(() => {
+    return () => {
+      // Do not regenerate requestKey while the user stays on the error screen;
+      // navigating away naturally resets useRequestKey() on next visit, and
+      // refetching ensures stale PO quantities are refreshed after a 409.
+      if (hadIdempotencyConflictRef.current) {
+        void refetchPurchaseOrder()
+      }
+    }
+  }, [refetchPurchaseOrder])
 
   if (purchaseOrder.isLoading) {
     return (
@@ -113,11 +129,18 @@ export function PurchaseOrderReceivePage() {
         outstandingLines={outstandingLines}
         receivePending={receive.isPending}
         onSubmit={async (lines) => {
-          await receive.mutateAsync({
-            po: po.id,
-            request_key: requestKey,
-            lines,
-          })
+          try {
+            await receive.mutateAsync({
+              po: po.id,
+              request_key: requestKey,
+              lines,
+            })
+          } catch (error) {
+            hadIdempotencyConflictRef.current =
+              error instanceof ApiError && isIdempotencyConflict(error)
+            throw error
+          }
+          hadIdempotencyConflictRef.current = false
           regenerateRequestKey()
           toast.success('Stock received.')
           navigate(`/purchase-orders/${po.id}`)

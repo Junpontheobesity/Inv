@@ -140,7 +140,7 @@ export function DashboardPage() {
           className="min-w-0 xl:col-span-7"
         >
           {lowStock.data && (
-            <NeedsReorderTable rows={lowStock.data} role={role} />
+            <NeedsReorderTable rows={lowStock.data} />
           )}
         </DashboardWidget>
 

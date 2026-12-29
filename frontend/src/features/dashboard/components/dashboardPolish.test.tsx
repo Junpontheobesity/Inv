@@ -148,7 +148,7 @@ describe('Dashboard tables & status badges', () => {
 
     render(
       <MemoryRouter>
-        <NeedsReorderTable rows={rows} role="storekeeper" />
+        <NeedsReorderTable rows={rows} />
       </MemoryRouter>,
     )
 

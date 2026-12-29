@@ -250,10 +250,14 @@ export function PurchaseOrdersListPage() {
         total={purchaseOrders.data?.count ?? 0}
         sort={null}
         onPageChange={(nextPage) =>
-          setSearchParams({
-            ...Object.fromEntries(searchParams),
-            page: String(nextPage),
-          })
+          setSearchParams(
+            (current) => {
+              const next = new URLSearchParams(current)
+              next.set('page', String(nextPage))
+              return next
+            },
+            { replace: true },
+          )
         }
         onSortChange={() => undefined}
         isLoading={purchaseOrders.isLoading}

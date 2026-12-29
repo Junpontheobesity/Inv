@@ -91,10 +91,6 @@ export function mapStockApiError(
     }
   }
 
-  if (!hasMappedDetail && !hasUnmappedDetail) {
-    return { fieldErrors, unmappedMessage: error.message }
-  }
-
   if (!hasMappedDetail) {
     return { fieldErrors, unmappedMessage: error.message }
   }

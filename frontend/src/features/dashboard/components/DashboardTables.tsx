@@ -17,7 +17,6 @@ import {
   formatReasonCode,
   getDaysOverdue,
 } from '@/lib/formatters'
-import type { AuthRole } from '@/features/auth/types'
 import type {
   DashboardLowStockProduct,
   DashboardOpenPurchaseOrder,
@@ -43,7 +42,6 @@ export function NeedsReorderTable({
   rows,
 }: {
   rows: readonly DashboardLowStockProduct[]
-  role: AuthRole | null
 }) {
   const sortedRows = [...rows].sort((left, right) => {
     const leftOutOfStock = left.quantity_on_hand === 0

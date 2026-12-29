@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
     | 'PARTIALLY_RECEIVED'
     | 'RECEIVED'
     | 'CANCELLED',
+  poRefetch: vi.fn(),
   requestKey: '00000000-0000-4000-8000-000000000001',
   regenerateRequestKey: vi.fn(),
 }))
@@ -26,6 +27,7 @@ vi.mock('@/features/purchase-orders/hooks', () => ({
   usePurchaseOrder: () => ({
     isLoading: false,
     error: null,
+    refetch: mocks.poRefetch,
     data: {
       id: 21,
       po_number: 'PO-000021',
@@ -144,6 +146,7 @@ describe('PurchaseOrderReceivePage', () => {
     mocks.receivePending = false
     mocks.poStatus = 'ORDERED'
     mocks.allReceived = false
+    mocks.poRefetch.mockReset()
     mocks.receiveMutate.mockReset()
     mocks.getProduct.mockReset()
     mocks.getProduct.mockImplementation((id: number) =>
@@ -544,7 +547,7 @@ describe('PurchaseOrderReceivePage', () => {
     expect(mocks.regenerateRequestKey).toHaveBeenCalledTimes(1)
   })
 
-  it('surfaces idempotency conflict errors without regenerating request key', async () => {
+  it('surfaces idempotency conflict errors without regenerating request key and refetches PO on exit', async () => {
     const conflictMessage =
       'The request key was already used with a different stock operation or payload.'
     mocks.receiveMutate.mockRejectedValueOnce(
@@ -556,7 +559,7 @@ describe('PurchaseOrderReceivePage', () => {
       }),
     )
     const user = userEvent.setup()
-    renderReceive()
+    const { unmount } = renderReceive()
 
     await user.clear(quantityInput(2))
     await user.type(quantityInput(2), '1')
@@ -573,6 +576,10 @@ describe('PurchaseOrderReceivePage', () => {
       )
     })
     expect(mocks.regenerateRequestKey).not.toHaveBeenCalled()
+    expect(mocks.poRefetch).not.toHaveBeenCalled()
+
+    unmount()
+    expect(mocks.poRefetch).toHaveBeenCalledTimes(1)
   })
 
   it('disables submit while pending and prevents duplicate submit', () => {
