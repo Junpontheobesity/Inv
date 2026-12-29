@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import {
   useCallback,
   useEffect,
@@ -21,6 +22,7 @@ import {
 import { AuthContext, type AuthContextValue } from './authContext'
 
 export function AuthProvider({ children }: PropsWithChildren) {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState<AuthUser | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
   const mounted = useRef(true)
@@ -68,6 +70,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     const handleForcedLogout = () => {
       clearTokens()
+      // Clear cached remote data so a subsequent user cannot see stale responses.
+      queryClient.clear()
       if (!cancelled) {
         setUser(null)
         setIsInitializing(false)
@@ -80,7 +84,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       mounted.current = false
       window.removeEventListener('shark:auth-logout', handleForcedLogout)
     }
-  }, [])
+  }, [queryClient])
 
   const login = useCallback(
     async (
@@ -113,11 +117,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
       await logoutRequest()
     } finally {
       clearTokens()
+      queryClient.clear()
       if (mounted.current) {
         setUser(null)
       }
     }
-  }, [])
+  }, [queryClient])
 
   const value: AuthContextValue = {
     user,

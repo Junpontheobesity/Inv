@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,13 +8,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   login: vi.fn(),
+  logout: vi.fn(),
   refreshSession: vi.fn(),
 }))
 
 vi.mock('./api', () => ({
   getCurrentUser: mocks.getCurrentUser,
   login: mocks.login,
-  logout: vi.fn(),
+  logout: mocks.logout,
   refreshSession: mocks.refreshSession,
 }))
 
@@ -39,39 +41,68 @@ function LoginControl({ rememberDevice }: { rememberDevice?: boolean }) {
   )
 }
 
-function renderProtectedApp() {
-  return render(
-    <StrictMode>
-      <AuthProvider>
-        <MemoryRouter initialEntries={['/dashboard']}>
-          <Routes>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<h1>Dashboard</h1>} />
-            </Route>
-            <Route path="/login" element={<h1>Login</h1>} />
-          </Routes>
-        </MemoryRouter>
-      </AuthProvider>
-    </StrictMode>,
+function LogoutControl() {
+  const { logout } = useAuth()
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void logout().catch(() => undefined)
+      }}
+    >
+      Log out
+    </button>
   )
 }
 
-function renderLoginApp(rememberDevice?: boolean) {
+function renderProtectedApp(client = new QueryClient()) {
+  return {
+    queryClient: client,
+    ...render(
+      <StrictMode>
+        <QueryClientProvider client={client}>
+          <AuthProvider>
+            <MemoryRouter initialEntries={['/dashboard']}>
+              <Routes>
+                <Route element={<ProtectedRoute />}>
+                  <Route
+                    path="/dashboard"
+                    element={
+                      <>
+                        <h1>Dashboard</h1>
+                        <LogoutControl />
+                      </>
+                    }
+                  />
+                </Route>
+                <Route path="/login" element={<h1>Login</h1>} />
+              </Routes>
+            </MemoryRouter>
+          </AuthProvider>
+        </QueryClientProvider>
+      </StrictMode>,
+    ),
+  }
+}
+
+function renderLoginApp(rememberDevice?: boolean, client = new QueryClient()) {
   return render(
     <StrictMode>
-      <AuthProvider>
-        <MemoryRouter initialEntries={['/login']}>
-          <Routes>
-            <Route
-              path="/login"
-              element={<LoginControl rememberDevice={rememberDevice} />}
-            />
-            <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<h1>Dashboard</h1>} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
-      </AuthProvider>
+      <QueryClientProvider client={client}>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/login']}>
+            <Routes>
+              <Route
+                path="/login"
+                element={<LoginControl rememberDevice={rememberDevice} />}
+              />
+              <Route element={<ProtectedRoute />}>
+                <Route path="/dashboard" element={<h1>Dashboard</h1>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </QueryClientProvider>
     </StrictMode>,
   )
 }
@@ -80,6 +111,7 @@ describe('AuthProvider session restoration', () => {
   beforeEach(() => {
     mocks.getCurrentUser.mockReset()
     mocks.login.mockReset()
+    mocks.logout.mockReset()
     mocks.refreshSession.mockReset()
     clearTokens()
     localStorage.setItem('shark.refreshToken', 'refresh-original')
@@ -209,5 +241,70 @@ describe('AuthProvider session restoration', () => {
       'refresh-session-rotated',
     )
     expect(localStorage.getItem('shark.refreshToken')).toBeNull()
+  })
+
+  it('clears cached queries on logout even when the logout request fails', async () => {
+    mocks.refreshSession.mockResolvedValue({
+      access: 'access-restored',
+      refresh: 'refresh-rotated',
+    })
+    mocks.getCurrentUser.mockResolvedValue({
+      id: 1,
+      username: 'admin',
+      full_name: 'SHARK Admin',
+      email: 'admin@example.com',
+      role: 'admin',
+      is_active: true,
+    })
+    mocks.logout.mockRejectedValue(new Error('Network error'))
+
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(['users', 'list'], { results: [{ id: 1 }] })
+
+    renderProtectedApp(queryClient)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Dashboard' }),
+    ).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Login' })).toBeInTheDocument()
+    })
+    expect(queryClient.getQueryData(['users', 'list'])).toBeUndefined()
+  })
+
+  it('clears cached queries on forced logout', async () => {
+    mocks.refreshSession.mockResolvedValue({
+      access: 'access-restored',
+      refresh: 'refresh-rotated',
+    })
+    mocks.getCurrentUser.mockResolvedValue({
+      id: 1,
+      username: 'admin',
+      full_name: 'SHARK Admin',
+      email: 'admin@example.com',
+      role: 'admin',
+      is_active: true,
+    })
+
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(['users', 'list'], { results: [{ id: 1 }] })
+
+    renderProtectedApp(queryClient)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Dashboard' }),
+    ).toBeInTheDocument()
+
+    act(() => {
+      window.dispatchEvent(new Event('shark:auth-logout'))
+    })
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Login' })).toBeInTheDocument()
+    })
+    expect(queryClient.getQueryData(['users', 'list'])).toBeUndefined()
   })
 })
