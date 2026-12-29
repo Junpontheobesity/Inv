@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
-import { ApiError } from '@/lib/apiClient'
+import { ApiError, detailMessage } from '@/lib/apiClient'
 import type { User } from '../types'
 import {
   Dialog,
@@ -24,11 +24,6 @@ interface UserDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   user?: User | null
-}
-
-function detailMessage(value: string | string[] | undefined): string | null {
-  if (Array.isArray(value)) return value[0] ?? null
-  return value ?? null
 }
 
 export function UserDialog({

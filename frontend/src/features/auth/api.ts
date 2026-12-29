@@ -1,4 +1,4 @@
-import { ApiError, apiClient, refreshAccessToken, toApiError } from '@/lib/apiClient'
+import { ApiError, apiClient, refreshAccessToken } from '@/lib/apiClient'
 import { clearTokens, getRefreshToken } from '@/lib/authTokens'
 import type {
   AuthLoginResponse,
@@ -6,8 +6,6 @@ import type {
   AuthRole,
   AuthUser,
 } from './types'
-
-export { apiClient, toApiError }
 
 export function normalizeAuthRole(role: string): AuthRole {
   if (role === 'ADMIN' || role === 'admin') return 'admin'

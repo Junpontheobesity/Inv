@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { formatDateTime } from '@/lib/formatters'
+import { positivePage } from '@/lib/utils'
 import { useProductSerials } from '../hooks'
 import type { ProductSerial, ProductSerialStatus } from '../types'
 
@@ -13,11 +14,6 @@ const statusFilters: ReadonlyArray<{ value: '' | ProductSerialStatus; label: str
   { value: 'OUT', label: 'Out' },
 ]
 
-function parsePositivePage(value: string | null): number {
-  const page = Number(value ?? '1')
-  return Number.isInteger(page) && page > 0 ? page : 1
-}
-
 function parseSerialStatus(value: string | null): ProductSerialStatus | undefined {
   if (value === 'IN_STOCK' || value === 'OUT') return value
   return undefined
@@ -28,7 +24,7 @@ export function ProductSerialsTab({ productId }: { productId: number }) {
   const rawStatus = searchParams.get('serial_status')
   const status = parseSerialStatus(rawStatus)
   const selectedStatus = status ?? ''
-  const serialPage = parsePositivePage(searchParams.get('serial_page'))
+  const serialPage = positivePage(searchParams.get('serial_page'))
 
   const serials = useProductSerials(productId, {
     status,

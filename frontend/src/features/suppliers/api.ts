@@ -47,11 +47,6 @@ export async function getAllSuppliers(
   return results
 }
 
-export async function getSupplier(id: number): Promise<Supplier> {
-  const response = await apiClient.get<Supplier>(`/suppliers/${id}/`)
-  return response.data
-}
-
 export async function createSupplier(
   input: SupplierInput,
 ): Promise<Supplier> {

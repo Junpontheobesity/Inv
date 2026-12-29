@@ -23,11 +23,6 @@ export async function getCategories(
   return response.data
 }
 
-export async function getCategory(id: number): Promise<Category> {
-  const response = await apiClient.get<Category>(`/categories/${id}/`)
-  return response.data
-}
-
 export async function createCategory(input: CategoryInput): Promise<Category> {
   const response = await apiClient.post<Category>(
     '/categories/',

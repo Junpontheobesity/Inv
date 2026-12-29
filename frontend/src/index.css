@@ -10,9 +10,6 @@
   --color-surface-subtle: #f8fafc;
   --color-surface-muted: #e2e8f0;
   --color-surface-hover: #e2e8f0;
-  --color-glass-surface: #ffffff;
-  --color-glass-popover: #ffffff;
-  --color-glass-border: #e2e8f0;
   --color-border: #e2e8f0;
   --color-border-strong: #8594a7;
   --color-border-hover: #64748b;
@@ -38,11 +35,6 @@
   --color-sidebar-muted: #a1a1aa;
   --color-sidebar-accent: #1d4ed8;
   --color-sidebar-ring: #1d4ed8;
-
-  /* Auth dark panel tokens */
-  --color-auth-dark: #0f172a;
-  --color-auth-dark-elevated: #1e293b;
-  --color-auth-dark-muted: #cbd5e1;
 
   /* Semantic stock-status tokens (emerald / amber / red) */
   --color-in-stock: #047857;
@@ -99,7 +91,6 @@
   font-family: var(--font-sans);
   color: var(--color-foreground);
   background: var(--color-background);
-  --duration-layout: 200ms;
   --duration-page: 200ms;
   --duration-popover: 180ms;
   --duration-popover-exit: 145ms;
@@ -107,7 +98,6 @@
   --duration-dialog: 220ms;
   --duration-dialog-exit: 175ms;
   --duration-press: 120ms;
-  --ease-layout: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   font-synthesis: none;
@@ -137,12 +127,6 @@ a {
   cursor: pointer;
 }
 
-/* Solid opaque surfaces (frosted blur removed in v3 for dense table legibility) */
-.glass-bar,
-.glass-popover {
-  background-color: var(--color-surface);
-}
-
 .auth-canvas-grid {
   background-color: var(--color-background);
   background-image:
@@ -153,14 +137,6 @@ a {
     ),
     radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
   background-size: 100% 100%, 20px 20px;
-}
-
-@media (prefers-contrast: more) {
-  .glass-bar,
-  .glass-popover {
-    background-color: var(--color-surface);
-    border-color: var(--color-border-strong);
-  }
 }
 
 @keyframes route-enter {

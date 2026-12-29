@@ -189,31 +189,6 @@ export function getNavigationGroupForPath(
   return null
 }
 
-export function getNavigationContext(
-  pathname: string,
-): { groupLabel: NavigationGroup['label']; itemLabel: NavigationItem['label'] } | null {
-  const path =
-    pathname === '/' ? '/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`
-  const groupId = getNavigationGroupForPath(path)
-  if (!groupId) return null
-
-  const itemPath =
-    path === '/'
-      ? '/dashboard'
-      : path.startsWith('/stock/documents/')
-        ? '/stock/history'
-        : path
-  const item = navigationItems.find(
-    (candidate) =>
-      candidate.group === groupId &&
-      (itemPath === candidate.to || itemPath.startsWith(`${candidate.to}/`)),
-  )
-  const group = navigationGroups.find((candidate) => candidate.id === groupId)
-  if (!item || !group) return null
-
-  return { groupLabel: group.label, itemLabel: item.label }
-}
-
 export function isNavigationItemActive(pathname: string, itemTo: string): boolean {
   const path =
     pathname === '/' ? '/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`

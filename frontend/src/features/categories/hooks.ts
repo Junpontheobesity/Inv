@@ -10,7 +10,6 @@ import {
   createCategory,
   deleteCategory,
   getCategories,
-  getCategory,
   updateCategory,
   type CategoryListParams,
 } from './api'
@@ -21,13 +20,6 @@ export function useCategories(params: CategoryListParams = {}) {
   return useQuery({
     queryKey: categoryKeys.list(params),
     queryFn: () => getCategories(params),
-  })
-}
-
-export function useCategory(id: number) {
-  return useQuery({
-    queryKey: categoryKeys.detail(id),
-    queryFn: () => getCategory(id),
   })
 }
 

@@ -1,15 +1,10 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { ApiError } from '@/lib/apiClient'
+import { ApiError, detailMessage } from '@/lib/apiClient'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import type { User } from '../types'
 import { useUpdateUser } from '../hooks'
 import { UserDialog } from './UserDialog'
-
-function detailMessage(value: string | string[] | undefined): string | null {
-  if (Array.isArray(value)) return value[0] ?? null
-  return value ?? null
-}
 
 interface UserRowActionsProps {
   user: User

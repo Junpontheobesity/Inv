@@ -10,16 +10,9 @@ import {
   UserRound,
 } from 'lucide-react'
 import { Spinner } from '@/components/shared/Spinner'
-import { ApiError } from '@/lib/apiClient'
+import { ApiError, detailMessage } from '@/lib/apiClient'
 import { useAuth } from '../useAuth'
 import { loginSchema, type LoginFormValues } from '../schemas'
-
-function detailMessage(value: string | string[] | undefined): string | null {
-  if (Array.isArray(value)) {
-    return value[0] ?? null
-  }
-  return value ?? null
-}
 
 export function LoginPage() {
   const navigate = useNavigate()

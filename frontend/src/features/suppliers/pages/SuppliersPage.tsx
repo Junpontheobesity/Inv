@@ -11,14 +11,10 @@ import { StatusBadge } from '@/components/shared/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
 import { ApiError } from '@/lib/apiClient'
+import { positivePage } from '@/lib/utils'
 import type { Supplier } from '../types'
 import { useDeleteSupplier, useSuppliers, useUpdateSupplier } from '../hooks'
 import { SupplierDialog } from '../components/SupplierDialog'
-
-function parsePositivePage(value: string | null): number {
-  const page = Number(value ?? '1')
-  return Number.isInteger(page) && page > 0 ? page : 1
-}
 
 export function SuppliersPage() {
   const { role } = useAuth()
@@ -26,7 +22,7 @@ export function SuppliersPage() {
   const status = searchParams.get('is_active') ?? ''
   const isActive =
     status === 'true' ? true : status === 'false' ? false : undefined
-  const page = parsePositivePage(searchParams.get('page'))
+  const page = positivePage(searchParams.get('page'))
   const pageSize = 20
   const suppliers = useSuppliers({
     is_active: isActive,

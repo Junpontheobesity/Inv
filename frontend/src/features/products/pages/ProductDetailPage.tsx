@@ -10,18 +10,14 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/shared/QueryS
 import { ProductInfo } from '../components/ProductInfo'
 import { ProductSerialsTab } from '../components/ProductSerialsTab'
 import { formatCurrency, formatDateTime, formatDelta } from '@/lib/formatters'
-
-function parsePositivePage(value: string | null): number {
-  const page = Number(value ?? '1')
-  return Number.isInteger(page) && page > 0 ? page : 1
-}
+import { positivePage } from '@/lib/utils'
 
 export function ProductDetailPage() {
   const { id } = useParams()
   const productId = Number(id)
   const { role } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
-  const historyPage = parsePositivePage(searchParams.get('history_page'))
+  const historyPage = positivePage(searchParams.get('history_page'))
   const activeTab = searchParams.get('tab') === 'serials' ? 'serials' : 'history'
   const product = useProduct(productId)
   const history = useStockTransactions({

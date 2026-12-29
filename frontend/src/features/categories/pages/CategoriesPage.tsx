@@ -9,19 +9,15 @@ import { PageHeader } from '@/components/shared/PageHeader'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
 import { ApiError } from '@/lib/apiClient'
+import { positivePage } from '@/lib/utils'
 import type { Category } from '../types'
 import { useCategories, useDeleteCategory } from '../hooks'
 import { CategoryDialog } from '../components/CategoryDialog'
 
-function parsePositivePage(value: string | null): number {
-  const page = Number(value ?? '1')
-  return Number.isInteger(page) && page > 0 ? page : 1
-}
-
 export function CategoriesPage() {
   const { role } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
-  const page = parsePositivePage(searchParams.get('page'))
+  const page = positivePage(searchParams.get('page'))
   const pageSize = 20
   const categories = useCategories({ page, page_size: pageSize })
   const deleteCategory = useDeleteCategory()

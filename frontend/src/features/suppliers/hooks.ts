@@ -5,7 +5,6 @@ import {
   createSupplier,
   deleteSupplier,
   getAllSuppliers,
-  getSupplier,
   getSuppliers,
   updateSupplier,
   type SupplierListParams,
@@ -26,13 +25,6 @@ export function useAllSuppliers(
   return useQuery({
     queryKey: [...supplierKeys.lists(), 'all', params] as const,
     queryFn: () => getAllSuppliers(params),
-  })
-}
-
-export function useSupplier(id: number) {
-  return useQuery({
-    queryKey: supplierKeys.detail(id),
-    queryFn: () => getSupplier(id),
   })
 }
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   getNavigationBreadcrumb,
-  getNavigationContext,
   getNavigationGroupForPath,
   getNavigationGroups,
   getNavigationItems,
@@ -17,29 +16,6 @@ describe('navigation configuration', () => {
       'insights',
       'admin',
     ])
-  })
-
-  it('returns a group and item label for the current route', () => {
-    expect(getNavigationContext('/dashboard')).toEqual({
-      groupLabel: 'Overview',
-      itemLabel: 'Dashboard',
-    })
-  })
-
-  it('uses the parent navigation item for nested routes', () => {
-    expect(getNavigationContext('/purchase-orders/new')).toEqual({
-      groupLabel: 'Operations',
-      itemLabel: 'Purchase orders',
-    })
-    expect(getNavigationContext('/stock/documents/20')).toEqual({
-      groupLabel: 'Operations',
-      itemLabel: 'Stock history',
-    })
-    expect(getNavigationContext('/products-extra')).toBeNull()
-  })
-
-  it('returns no context for an unmapped route', () => {
-    expect(getNavigationContext('/unknown')).toBeNull()
   })
 
   it('maps direct and nested routes to navigation groups', () => {

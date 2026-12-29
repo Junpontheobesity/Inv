@@ -8,18 +8,13 @@ import { RoleBadge } from '@/components/shared/RoleBadge'
 import { Spinner } from '@/components/shared/Spinner'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { Button } from '@/components/ui/button'
-import { ApiError } from '@/lib/apiClient'
+import { ApiError, detailMessage } from '@/lib/apiClient'
 import { changePassword } from '../api'
 import {
   changePasswordSchema,
   type ChangePasswordFormValues,
 } from '../schemas'
 import { useAuth } from '../useAuth'
-
-function detailMessage(value: string | string[] | undefined): string | null {
-  if (Array.isArray(value)) return value[0] ?? null
-  return value ?? null
-}
 
 export function ProfilePage() {
   const { user, role } = useAuth()
