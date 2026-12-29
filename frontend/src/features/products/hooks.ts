@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { dashboardKeys, productKeys, reportKeys } from '@/lib/queryKeys'
 import type {
   ProductInput,
@@ -59,11 +65,35 @@ export function useUpdateProduct(id: number) {
   })
 }
 
-export function useProductSearch(search: string) {
+export function useProductsByIds(productIds: readonly number[]) {
+  return useQueries({
+    queries: productIds.map((productId) => ({
+      queryKey: productKeys.detail(productId),
+      queryFn: () => getProduct(productId),
+      enabled: Number.isInteger(productId) && productId > 0,
+    })),
+  })
+}
+
+export function useProductSearch(search: string, debounceMs = 250) {
   const normalizedSearch = search.trim()
+  const [debouncedSearch, setDebouncedSearch] = useState(normalizedSearch)
+
+  if (normalizedSearch === '' && debouncedSearch !== '') {
+    setDebouncedSearch('')
+  }
+
+  useEffect(() => {
+    if (normalizedSearch === '' || normalizedSearch === debouncedSearch) return
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(normalizedSearch)
+    }, debounceMs)
+    return () => window.clearTimeout(timer)
+  }, [debounceMs, debouncedSearch, normalizedSearch])
+
   return useQuery({
-    queryKey: productKeys.search(normalizedSearch),
-    queryFn: () => searchProducts(normalizedSearch),
+    queryKey: productKeys.search(debouncedSearch),
+    queryFn: () => searchProducts(debouncedSearch),
   })
 }
 

@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useQueries } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -7,8 +6,7 @@ import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { ErrorState, LoadingState } from '@/components/shared/QueryState'
 import { Spinner } from '@/components/shared/Spinner'
 import { Button } from '@/components/ui/button'
-import { getProduct } from '@/features/products/api'
-import { productKeys } from '@/features/products/hooks'
+import { useProductsByIds } from '@/features/products/hooks'
 import type { ProductDetail } from '@/features/products/types'
 import {
   formatIdempotencyConflictMessage,
@@ -54,19 +52,14 @@ export function PurchaseOrderReceiveForm({
     null,
   )
   const productIds = [...new Set(outstandingLines.map((line) => line.product))]
-  const productQueries = useQueries({
-    queries: productIds.map((productId) => ({
-      queryKey: productKeys.detail(productId),
-      queryFn: () => getProduct(productId),
-    })),
-  })
+  const productQueries = useProductsByIds(productIds)
   const productById = new Map<number, ProductDetail | undefined>(
     productIds.map((productId, index) => [
       productId,
       productQueries[index]?.data,
     ]),
   )
-  const metadataLoading = productQueries.some((query) => query.isFetching)
+  const metadataLoading = productQueries.some((query) => query.isPending)
   const metadataErrors = productQueries.filter((query) => query.isError)
   const metadataReady =
     !metadataLoading &&

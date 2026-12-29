@@ -108,13 +108,15 @@ const ordinaryProduct = {
   tracks_serial: 0,
 }
 
-function renderReceive() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
+function renderReceive(queryClient?: QueryClient) {
+  const client =
+    queryClient ??
+    new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
 
   return render(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/purchase-orders/21/receive']}>
         <Routes>
           <Route
@@ -229,6 +231,37 @@ describe('PurchaseOrderReceivePage', () => {
       }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Receive stock' })).toBeEnabled()
+  })
+
+  it('keeps submit enabled during a background product metadata refetch', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    let resolveRefetch: ((value: typeof serializedProduct) => void) | undefined
+    renderReceive(queryClient)
+
+    expect(await screen.findByText('Serialized Phone')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Receive stock' })).toBeEnabled()
+
+    mocks.getProduct.mockImplementationOnce(
+      () =>
+        new Promise<typeof serializedProduct>((resolve) => {
+          resolveRefetch = resolve
+        }),
+    )
+
+    await act(async () => {
+      void queryClient.invalidateQueries({ queryKey: ['products', 'detail', 12] })
+    })
+
+    expect(
+      screen.queryByRole('status', { name: 'Loading product details...' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Receive stock' })).toBeEnabled()
+
+    await act(async () => {
+      resolveRefetch?.(serializedProduct)
+    })
   })
 
   it('blocks quantities above the outstanding amount', async () => {
