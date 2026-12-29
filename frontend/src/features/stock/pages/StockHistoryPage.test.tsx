@@ -350,18 +350,24 @@ describe('StockHistoryPage', () => {
     })
   })
 
-  it('switches tabs without changing the URL filters or page', async () => {
+  it('clears page when switching tabs while preserving filters and unrelated parameters', async () => {
     const user = userEvent.setup()
+    mocks.stockDocuments.data.count = 60
     const initialUrl =
       '?page=2&product=12&type=ISSUE&date_from=2026-12-01&keep=unchanged'
     renderHistoryPage(`/stock/history${initialUrl}`)
 
     await user.click(screen.getByRole('button', { name: 'Documents' }))
     expect(screen.getByRole('link', { name: 'ISS-00020' })).toBeInTheDocument()
-    expect(screen.getByTestId('location-search')).toHaveTextContent(initialUrl)
+    expect(getLocationParams().get('page')).toBeNull()
+    expect(getLocationParams().get('tab')).toBeNull()
+    expect(getLocationParams().get('product')).toBe('12')
+    expect(getLocationParams().get('type')).toBe('ISSUE')
+    expect(getLocationParams().get('date_from')).toBe('2026-12-01')
+    expect(getLocationParams().get('keep')).toBe('unchanged')
     expect(mocks.useStockDocuments).toHaveBeenLastCalledWith(
       {
-        page: 2,
+        page: 1,
         page_size: 20,
         product: 12,
         type: 'ISSUE',
@@ -372,7 +378,7 @@ describe('StockHistoryPage', () => {
     )
     expect(mocks.useStockTransactions).toHaveBeenLastCalledWith(
       {
-        page: 2,
+        page: 1,
         page_size: 20,
         product: 12,
         type: 'ISSUE',
@@ -382,12 +388,22 @@ describe('StockHistoryPage', () => {
       { enabled: false },
     )
 
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    await waitFor(() => {
+      expect(getLocationParams().get('page')).toBe('2')
+    })
+
     await user.click(screen.getByRole('button', { name: 'Ledger' }))
     expect(screen.getByText('+4')).toBeInTheDocument()
-    expect(screen.getByTestId('location-search')).toHaveTextContent(initialUrl)
+    expect(getLocationParams().get('page')).toBeNull()
+    expect(getLocationParams().get('tab')).toBeNull()
+    expect(getLocationParams().get('product')).toBe('12')
+    expect(getLocationParams().get('type')).toBe('ISSUE')
+    expect(getLocationParams().get('date_from')).toBe('2026-12-01')
+    expect(getLocationParams().get('keep')).toBe('unchanged')
     expect(mocks.useStockTransactions).toHaveBeenLastCalledWith(
       {
-        page: 2,
+        page: 1,
         page_size: 20,
         product: 12,
         type: 'ISSUE',
@@ -398,7 +414,7 @@ describe('StockHistoryPage', () => {
     )
     expect(mocks.useStockDocuments).toHaveBeenLastCalledWith(
       {
-        page: 2,
+        page: 1,
         page_size: 20,
         product: 12,
         type: 'ISSUE',

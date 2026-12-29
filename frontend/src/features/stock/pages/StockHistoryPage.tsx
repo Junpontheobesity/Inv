@@ -96,6 +96,20 @@ export function StockHistoryPage() {
     )
   }
 
+  function changeTab(nextTab: 'ledger' | 'documents') {
+    if (nextTab === tab) return
+    setTab(nextTab)
+    setSearchParams(
+      (current) => {
+        if (!current.has('page')) return current
+        const next = new URLSearchParams(current)
+        next.delete('page')
+        return next
+      },
+      { replace: true },
+    )
+  }
+
   function changePage(nextPage: number) {
     setSearchParams(
       (current) => {
@@ -370,7 +384,7 @@ export function StockHistoryPage() {
               ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
               : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
           }
-          onClick={() => setTab('ledger')}
+          onClick={() => changeTab('ledger')}
         >
           Ledger
         </button>
@@ -381,7 +395,7 @@ export function StockHistoryPage() {
               ? 'border-b-2 border-primary px-3 py-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
               : 'border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
           }
-          onClick={() => setTab('documents')}
+          onClick={() => changeTab('documents')}
         >
           Documents
         </button>
