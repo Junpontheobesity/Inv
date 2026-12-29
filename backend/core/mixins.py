@@ -42,6 +42,8 @@ class CatalogImageSerializerMixin(serializers.Serializer):
         return request.build_absolute_uri(path) if request else path
 
     def validate_image(self, value):
+        if value is None:
+            return None
         return validate_catalog_image(value)
 
     def validate(self, attrs):
