@@ -566,6 +566,87 @@ class CatalogApiTests(TestCase):
         self.assertEqual(image_response.status_code, 200)
         self.assertEqual(image_response["Content-Type"], "image/png")
 
+    def test_image_null_is_accepted_without_server_error(self):
+        self.authenticate(self.admin)
+
+        create_response = self.client.post(
+            "/api/v1/categories/",
+            {"name": "Null Image Category", "image": None},
+            format="json",
+        )
+        self.assertEqual(create_response.status_code, 201)
+        self.assertFalse(create_response.data["has_image"])
+
+        self.normal_product.image = b"\x89PNG\r\n\x1a\nexisting"
+        self.normal_product.image_name = "existing.png"
+        self.normal_product.image_content_type = "image/png"
+        self.normal_product.save(
+            update_fields=["image", "image_name", "image_content_type", "updated_at"]
+        )
+        patch_response = self.client.patch(
+            f"/api/v1/products/{self.normal_product.id}/",
+            {"image": None},
+            format="json",
+        )
+        self.assertEqual(patch_response.status_code, 200)
+        self.assertTrue(patch_response.data["has_image"])
+        self.assertEqual(patch_response.data["image_name"], "existing.png")
+
+    def test_case_different_duplicate_sku_returns_400_validation_error(self):
+        self.authenticate(self.admin)
+
+        create_response = self.client.post(
+            "/api/v1/products/",
+            {
+                "sku": "  phone-001  ",
+                "name": "Duplicate SKU Phone",
+                "category": self.phones.id,
+                "unit_cost": "100.00",
+                "selling_price": "150.00",
+                "reorder_level": 2,
+            },
+            format="json",
+        )
+        self.assert_error(create_response, 400, "validation_error")
+        self.assertIn("sku", create_response.data["details"])
+
+        patch_response = self.client.patch(
+            f"/api/v1/products/{self.low_product.id}/",
+            {"sku": "phone-001"},
+            format="json",
+        )
+        self.assert_error(patch_response, 400, "validation_error")
+        self.assertIn("sku", patch_response.data["details"])
+
+    def test_large_multipart_upload_with_lowercase_sku_avoids_deepcopy_error(self):
+        self.authenticate(self.admin)
+        # Exceed Django's 2.5 MB FILE_UPLOAD_MAX_MEMORY_SIZE so DRF creates a
+        # TemporaryUploadedFile (BufferedRandom) inside a QueryDict.
+        large_png = b"\x89PNG\r\n\x1a\n" + (b"\x00" * (3 * 1024 * 1024))
+        upload = SimpleUploadedFile(
+            "large.png",
+            large_png,
+            content_type="image/png",
+        )
+
+        response = self.client.post(
+            "/api/v1/products/",
+            {
+                "sku": "  large-img-01  ",
+                "name": "Large Image Product",
+                "category": self.phones.id,
+                "unit_cost": "100.00",
+                "selling_price": "150.00",
+                "reorder_level": 2,
+                "image": upload,
+            },
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["sku"], "LARGE-IMG-01")
+        self.assertTrue(response.data["has_image"])
+
     def test_openapi_schema_lists_catalog_summaries(self):
         response = self.client.get("/api/schema/")
 

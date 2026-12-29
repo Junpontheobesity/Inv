@@ -1,3 +1,6 @@
+from collections.abc import Mapping
+
+from django.http import QueryDict
 from rest_framework import serializers
 
 from core.mixins import CatalogImageSerializerMixin, RejectUnknownFieldsMixin
@@ -93,6 +96,22 @@ class ProductSerializer(
         if obj.quantity_on_hand <= obj.reorder_level:
             return "LOW_STOCK"
         return "IN_STOCK"
+
+    def to_internal_value(self, data):
+        # Normalize before field validators run so UniqueValidator sees the
+        # canonical uppercase SKU that Product.save() persists in Oracle.
+        # Avoid QueryDict.copy() because it deep-copies TemporaryUploadedFile
+        # instances (>2.5 MB uploads) and fails on BufferedRandom.
+        if isinstance(data, Mapping) and isinstance(data.get("sku"), str):
+            if isinstance(data, QueryDict):
+                copied = QueryDict("", mutable=True, encoding=data.encoding)
+                for key, values in data.lists():
+                    copied.setlist(key, list(values))
+                data = copied
+            else:
+                data = dict(data)
+            data["sku"] = data["sku"].strip().upper()
+        return super().to_internal_value(data)
 
     def validate_sku(self, value):
         return value.strip().upper()
