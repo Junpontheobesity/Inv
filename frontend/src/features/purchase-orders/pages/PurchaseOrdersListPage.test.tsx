@@ -2,6 +2,38 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PurchaseOrder } from '../types'
+
+function makePurchaseOrder(
+  overrides: Partial<PurchaseOrder> = {},
+): PurchaseOrder {
+  return {
+    id: 21,
+    po_number: 'PO-000021',
+    supplier: 8,
+    supplier_name: 'SHARK Vendor',
+    status: 'DRAFT',
+    order_date: '2026-12-15',
+    expected_date: '2026-12-22',
+    notes: 'December restock',
+    created_by: 3,
+    line_count: 1,
+    outstanding_quantity: 5,
+    total_cost: '1499.95',
+    lines: [
+      {
+        id: 41,
+        product: 12,
+        quantity_ordered: 5,
+        quantity_received: 0,
+        unit_cost: '299.99',
+      },
+    ],
+    created_at: '2026-12-15T00:00:00Z',
+    updated_at: '2026-12-15T00:00:00Z',
+    ...overrides,
+  }
+}
 
 const mocks = vi.hoisted(() => ({
   role: 'admin' as 'admin' | 'storekeeper',
@@ -17,33 +49,7 @@ const mocks = vi.hoisted(() => ({
       count: 1,
       next: null,
       previous: null,
-      results: [
-        {
-          id: 21,
-          po_number: 'PO-000021',
-          supplier: 8,
-          supplier_name: 'SHARK Vendor',
-          status: 'DRAFT',
-          order_date: '2026-12-15',
-          expected_date: '2026-12-22',
-          notes: 'December restock',
-          created_by: 3,
-          line_count: 1,
-          outstanding_quantity: 5,
-          total_cost: '1499.95',
-          lines: [
-            {
-              id: 41,
-              product: 12,
-              quantity_ordered: 5,
-              quantity_received: 0,
-              unit_cost: '299.99',
-            },
-          ],
-          created_at: '2026-12-15T00:00:00Z',
-          updated_at: '2026-12-15T00:00:00Z',
-        },
-      ],
+      results: [] as PurchaseOrder[],
     },
   },
   purchaseOrderParams: [] as Array<{
@@ -102,6 +108,7 @@ function getLocationParams() {
 describe('PurchaseOrdersListPage', () => {
   beforeEach(() => {
     mocks.role = 'admin'
+    mocks.purchaseOrders.data.results = [makePurchaseOrder()]
     mocks.purchaseOrders.data.count = 1
     mocks.purchaseOrderParams.length = 0
   })
@@ -222,6 +229,51 @@ describe('PurchaseOrdersListPage', () => {
     mocks.role = 'storekeeper'
     renderPurchaseOrders('/purchase-orders')
 
+    expect(
+      screen.queryByRole('link', { name: 'New purchase order' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows a Receive link only for ORDERED and PARTIALLY_RECEIVED orders with outstanding units', () => {
+    mocks.purchaseOrders.data.results = [
+      makePurchaseOrder({ id: 21, po_number: 'PO-000021', status: 'DRAFT', outstanding_quantity: 5 }),
+      makePurchaseOrder({ id: 22, po_number: 'PO-000022', status: 'ORDERED', outstanding_quantity: 4 }),
+      makePurchaseOrder({ id: 23, po_number: 'PO-000023', status: 'PARTIALLY_RECEIVED', outstanding_quantity: 2 }),
+      makePurchaseOrder({ id: 24, po_number: 'PO-000024', status: 'RECEIVED', outstanding_quantity: 0 }),
+      makePurchaseOrder({ id: 25, po_number: 'PO-000025', status: 'CANCELLED', outstanding_quantity: 0 }),
+      makePurchaseOrder({ id: 26, po_number: 'PO-000026', status: 'ORDERED', outstanding_quantity: 0 }),
+    ]
+    mocks.purchaseOrders.data.count = mocks.purchaseOrders.data.results.length
+
+    renderPurchaseOrders('/purchase-orders')
+
+    expect(screen.getByRole('columnheader', { name: 'Action' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Receive PO-000022' })).toHaveAttribute(
+      'href',
+      '/purchase-orders/22/receive',
+    )
+    expect(screen.getByRole('link', { name: 'Receive PO-000023' })).toHaveAttribute(
+      'href',
+      '/purchase-orders/23/receive',
+    )
+    expect(screen.queryByRole('link', { name: 'Receive PO-000021' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Receive PO-000024' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Receive PO-000025' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Receive PO-000026' })).not.toBeInTheDocument()
+  })
+
+  it('shows the Receive link for storekeepers on receivable orders', () => {
+    mocks.role = 'storekeeper'
+    mocks.purchaseOrders.data.results = [
+      makePurchaseOrder({ id: 22, po_number: 'PO-000022', status: 'ORDERED', outstanding_quantity: 3 }),
+    ]
+
+    renderPurchaseOrders('/purchase-orders')
+
+    expect(screen.getByRole('link', { name: 'Receive PO-000022' })).toHaveAttribute(
+      'href',
+      '/purchase-orders/22/receive',
+    )
     expect(
       screen.queryByRole('link', { name: 'New purchase order' }),
     ).not.toBeInTheDocument()

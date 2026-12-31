@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { PackagePlus, Plus } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable'
 import { PageHeader } from '@/components/shared/PageHeader'
@@ -24,6 +24,14 @@ const statusLabels: Record<PurchaseOrderStatus, string> = {
   PARTIALLY_RECEIVED: 'Partial',
   RECEIVED: 'Received',
   CANCELLED: 'Cancelled',
+}
+
+function canReceivePurchaseOrder(purchaseOrder: PurchaseOrder): boolean {
+  return (
+    (purchaseOrder.status === 'ORDERED' ||
+      purchaseOrder.status === 'PARTIALLY_RECEIVED') &&
+    purchaseOrder.outstanding_quantity > 0
+  )
 }
 
 export function PurchaseOrdersListPage() {
@@ -127,23 +135,18 @@ export function PurchaseOrdersListPage() {
       id: 'outstanding_quantity',
       header: 'Outstanding',
       align: 'right',
-      cell: (purchaseOrder) => {
-        const isOpen =
-          purchaseOrder.status === 'ORDERED' ||
-          purchaseOrder.status === 'PARTIALLY_RECEIVED'
-        return (
-          <span
-            className={cn(
-              'font-mono text-sm font-semibold tabular-nums',
-              isOpen && purchaseOrder.outstanding_quantity > 0
-                ? 'text-low-stock-inline'
-                : 'text-foreground',
-            )}
-          >
-            {purchaseOrder.outstanding_quantity}
-          </span>
-        )
-      },
+      cell: (purchaseOrder) => (
+        <span
+          className={cn(
+            'font-mono text-sm font-semibold tabular-nums',
+            canReceivePurchaseOrder(purchaseOrder)
+              ? 'text-low-stock-inline'
+              : 'text-foreground',
+          )}
+        >
+          {purchaseOrder.outstanding_quantity}
+        </span>
+      ),
     },
     {
       id: 'total_cost',
@@ -154,6 +157,26 @@ export function PurchaseOrdersListPage() {
           {formatCurrency(purchaseOrder.total_cost)}
         </span>
       ),
+    },
+    {
+      id: 'actions',
+      header: 'Action',
+      align: 'right',
+      stickyRight: true,
+      cellClassName: 'whitespace-nowrap',
+      cell: (purchaseOrder) =>
+        canReceivePurchaseOrder(purchaseOrder) ? (
+          <Link
+            to={`/purchase-orders/${purchaseOrder.id}/receive`}
+            aria-label={`Receive ${purchaseOrder.po_number}`}
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-primary px-2.5 text-xs font-semibold text-white transition-[background-color,transform] duration-120 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transform-none motion-reduce:transition-none"
+          >
+            <PackagePlus aria-hidden="true" className="size-3.5 shrink-0" />
+            Receive
+          </Link>
+        ) : (
+          <span className="text-xs text-muted">—</span>
+        ),
     },
   ]
 
